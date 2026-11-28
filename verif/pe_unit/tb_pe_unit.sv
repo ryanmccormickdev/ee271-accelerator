@@ -17,12 +17,26 @@ module tb_pe_unit;
     logic [`PE_INPUT_BITWIDTH-1:0]  vector_input, matrix_input;
     logic [`PE_OUTPUT_BITWIDTH-1:0] vector_output;
 
+`ifdef PE_LAT
+    // Part 3 pipelined PE: operands are presented in step t, the same instruction is on mul_inst in
+    // step t+1 and on pe_inst in step t+PE_LAT (what the controller's row of registers does in the chip).
+    pe_inst_t inst_d [0:`PE_LAT];
+    logic     vld_d  [0:`PE_LAT];
+    processing_element #(.LAT(`PE_LAT)) dut (
+        .clk(clk), .rst_n(rst_n),
+        .pe_inst(inst_d[`PE_LAT]), .pe_inst_valid(vld_d[`PE_LAT]),
+        .mul_inst(inst_d[1]),
+        .vector_input(vector_input), .matrix_input(matrix_input),
+        .vector_output(vector_output)
+    );
+`else
     processing_element dut (
         .clk(clk), .rst_n(rst_n),
         .pe_inst(pe_inst), .pe_inst_valid(pe_inst_valid),
         .vector_input(vector_input), .matrix_input(matrix_input),
         .vector_output(vector_output)
     );
+`endif
 
     always #5 clk = ~clk;
 
@@ -38,6 +52,9 @@ module tb_pe_unit;
         fout = $fopen(ofile, "w");
         pe_inst = '0; pe_inst_valid = 1'b0; vector_input = '0; matrix_input = '0;
         if ($test$plusargs("DUMP")) begin $dumpfile("waves.vcd"); $dumpvars(0, tb_pe_unit); end
+`ifdef PE_LAT
+        for (int i = 0; i <= `PE_LAT; i++) begin inst_d[i] = '0; vld_d[i] = 1'b0; end
+`endif
         repeat (3) @(negedge clk);
         rst_n = 1'b1;
         idle = 0;
@@ -47,6 +64,9 @@ module tb_pe_unit;
             $fdisplay(fout, "%h %h", vector_output, dut.`ACC_PATH);
 `else
             $fdisplay(fout, "%h", vector_output);
+`endif
+`ifdef PE_LAT
+            for (int i = `PE_LAT; i > 0; i--) begin inst_d[i] = inst_d[i-1]; vld_d[i] = vld_d[i-1]; end
 `endif
             n = $fscanf(fin, "%h %h %h %h %h %h\n", f_valid, f_op, f_mode, f_val, f_a, f_b);
             if (n == 6) begin
@@ -62,6 +82,9 @@ module tb_pe_unit;
                 idle = idle + 1;
                 if (idle > 8) break;
             end
+`ifdef PE_LAT
+            inst_d[0] = pe_inst; vld_d[0] = pe_inst_valid;
+`endif
         end
         $fclose(fout);
         $finish;
