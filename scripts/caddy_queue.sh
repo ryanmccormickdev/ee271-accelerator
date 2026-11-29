@@ -97,12 +97,16 @@ for job in "$@"; do
   area=$(grep -m1 "Total cell area" "$out/results.txt" 2>/dev/null | awk '{print $NF}')
   dyn=$(grep -m1 "Total Dynamic Power" "$out/results.txt" 2>/dev/null | awk '{print $5, $6}')
   leak=$(grep -m1 "Cell Leakage Power" "$out/results.txt" 2>/dev/null | awk '{print $5, $6}')
-  # Figure of merit. Cycles for the three tests together: 1801 per tile and 8 fixed per test, plus the
-  # pipeline latency LAT (top.sv) once per test. Only meaningful when slack is MET and both powers are in mW.
+  # Figure of merit. Power = switching + leakage, without internal power (staff, Ed #351), read from the "Total"
+  # row of the power table: Internal, Switching, Leakage, Total, each followed by its unit.
+  # Cycles for the three tests together: 1801 per tile and 8 fixed per test, plus the pipeline latency LAT
+  # (top.sv) once per test. Only meaningful when slack is MET.
   lat=$(sed -n 's/.*localparam int LAT *= *\([0-9]*\).*/\1/p' "$out/logical/top.sv" | head -1)
-  fom=$(awk -v pes="$pes" -v per="$period" -v a="${area:-0}" -v d="${dyn%% *}" -v l="${leak%% *}" -v lat="${lat:-0}" 'BEGIN {
-          tiles = int((256 + pes - 1) / pes); cycles = 1801 * tiles + 24 + 3 * lat
-          printf "%.0f", (cycles * per) ^ 2.3 * a * (d + l) * 1e-15 }')
+  fom=$(awk -v pes="$pes" -v per="$period" -v a="${area:-0}" -v lat="${lat:-0}" '
+          function mw(v, u) { return v * (u == "W" ? 1e3 : u == "mW" ? 1 : u == "uW" ? 1e-3 : u == "nW" ? 1e-6 : 1e-9) }
+          $1 == "Total" && NF >= 9 { sw = mw($4, $5); lk = mw($6, $7) }
+          END { tiles = int((256 + pes - 1) / pes); cycles = 1801 * tiles + 24 + 3 * lat
+                printf "%.0f (switching %.2f + leakage %.2f mW)", (cycles * per) ^ 2.3 * a * (sw + lk) * 1e-15, sw, lk }' "$out/results.txt")
   line="$tag | ${mins} min | slack ${slack:-none} | area ${area:-none} | dynamic ${dyn:-none} | leakage ${leak:-none} | FoM $fom"
   echo "$line" >> "$RUNS/summary.txt"
   echo "[$(date +%H:%M)] done  $line"

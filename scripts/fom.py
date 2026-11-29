@@ -10,8 +10,8 @@
 
 Cycles come from build/vcs/results.tsv (VCS on caddy, the graded simulator) if present, else build/eq/results.tsv
 (local). The design only counts at a period where timing is met (slack >= 0): the script says so if it isn't.
-Area is DC's "Total cell area"; power is total = dynamic + cell leakage (mW). Check these choices against staff
-guidance if they say otherwise.
+Area is DC's "Total cell area". Power is net switching power + cell leakage power (mW); cell internal power is
+left out (staff, Ed #351).
 """
 import argparse
 import csv
@@ -54,18 +54,24 @@ def parse_reports(run):
     m = re.search(r"Total cell area:\s*([\d.]+)", alltext)
     if m:
         out["area"] = float(m.group(1))
-    m = re.search(r"Total Dynamic Power\s*=\s*([\d.eE+-]+)\s*([munp]?W)", alltext)
-    dyn = to_mw(*m.groups()) if m else None
-    m = re.search(r"Cell Leakage Power\s*=\s*([\d.eE+-]+)\s*([munp]?W)", alltext)
-    leak = to_mw(*m.groups()) if m else None
-    # newer DC: a table whose "Total" row ends with the total power and its unit
-    m = re.search(r"^Total\s+(?:[\d.eE+-]+\s*[munp]?W\s+){3}([\d.eE+-]+)\s*([munp]?W)", alltext, re.M)
-    table_total = to_mw(*m.groups()) if m else None
-    if dyn is not None and leak is not None:
-        out["power_mw"] = dyn + leak
-    elif table_total is not None:
-        out["power_mw"] = table_total
-    out["dyn_mw"], out["leak_mw"], out["table_total_mw"] = dyn, leak, table_total
+    # Staff ruling (Ed #351): Power = Net Switching Power + Cell Leakage Power. Cell Internal Power is left out.
+    # Source: the "Total" row of the power table (Internal, Switching, Leakage, Total) that the staff script copies
+    # from reports/power_report (report_power -analysis_effort hi) into results.txt.
+    num = r"([\d.eE+-]+)\s*([munp]?W)"
+    m = re.search(r"^Total\s+" + r"\s+".join([num] * 4), alltext, re.M)
+    internal = switching = leak = table_total = None
+    if m:
+        g = m.groups()
+        internal, switching, leak, table_total = (to_mw(g[i], g[i + 1]) for i in (0, 2, 4, 6))
+    else:
+        m = re.search(r"Net Switching Power\s*=\s*" + num, alltext)
+        switching = to_mw(*m.groups()) if m else None
+        m = re.search(r"Cell Leakage Power\s*=\s*" + num, alltext)
+        leak = to_mw(*m.groups()) if m else None
+    if switching is not None and leak is not None:
+        out["power_mw"] = switching + leak
+    out["dyn_mw"], out["leak_mw"], out["table_total_mw"] = switching, leak, table_total
+    out["internal_mw"] = internal
     return out
 
 
@@ -120,7 +126,7 @@ def main():
         f, t = fom(period, cycles, area, power)
         slack = r.get("slack")
         print(f"[{label}] {rtl}, {pe} PEs, {period} ns clock: cycles {cycles[0]}/{cycles[1]}/{cycles[2]} ({src}), "
-              f"T = {t:,.1f} ns, area {area:,.1f} um^2, power {power:.4g} mW -> FoM = {f:.4g}")
+              f"T = {t:,.1f} ns, area {area:,.1f} um^2, switching + leakage power {power:.4g} mW -> FoM = {f:.4g}")
         if slack is not None and slack < 0:
             print(f"[{label}] WARNING: worst slack {slack} ns < 0: timing is violated at {period} ns, so this FoM does not count.")
         if area > 1_000_000:
