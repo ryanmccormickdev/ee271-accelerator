@@ -12,9 +12,28 @@
 #
 # Every job runs in its own copy under build/caddy/<tag>/, so jobs never touch each other's files.
 # Results land in runs/<tag>/ (compile.log, results.txt, reports/, the RTL and the script that made them),
-# and one line per job is appended to runs/summary.txt. A job that already has results is skipped.
+# and one line per job is appended to runs/summary.txt. A job that already has good results is skipped.
+#
+# Licenses: when the class has every Design Compiler license checked out, the tool does not stop. It prints
+# "All 'DC-Expert' licenses are in use (SEC-50)", skips the compile and reports an empty design (area 0).
+# This script asks the license server to queue us instead (the SNPS* variables below). If the error still
+# appears, it stops that attempt, waits RETRY_WAIT seconds (default 120) and tries the same job again, up
+# to MAX_TRIES times (default 200). Ctrl-C stops the running job and the queue. Failed attempts never reach runs/; the last one's log stays in
+# build/caddy/<tag>/synth/compile.log. Old empty results in runs/ are moved to build/caddy/_failed/.
+#
 # DRY=1 does everything except run Design Compiler (for testing this script).
 set -u
+export SNPSLMD_QUEUE=true SNPS_MAX_WAITTIME=${SNPS_MAX_WAITTIME:-21600} SNPS_MAX_QUEUETIME=${SNPS_MAX_QUEUETIME:-21600}
+pid=
+trap 'if [ -n "$pid" ]; then kill -TERM -- -$pid 2>/dev/null; fi; echo; echo "QUEUE STOPPED"; exit 130' INT TERM
+RETRY_WAIT=${RETRY_WAIT:-120}
+MAX_TRIES=${MAX_TRIES:-200}
+
+good() {  # good <dir>: results exist, the compile really ran, and the design is not empty
+  [ -s "$1/results.txt" ] || return 1
+  grep -q "SEC-50" "$1/compile.log" 2>/dev/null && return 1
+  awk '/Total cell area/ {a = $NF} END {exit !(a > 0)}' "$1/results.txt"
+}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 SYN=$REPO/part2/optimized_verilog/synth
 RUNS=$REPO/runs
@@ -28,24 +47,49 @@ for job in "$@"; do
   tcl=${tcl:-dc_synth.tcl}
   tag="$step-p$pes-t$period"; [ "$tcl" != dc_synth.tcl ] && tag="$tag-$(basename "$tcl" .tcl)"
   out=$RUNS/$tag
-  if [ -s "$out/results.txt" ]; then echo "[$(date +%H:%M)] skip $tag: already has results"; continue; fi
+  if good "$out"; then echo "[$(date +%H:%M)] skip $tag: already has results"; continue; fi
+  if [ -e "$out" ]; then   # left by a run that had no license: keep it out of runs/
+    mkdir -p "$REPO/build/caddy/_failed"; rm -rf "$REPO/build/caddy/_failed/$tag"; mv "$out" "$REPO/build/caddy/_failed/$tag"
+    [ -f "$RUNS/summary.txt" ] && { grep -v "^$tag |" "$RUNS/summary.txt" > "$RUNS/summary.tmp"; mv "$RUNS/summary.tmp" "$RUNS/summary.txt"; }
+    echo "[$(date +%H:%M)] $tag: moved the earlier empty result (no license) to build/caddy/_failed/"
+  fi
   src=$REPO/part2/p3_steps/$step/logical; [ "$step" = final ] && src=$REPO/part2/optimized_verilog/logical
   if [ ! -d "$src" ] || [ ! -f "$SYN/$tcl" ]; then echo "[$(date +%H:%M)] skip $tag: no $src or no $SYN/$tcl"; continue; fi
   work=$REPO/build/caddy/$tag
-  rm -rf "$work"; mkdir -p "$work/synth"
-  cp -r "$src" "$work/logical"
-  cp "$SYN/Makefile" "$work/synth/"; cp "$SYN/$tcl" "$work/synth/dc_synth.tcl"; cp -r "$SYN/macros" "$work/synth/"
-  ln -s "$REPO/part2/unoptimized_verilog/synth/lib" "$work/synth/lib"
-  # defines.sv for this PE count: the same file ivd-gv writes (only these three lines depend on the PE count)
-  sed -e "s/^\`define PE_COUNT .*/\`define PE_COUNT $pes/" \
-      -e "s/^\`define MEM0_BITWIDTH .*/\`define MEM0_BITWIDTH   $((32 * pes))/" \
-      -e "s/^\`define MEM2_BITWIDTH .*/\`define MEM2_BITWIDTH   $((32 * pes))/" "$DEFS" > "$work/synth/defines.sv"
   echo "[$(date +%H:%M)] start $tag"
-  t0=$(date +%s)
-  if [ "${DRY:-0}" != 1 ]; then
-    ( cd "$work/synth" && make synthesize VG=true CLK_PERIOD="$period" > /dev/null 2>&1 )
-  fi
+  t0=$(date +%s); try=0; ok=0
+  while [ $try -lt "$MAX_TRIES" ]; do
+    try=$((try + 1))
+    rm -rf "$work"; mkdir -p "$work/synth"
+    cp -r "$src" "$work/logical"
+    cp "$SYN/Makefile" "$work/synth/"; cp "$SYN/$tcl" "$work/synth/dc_synth.tcl"; cp -r "$SYN/macros" "$work/synth/"
+    ln -s "$REPO/part2/unoptimized_verilog/synth/lib" "$work/synth/lib"
+    # defines.sv for this PE count: the same file ivd-gv writes (only these three lines depend on the PE count)
+    sed -e "s/^\`define PE_COUNT .*/\`define PE_COUNT $pes/" \
+        -e "s/^\`define MEM0_BITWIDTH .*/\`define MEM0_BITWIDTH   $((32 * pes))/" \
+        -e "s/^\`define MEM2_BITWIDTH .*/\`define MEM2_BITWIDTH   $((32 * pes))/" "$DEFS" > "$work/synth/defines.sv"
+    if [ "${DRY:-0}" = 1 ]; then ok=1; break; fi
+    # Run in its own process group (set -m) so a license failure can be stopped without waiting for the reports.
+    set -m
+    ( cd "$work/synth" && exec make synthesize VG=true CLK_PERIOD="$period" < /dev/null > /dev/null 2>&1 ) &
+    pid=$!
+    set +m
+    while kill -0 $pid 2>/dev/null; do
+      if grep -q "SEC-50" "$work/synth/compile.log" 2>/dev/null; then
+        kill -TERM -- -$pid 2>/dev/null || kill -TERM $pid 2>/dev/null
+        sleep 5; kill -KILL -- -$pid 2>/dev/null
+        break
+      fi
+      sleep 10
+    done
+    wait $pid 2>/dev/null
+    if good "$work/synth"; then ok=1; break; fi
+    if grep -q "SEC-50" "$work/synth/compile.log" 2>/dev/null; then why="no license free"; else why="no results (see $work/synth/compile.log)"; fi
+    echo "[$(date +%H:%M)] $tag: try $try failed: $why. Trying again in ${RETRY_WAIT} s."
+    sleep "$RETRY_WAIT"
+  done
   mins=$(( ($(date +%s) - t0) / 60 ))
+  if [ $ok != 1 ]; then echo "[$(date +%H:%M)] GAVE UP on $tag after $try tries ($mins min)"; continue; fi
   mkdir -p "$out"
   cp -r "$work/logical" "$out/"; cp "$work/synth/dc_synth.tcl" "$work/synth/defines.sv" "$out/"
   for f in compile.log results.txt reports; do [ -e "$work/synth/$f" ] && cp -r "$work/synth/$f" "$out/"; done
@@ -53,7 +97,13 @@ for job in "$@"; do
   area=$(grep -m1 "Total cell area" "$out/results.txt" 2>/dev/null | awk '{print $NF}')
   dyn=$(grep -m1 "Total Dynamic Power" "$out/results.txt" 2>/dev/null | awk '{print $5, $6}')
   leak=$(grep -m1 "Cell Leakage Power" "$out/results.txt" 2>/dev/null | awk '{print $5, $6}')
-  line="$tag | ${mins} min | slack ${slack:-none} | area ${area:-none} | dynamic ${dyn:-none} | leakage ${leak:-none}"
+  # Figure of merit. Cycles for the three tests together: 1801 per tile and 8 fixed per test, plus the
+  # pipeline latency LAT (top.sv) once per test. Only meaningful when slack is MET and both powers are in mW.
+  lat=$(sed -n 's/.*localparam int LAT *= *\([0-9]*\).*/\1/p' "$out/logical/top.sv" | head -1)
+  fom=$(awk -v pes="$pes" -v per="$period" -v a="${area:-0}" -v d="${dyn%% *}" -v l="${leak%% *}" -v lat="${lat:-0}" 'BEGIN {
+          tiles = int((256 + pes - 1) / pes); cycles = 1801 * tiles + 24 + 3 * lat
+          printf "%.0f", (cycles * per) ^ 2.3 * a * (d + l) * 1e-15 }')
+  line="$tag | ${mins} min | slack ${slack:-none} | area ${area:-none} | dynamic ${dyn:-none} | leakage ${leak:-none} | FoM $fom"
   echo "$line" >> "$RUNS/summary.txt"
   echo "[$(date +%H:%M)] done  $line"
 done

@@ -46,6 +46,8 @@
     table { display: table; width: auto; }
     img, table, pre, blockquote, tr { break-inside: avoid; }
     blockquote, h1, h2, h3 { break-after: avoid; }
+    h1 { break-before: page; }
+    h1:first-of-type { break-before: auto; }
     img { padding: 0; }
     a { color: inherit; text-decoration: none; }
   }

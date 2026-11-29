@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the chip course (docs/chip-course/NN-*.md and figures) for reading:
-#   build/chip-course/NN-slug.html and .pdf (PDF needs Google Chrome), plus course.html with everything.
+#   build/chip-course/NN-slug.html and .pdf (PDF needs Google Chrome), plus course.html and course.pdf with everything.
 # Usage: docs/chip-course/build.sh        all lectures
 #        docs/chip-course/build.sh 02     just lecture 02 (and course.html)
 set -euo pipefail
@@ -42,4 +42,9 @@ for f in "${lectures[@]}"; do
 done
 page "$out/course.html" "EE271 chip course" --toc --toc-depth=1 README.md "${lectures[@]}"
 rm -f "$out"/.src-*
-echo "$out/course.html (${#lectures[@]} lectures in one page)"
+if [ -x "$chrome" ]; then
+  "$chrome" --headless=new --disable-gpu --no-pdf-header-footer \
+    --print-to-pdf="$out/course.pdf" "file://$out/course.html" >/dev/null 2>&1 \
+    || echo "  (PDF failed for the whole course; the HTML is fine)" >&2
+fi
+echo "$out/course.html (${#lectures[@]} lectures in one page)$([ -f "$out/course.pdf" ] && echo "  + .pdf")"

@@ -56,3 +56,6 @@ part2/*/synth/*.pvl
 part2/*/synth/*.syn
 part2/*/validation/software/
 part2/*/validation/defines.sv
+
+# Copy of caddy's runs/ fetched with scp for reading (the committed copy is runs/, pushed from caddy)
+caddy-runs/
