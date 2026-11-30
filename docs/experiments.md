@@ -30,6 +30,11 @@ How to add a row: `make synth PERIOD=... PE_COUNT=... RTL=optimized_verilog TAG=
 | 13 | Nov 29 | Ryan | s6_isolate-p64-t1.25-l3-bu | | same, 64 PEs (77 min: top stage still retimed) | 64 | 1.25 | 4118/2070/1046 | 800,030 | 94.71 + 16.86 = 111.58 | +0.0112 | **112** | −78% vs row 3 | valid; area under the 1,000,000 cap |
 | 14 | Nov 29 | Ryan | pe/s7_isoacc-l3-t1.2 | | s7 PE by itself: also isolates the accumulator | (1) | 1.2 | — | 11,077 (one PE) | 0.172 + 0.246 (one PE) | **−0.3061 (fails)** | — | — | dropped: the extra gates sit in the rounding loop |
 | 15 | Nov 29 | Ryan | pe/s6_isolate-l4-t1.0 | | s6 PE by itself, depth 4 | (1) | 1.0 | — | 12,749 (one PE) | 0.292 + 0.274 (one PE) | **−0.1836 (fails)** | — | — | no faster than depth 3 (see note) |
+| 16 | Nov 29 | Ryan | pe/s6_isolate-l3-t1.2-gate | | s6 PE by itself + automatic clock gating | (1) | 1.2 | — | 11,848 (one PE) | 0.240 + 0.257 (one PE) | **−0.0246 (fails)** | — | — | area −6%, power about the same |
+| 17 | Nov 29 | Ryan | pe/s5_local-l3-t1.2 | | s5 PE by itself (no isolation): the "before" for isolation | (1) | 1.2 | — | 12,222 (one PE) | 3.641 + 0.260 (one PE) | **−0.0523 (fails)** | — | — | — |
+| 18 | Nov 29 | Ryan | pe/s6_isolate-l4-t0.9, -l2-t1.6 | | depth 4 at 0.9 ns; depth 2 at 1.6 ns | (1) | 0.9 / 1.6 | — | 12,751 / 11,678 | — | **−0.2549 / −0.0297 (fail)** | — | — | depth 4 again stops at 1.15 ns |
+| 19 | Nov 29 | Ryan | s8_valid-p16-t1.24-l3-bu | | **s8: valid bit added to the isolation**, bottom-up, depth 3 | 16 | 1.24 | 16442/8250/4154 | 200,595 | 1.98 + 4.31 = 6.29 | +0.0099 | **37.5** | −93% vs row 3 | **first result under 100.** 0 violating paths |
+| 20 | Nov 29 | Ryan | pe/s8_valid-l3-t1.2 | | s8 PE by itself | (1) | 1.2 | — | 12,737 (one PE) | 0.206 + 0.272 (one PE) | +0.0002 | — | — | — |
 
 Notes per experiment (what we expected, what happened, why). Paste the paragraph into `docs/part3-report.md` too:
 
@@ -102,3 +107,10 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
     PE's input paths (3/4 of the period is taken by the input delay, and the instruction decode sits between the
     input and the first register) rather than by the multiplier. Registering the instruction at the PE boundary
     would remove that limit; not done yet.
+- **Row 19 (Nov 29): FoM 37.5, under the full-credit line of 100.** With the valid bit in the isolation
+  condition each PE's counted switching power in the chip is 0.10 mW (it was 1.44 mW in row 12). Leakage is now
+  two thirds of the counted power. Checked: 0 violating paths in the QoR report, and the RTL in the run folder is
+  identical to part2/p3_steps/s8_valid.
+  - The "1" on the second line of results.txt for runs made inside a batch session is the tool's error flag
+    carried over from earlier in the same session (the first job of every session shows 0; no Error lines in
+    these jobs' own logs). The final run for submission must be a fresh `make synthesize`, where it should be 0.
