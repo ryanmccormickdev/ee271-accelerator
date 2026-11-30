@@ -41,6 +41,8 @@ How to add a row: `make synth PERIOD=... PE_COUNT=... RTL=optimized_verilog TAG=
 | 24 | Nov 29 | Ryan | s4_mult-p16-t2.2-l2-bu | | s4 (shared multipliers, depth 2, controller-side decode), bottom-up | 16 | 2.2 | 16442/8250/4154 | 194,162 | 28.83 + 4.07 = 32.90 | +0.0125 | **710** | +37% vs row 3 | valid; needs 2.2 ns once its multiplier path is really timed |
 | 25 | Nov 30 | Ryan | final-p16-t1.24 (first attempt) | | **not the final design**: the caddy copy had not been updated, so this ran the older RTL (no valid bit, no isolation) with the flat script | 16 | 1.24 | — | 171,048 | 47.18 + 3.65 | −0.3846 | — | — | discarded. The queue now moves such stale results aside and prints which RTL and script a job uses |
 | 26 | Nov 30 | Ryan | final-p16-t1.26 | | final design, bottom-up, **standalone `make synthesize`** | 16 | 1.26 | 16442/8250/4154 | 195,016 | 2.00 + 4.20 = 6.20 | **−0.0183** | (37.3, does not count) | — | timing missed. Stage 1 aimed the PE at 1.23 ns and landed at 1.2783 (−0.0483); at 1.21 it lands at 1.2201 and at 1.20 at 1.1998, so the PE result jumps around with the target. Error flag in results.txt is 0, so the stray 1 in rows 12 to 24 came from the shared session, not from the script |
+| 27 | Nov 30 | Ryan | final-p16-t1.24 | | **final design, bottom-up, standalone `make synthesize`: THE SUBMISSION RUN** | 16 | 1.24 | 16442/8250/4154 | 201,734 | 2.41 + 4.30 = 6.71 | **+0.0301** | **40.2** | −92% vs row 3 | valid: error flag 0, no Error lines, 0 violating paths, RTL and script identical to `part2/optimized_verilog`. Not identical to row 19 (same RTL, script and period in a shared session): there the PE stage landed at −0.0101 with 7,588 cells, here at +0.0001 with 7,485 cells, so the tool does not repeat exactly between a shared session and a fresh one |
+| 28 | Nov 30 | Ryan | final-p16-t1.25-g0.04 | | final design, PE_GUARD 0.04 (same PE target 1.21 ns as row 27), standalone | 16 | 1.25 | 16442/8250/4154 | 201,736 | 3.02 + 4.31 = 7.33 | +0.0066 | **44.7** | worse than row 27 | valid, not used: same PE stage as row 27 (+0.0001) but the top stage gave more switching and less slack at the looser clock |
 
 Notes per experiment (what we expected, what happened, why). Paste the paragraph into `docs/part3-report.md` too:
 
@@ -113,6 +115,7 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
     PE's input paths (3/4 of the period is taken by the input delay, and the instruction decode sits between the
     input and the first register) rather than by the multiplier. Registering the instruction at the PE boundary
     would remove that limit; not done yet.
+- **Row 27 (Nov 30) is the number to report: FoM 40.2.** It is the fresh standalone run of the submission folder, which is what graders reproduce. Row 19's 37.5 came from the same design in a shared tool session and did not repeat exactly, so the report's final figure and all percentages should use 40.2 (517 → 40.2 is −92%).
 - **Row 19 (Nov 29): FoM 37.5, under the full-credit line of 100.** With the valid bit in the isolation
   condition each PE's counted switching power in the chip is 0.10 mW (it was 1.44 mW in row 12). Leakage is now
   two thirds of the counted power. Checked: 0 violating paths in the QoR report, and the RTL in the run folder is
