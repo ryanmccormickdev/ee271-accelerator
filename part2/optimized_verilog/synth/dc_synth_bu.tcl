@@ -77,7 +77,7 @@ set_dont_touch_network $RST
 # PE_GUARD: stage 1 aims at a clock this much shorter than CLK_PERIOD, so that small differences
 #           between the PE alone and the PE inside top cannot leave a tiny violation inside the PE.
 # GATE:     1 adds -gate_clock (automatic clock gating) to both compiles.
-if {![info exists PE_GUARD]} { set PE_GUARD 0.02 }
+if {![info exists PE_GUARD]} { set PE_GUARD 0.03 }
 if {![info exists GATE]}     { set GATE 0 }
 set CU_OPTS "-retime -timing_high_effort_script"
 if {$GATE} { append CU_OPTS " -gate_clock" }
@@ -113,8 +113,11 @@ if {$GATE} { catch { redirect "reports/pe_alone_clock_gating" { report_clock_gat
 current_design ${DESIGN_TARGET}
 link
 set_dont_touch [get_designs $PE_DESIGN]
-set_optimize_registers true -design ${DESIGN_TARGET}
-eval compile_ultra $CU_OPTS
+# No -retime here: the PEs are frozen, and what is left (controller, buffer) has no pipeline to rebalance.
+# With -retime the tool still walks all N frozen PEs, which takes over an hour at 64 PEs.
+set TOP_OPTS "-timing_high_effort_script"
+if {$GATE} { append TOP_OPTS " -gate_clock" }
+eval compile_ultra $TOP_OPTS
 
 
 ##########################
@@ -153,6 +156,7 @@ sh cat reports/area_report | grep Total | grep cell >> results.txt
 # endpoint (the staff report shows only the single worst one), and the area of each PE's insides.
 catch { redirect "reports/timing_top20" { report_timing -max_paths 20 -nworst 1 -significant_digits 4 } }
 catch { redirect "reports/power_report_hier" { report_power -analysis_effort hi -hierarchy -levels 1 -nosplit } }
+catch { redirect "reports/power_nets" { report_power -net -nworst 300 -sort_mode net_switching_power -nosplit } }
 
 exit 
 

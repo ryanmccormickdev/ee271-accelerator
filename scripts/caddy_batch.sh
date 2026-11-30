@@ -21,6 +21,9 @@
 # license wait. After its last job the session waits IDLE_MIN minutes (default 10) for more, then
 # exits and gives the license back.
 #
+# A SECOND SESSION: put BATCH=2 in front (BATCH=2 bash scripts/caddy_batch.sh ...). It has its own job
+# list; adding jobs to it also needs BATCH=2. Do not give the same job to both sessions.
+#
 # Results: runs/pe/<tag>/ and runs/pe/summary.txt (PE jobs), runs/<tag>/ and runs/summary.txt (chip
 # jobs). The session's own output is build/caddy/pe-batch.log. Ctrl-C stops the session.
 # Cycles for the three tests together = 1801 x ceil(256 / PES) + 24 + 3 x (LAT - 1).
@@ -30,8 +33,9 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 SYN=$REPO/part2/optimized_verilog/synth
 RUNS=$REPO/runs
 DEFS=$REPO/docs/part2-rtl-src/defines_p16.sv
-QUEUE=$REPO/build/caddy/pe-queue.txt
-PIDF=$REPO/build/caddy/pe-batch.pid
+B=${BATCH:-}                                   # BATCH=2 names a second, separate session (2 at most: staff rule)
+QUEUE=$REPO/build/caddy/pe-queue$B.txt
+PIDF=$REPO/build/caddy/pe-batch$B.pid
 IDLE_MIN=${IDLE_MIN:-10}
 
 good() {  # good <dir>: results exist, the compile really ran, and the design is not empty
@@ -127,8 +131,8 @@ if [ "${DRY:-0}" != 1 ] && ! command -v dc_shell-t >/dev/null 2>&1; then
   echo "dc_shell-t not found. Run tcsh, then: source part2/load_modules.sh"; exit 1
 fi
 export SNPSLMD_QUEUE=true SNPS_MAX_WAITTIME=${SNPS_MAX_WAITTIME:-21600} SNPS_MAX_QUEUETIME=${SNPS_MAX_QUEUETIME:-21600}
-driver=$REPO/build/caddy/pe-batch.tcl
-log=$REPO/build/caddy/pe-batch.log
+driver=$REPO/build/caddy/pe-batch$B.tcl
+log=$REPO/build/caddy/pe-batch$B.log
 printf '%s\n' "${newlines[@]}" > "$QUEUE"
 {
   echo "# Written by scripts/caddy_batch.sh: runs each job's own dc_synth.tcl in this one session."

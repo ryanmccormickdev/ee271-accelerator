@@ -24,6 +24,11 @@ if grep -q "mul_inst\|opd_inst" "$LOGICAL/processing_element.sv"; then
 \`define PE_OPD
 " "$OUT/tb_pe_unit.sv" && rm -f "$OUT/tb_pe_unit.sv.bak"
   fi
+  if grep -q "opd_valid" "$LOGICAL/processing_element.sv"; then
+    sed -i.bak "1i\\
+\`define PE_OPDV
+" "$OUT/tb_pe_unit.sv" && rm -f "$OUT/tb_pe_unit.sv.bak"
+  fi
 fi
 if [ -n "${ACC:-}" ]; then
   # pass the accumulator's hierarchical name into the testbench as a macro

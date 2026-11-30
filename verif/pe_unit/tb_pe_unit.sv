@@ -25,6 +25,9 @@ module tb_pe_unit;
     processing_element #(.LAT(`PE_LAT)) dut (
         .clk(clk), .rst_n(rst_n),
         .opd_inst(inst_d[0]),
+`ifdef PE_OPDV
+        .opd_valid(vld_d[0]),
+`endif
         .pe_inst(inst_d[`PE_LAT-1]), .pe_inst_valid(vld_d[`PE_LAT-1]),
         .vector_input(vector_input), .matrix_input(matrix_input),
         .vector_output(vector_output)
