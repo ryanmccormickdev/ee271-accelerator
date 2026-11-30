@@ -10,6 +10,7 @@ module processing_element #(
 
     // The instruction whose operands are on vector_input and matrix_input this cycle
     input pe_inst_t     opd_inst,
+    input logic         opd_valid,
 
     // The instruction that acts on the accumulator NEXT cycle (LAT-1 cycles after its operands).
     // The PE registers a decoded copy of it, so the cycle it acts in starts from local registers.
@@ -37,14 +38,24 @@ module processing_element #(
 
     // Stage 1: the operands, registered straight from the memories, and the three facts about the
     // instruction that the multipliers need, decoded here so they start from local registers too.
+    //
+    // Operand isolation: only MAC and PASS use the multipliers. For any other instruction the
+    // operand registers load zeros instead of the memory words, so nothing downstream of them
+    // (the multipliers and the product registers) changes value, and so nothing there burns
+    // switching power on a product that would be thrown away.
     logic [`PE_INPUT_BITWIDTH-1:0] m_q, v_q;
     logic                          mul8, mul16, is_pass;
+    logic                          do_mul;
+
+    // opd_valid matters: an idle controller sends all zeros, and all zeros is the encoding of MAC.
+    assign do_mul = opd_valid && (opd_inst.opcode == `PE_MAC_OPCODE) &&
+                    ((opd_inst.value == `PE_MAC_VALUE) || (opd_inst.value == `PE_PASS_VALUE));
 
     always_ff @(posedge clk) begin
-        m_q     <= matrix_input;
-        v_q     <= vector_input;
-        mul8    <= (opd_inst.mode == `MODE_INT8);
-        mul16   <= (opd_inst.mode == `MODE_INT16);
+        m_q     <= do_mul ? matrix_input : '0;
+        v_q     <= do_mul ? vector_input : '0;
+        mul8    <= do_mul && (opd_inst.mode == `MODE_INT8);
+        mul16   <= do_mul && (opd_inst.mode == `MODE_INT16);
         is_pass <= (opd_inst.opcode == `PE_PASS_OPCODE) && (opd_inst.value == `PE_PASS_VALUE);
     end
 
@@ -185,8 +196,13 @@ module processing_element #(
             c_out   <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_OUT_VALUE);
             c_pass  <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_PASS_VALUE);
             c_clr   <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_CLR_VALUE);
-            c_mode  <= pe_inst.mode;
-            c_shift <= pe_inst.value;
+            // Same isolation idea for the commit stage: the mode only matters to RND, MAC and OUT,
+            // and the shift amount only to RND. Otherwise both stay 0, so the rounder's shifter
+            // and the lane logic do not switch when nothing uses them.
+            c_mode  <= (pe_inst_valid && ((pe_inst.opcode == `PE_RND_OPCODE) ||
+                        ((pe_inst.opcode == `PE_MAC_OPCODE) &&
+                         ((pe_inst.value == `PE_MAC_VALUE) || (pe_inst.value == `PE_OUT_VALUE))))) ? pe_inst.mode : '0;
+            c_shift <= (pe_inst_valid && (pe_inst.opcode == `PE_RND_OPCODE)) ? pe_inst.value : '0;
         end
     end
 

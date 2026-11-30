@@ -4,7 +4,7 @@
 #
 #   "STEP PERIOD_NS LAT [gate]"             one processing element by itself (about 5 minutes).
 #                                           Gives an ESTIMATE of the whole chip's figure of merit.
-#   "chip STEP PERIOD_NS LAT PES [gate]"    the whole chip, bottom-up (dc_synth_bu.tcl): the PE is
+#   "chip STEP PERIOD_NS LAT PES [gate]"    the whole chip, bottom-up (dc_synth.tcl): the PE is
 #                                           synthesized once and reused PES times. Gives the REAL
 #                                           figure of merit, from the staff's reports on top.
 #
@@ -87,7 +87,7 @@ for job in "$@"; do
   if [ -z "${lat:-}" ] || { [ $kind = chip ] && [ -z "${pes:-}" ]; }; then echo "[$(date +%H:%M)] skip \"$job\": not enough fields"; continue; fi
   if [ $kind = chip ]; then
     tag="$step-p$pes-t$period-l$lat-bu"; [ $gate = 1 ] && tag="$tag-gate"
-    out=$RUNS/$tag; work=$REPO/build/caddy/chip-$tag; tcl=dc_synth_bu.tcl
+    out=$RUNS/$tag; work=$REPO/build/caddy/chip-$tag; tcl=dc_synth.tcl
   else
     tag="$step-l$lat-t$period"; [ $gate = 1 ] && tag="$tag-gate"
     out=$RUNS/pe/$tag; work=$REPO/build/caddy/pe-$tag; tcl=dc_synth_pe.tcl

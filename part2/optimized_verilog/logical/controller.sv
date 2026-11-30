@@ -20,7 +20,8 @@ module controller #(
     output logic         buf_inst_valid,
 
     // The PE half of the instruction whose operands the PEs are multiplying this cycle
-    output pe_inst_t     opd_inst
+    output pe_inst_t     opd_inst,
+    output logic         opd_valid
 
 );
 
@@ -77,6 +78,7 @@ module controller #(
     end
 
     assign opd_inst      = pe_pipe[PW*0 +: PW];
+    assign opd_valid     = pe_vld_pipe[0];
     assign pe_inst       = pe_pipe[PW*(LAT-1) +: PW];
     assign pe_inst_valid = pe_vld_pipe[LAT-1];
 

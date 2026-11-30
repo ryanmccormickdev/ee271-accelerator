@@ -38,6 +38,7 @@ module top(
     logic [`MEM1_BITWIDTH-1:0] vector_data;
     logic [`MEM2_BITWIDTH-1:0] output_data;
     pe_inst_t                  opd_inst;
+    logic                      opd_valid;
 
     controller #(.LAT(LAT)) u_controller (
         .clk(clk),
@@ -49,7 +50,8 @@ module top(
         .pe_inst_valid(pe_inst_valid),
         .buf_inst(buf_inst),
         .buf_inst_valid(buf_inst_valid),
-        .opd_inst(opd_inst)
+        .opd_inst(opd_inst),
+        .opd_valid(opd_valid)
     );
 
     buffer #(.LAT(LAT)) u_buffer (
@@ -72,6 +74,7 @@ module top(
                 .pe_inst(pe_inst),
                 .pe_inst_valid(pe_inst_valid),
                 .opd_inst(opd_inst),
+                .opd_valid(opd_valid),
                 .vector_input(vector_data),
                 .matrix_input(matrix_data[`PE_INPUT_BITWIDTH*(`PE_COUNT-1-i) +: `PE_INPUT_BITWIDTH]),
                 .vector_output(output_data[`PE_OUTPUT_BITWIDTH*(`PE_COUNT-1-i) +: `PE_OUTPUT_BITWIDTH])
