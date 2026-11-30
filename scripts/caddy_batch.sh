@@ -108,6 +108,7 @@ for job in "$@"; do
   rm -f "$work/logical/"*.bak
   sed '/^exit[[:space:]]*$/d' "$SYN/$tcl" > "$work/synth/dc_synth.tcl"     # the session must not exit after one job
   cp -r "$SYN/macros" "$work/synth/"
+  mkdir -p "$work/synth/FreePDK_45nm"   # the design library folder: the tool only creates it for a session's first job
   ln -s "$REPO/part2/unoptimized_verilog/synth/lib" "$work/synth/lib"
   newlines+=("$kind $tag $work/synth $period $lat $pes $gate")
 done
@@ -165,6 +166,7 @@ while {1} {
         incr tries
         cd $dir
         file delete -force reports netlist results.txt compile.log
+        file mkdir FreePDK_45nm
         if {$kind eq "chip"} { set DESIGN_TARGET top } else { set DESIGN_TARGET processing_element }
         set CLK_PERIOD    $period
         set TARGET_AREA   150000
