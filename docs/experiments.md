@@ -25,6 +25,11 @@ How to add a row: `make synth PERIOD=... PE_COUNT=... RTL=optimized_verilog TAG=
 | 8 | Nov 29 | Ryan | s4_mult-p16-t0.8 | | same, 0.8 ns | 16 | 0.8 | 16442/8250/4154 | 168,093 | 78.15 + 3.67 = 81.82 | **−1.0623 (fails)** | (149) | — | — |
 | 9 | Nov 29 | Ryan | s5_local-p16-t1.0-l3 | | s5: PE-local instruction decode, pipeline depth 3, flat whole-chip compile | 16 | 1.0 | 16442/8250/4154 | 170,009 | 59.86 + 3.67 = 63.53 | **−0.6590 (fails)** | (196) | — | — |
 | 10 | Nov 29 | Ryan | pe/s5_local-l3-t1.0 | | the s5 PE synthesized by itself (one PE, not a chip) | (1) | 1.0 | — | 12,690 (one PE) | 4.48 + 0.27 = 4.76 (one PE) | **−0.1474 (fails)** | — | — | — |
+| 11 | Nov 29 | Ryan | pe/s6_isolate-l3-t1.2 | | s6 PE by itself: operand isolation | (1) | 1.2 | — | 12,629 (one PE) | 0.245 + 0.269 = 0.514 (one PE) | +0.0002 | — | — | — |
+| 12 | Nov 29 | Ryan | s6_isolate-p16-t1.25-l3-bu | | s6, **bottom-up** whole chip, depth 3 | 16 | 1.25 | 16442/8250/4154 | 201,131 | 23.43 + 4.24 = 27.66 | +0.0112 | **168** | −67% vs row 3 | first valid result below the baseline |
+| 13 | Nov 29 | Ryan | s6_isolate-p64-t1.25-l3-bu | | same, 64 PEs (77 min: top stage still retimed) | 64 | 1.25 | 4118/2070/1046 | 800,030 | 94.71 + 16.86 = 111.58 | +0.0112 | **112** | −78% vs row 3 | valid; area under the 1,000,000 cap |
+| 14 | Nov 29 | Ryan | pe/s7_isoacc-l3-t1.2 | | s7 PE by itself: also isolates the accumulator | (1) | 1.2 | — | 11,077 (one PE) | 0.172 + 0.246 (one PE) | **−0.3061 (fails)** | — | — | dropped: the extra gates sit in the rounding loop |
+| 15 | Nov 29 | Ryan | pe/s6_isolate-l4-t1.0 | | s6 PE by itself, depth 4 | (1) | 1.0 | — | 12,749 (one PE) | 0.292 + 0.274 (one PE) | **−0.1836 (fails)** | — | — | no faster than depth 3 (see note) |
 
 Notes per experiment (what we expected, what happened, why). Paste the paragraph into `docs/part3-report.md` too:
 
@@ -86,3 +91,14 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
   staff's power number uses the tool's default switching assumption (every input bit random), under which a MAC
   looks rare, so the reported saving will be much larger than the saving on the real programs, where almost
   every cycle is a MAC.
+- **Rows 11 to 15 (Nov 29).** Operand isolation cut one PE's counted switching power from 4.48 mW to 0.245 mW
+  (row 11). The bottom-up flow works: rows 12 and 13 are valid whole-chip results, 168 at 16 PEs and 112 at 64.
+  - **Why the chip's switching power is 6 times the PE-alone prediction (1.44 mW per PE instead of 0.23):** for
+    power the tool runs a random zero-delay simulation in which every input, including rst_n, toggles at random.
+    A reset or idle controller sends the PEs all zeros, and all zeros decodes as MAC, so the multipliers stayed
+    busy. Step **s8_valid** adds the controller's valid bit (0 when idle or reset) to the isolation condition.
+  - **Depth 4 is no faster than depth 3 (row 15):** every PE-alone run ends near 1.15 to 1.2 ns whatever the
+    target. The retiming step's own lower bound is 1.4 to 1.5 ns in all of them, which fits a limit set by the
+    PE's input paths (3/4 of the period is taken by the input delay, and the instruction decode sits between the
+    input and the first register) rather than by the multiplier. Registering the instruction at the PE boundary
+    would remove that limit; not done yet.
