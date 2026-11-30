@@ -116,6 +116,7 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
     input and the first register) rather than by the multiplier. Registering the instruction at the PE boundary
     would remove that limit; not done yet.
 - **Row 27 (Nov 30) is the number to report: FoM 40.2.** It is the fresh standalone run of the submission folder, which is what graders reproduce. Row 19's 37.5 came from the same design in a shared tool session and did not repeat exactly, so the report's final figure and all percentages should use 40.2 (517 → 40.2 is −92%).
+- **Nov 30: the official VCS equivalence tests pass for the final design** (`make vcs-eq RTL=optimized_verilog MODE=all`, repo at 7101414 or later): INT8 16,442, INT16 8,250, INT32 4,154 cycles, the same counts as the local simulators.
 - **Row 19 (Nov 29): FoM 37.5, under the full-credit line of 100.** With the valid bit in the isolation
   condition each PE's counted switching power in the chip is 0.10 mW (it was 1.44 mW in row 12). Leakage is now
   two thirds of the counted power. Checked: 0 violating paths in the QoR report, and the RTL in the run folder is
