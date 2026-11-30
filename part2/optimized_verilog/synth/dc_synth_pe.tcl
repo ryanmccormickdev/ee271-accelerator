@@ -5,7 +5,7 @@ file mkdir reports
 file mkdir netlist
 remove_design -all
 define_design_lib FreePDK_45nm -path "FreePDK_45nm"
-set_host_options -max_cores 16
+set_host_options -max_cores 8
 
 #####################
 # Config Variables
