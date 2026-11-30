@@ -35,6 +35,10 @@ How to add a row: `make synth PERIOD=... PE_COUNT=... RTL=optimized_verilog TAG=
 | 18 | Nov 29 | Ryan | pe/s6_isolate-l4-t0.9, -l2-t1.6 | | depth 4 at 0.9 ns; depth 2 at 1.6 ns | (1) | 0.9 / 1.6 | — | 12,751 / 11,678 | — | **−0.2549 / −0.0297 (fail)** | — | — | depth 4 again stops at 1.15 ns |
 | 19 | Nov 29 | Ryan | s8_valid-p16-t1.24-l3-bu | | **s8: valid bit added to the isolation**, bottom-up, depth 3 | 16 | 1.24 | 16442/8250/4154 | 200,595 | 1.98 + 4.31 = 6.29 | +0.0099 | **37.5** | −93% vs row 3 | **first result under 100.** 0 violating paths |
 | 20 | Nov 29 | Ryan | pe/s8_valid-l3-t1.2 | | s8 PE by itself | (1) | 1.2 | — | 12,737 (one PE) | 0.206 + 0.272 (one PE) | +0.0002 | — | — | — |
+| 21 | Nov 29 | Ryan | s8_valid-p64-t1.24-l3-bu | | s8, bottom-up, 64 PEs (34 min: no retiming in the top stage) | 64 | 1.24 | 4118/2070/1046 | 798,373 | 10.19 + 17.17 = 27.36 | +0.0099 | **27.0** | −95% vs row 3 | valid, 0 violating paths; the sizing experiment |
+| 22 | Nov 29 | Ryan | s5_local-p16-t1.3-l3-bu | | s5 (no isolation), bottom-up | 16 | 1.3 | 16442/8250/4154 | 194,797 | 44.93 + 4.09 = 49.01 | +0.0045 | **316** | −39% vs row 3 | valid "before isolation" number |
+| 23 | Nov 29 | Ryan | s8_valid-p16-t1.26-l3-bu-gate | | s8 + automatic clock gating (-gate_clock), bottom-up | 16 | 1.26 | 16442/8250/4154 | 191,726 | 6.87 + 4.10 = 10.97 | +0.0075 | **65** | worse than row 19 | rejected: switching 1.98 → 6.87 mW |
+| 24 | Nov 29 | Ryan | s4_mult-p16-t2.2-l2-bu | | s4 (shared multipliers, depth 2, controller-side decode), bottom-up | 16 | 2.2 | 16442/8250/4154 | 194,162 | 28.83 + 4.07 = 32.90 | +0.0125 | **710** | +37% vs row 3 | valid; needs 2.2 ns once its multiplier path is really timed |
 
 Notes per experiment (what we expected, what happened, why). Paste the paragraph into `docs/part3-report.md` too:
 
@@ -114,3 +118,9 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
   - The "1" on the second line of results.txt for runs made inside a batch session is the tool's error flag
     carried over from earlier in the same session (the first job of every session shows 0; no Error lines in
     these jobs' own logs). The final run for submission must be a fresh `make synthesize`, where it should be 0.
+- **Rows 21 to 24 (Nov 29).** Valid numbers for the report's step-by-step table, all bottom-up at 16 PEs unless
+  noted: s4 710 (2.2 ns) → s5 316 (1.3 ns) → s6 168 (1.25 ns) → s8 **37.5** (1.24 ns); 64 PEs: s6 112, s8 **27.0**.
+  Clock gating made the counted power worse (row 23) and is not used. Cause not investigated yet.
+- **Final design chosen: s8_valid, 16 PEs, 1.24 ns** (now in part2/optimized_verilog, with the bottom-up script as
+  dc_synth.tcl). 64 PEs scores better (27.0) but is not needed for full credit, takes longer, and does not run
+  with the staff's default PE count; it is reported as the sizing experiment.
