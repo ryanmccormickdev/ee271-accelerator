@@ -5,11 +5,14 @@
 #                            source part2/load_modules.sh
 #                            bash scripts/caddy_queue.sh "s1_base 1.5 16" "s2_pipeline 1.5 16" ; exit
 #
-# Each job is "STEP PERIOD_NS PE_COUNT [LAT=n] [TCL]":
+# Each job is "STEP PERIOD_NS PE_COUNT [LAT=n] [GUARD=x] [TCL]":
 #   STEP    a folder under part2/p3_steps/ (its logical/*.sv is what gets synthesized),
 #           or "final" for part2/optimized_verilog/logical
 #   LAT=n   optional: set "localparam int LAT" in top.sv to n for this job (pipeline depth); tag gets -l<n>
+#   GUARD=x optional: PE_GUARD for the bottom-up script (stage 1 compiles the PE at PERIOD - x); tag gets -g<x>
 #   TCL     optional: another script in part2/optimized_verilog/synth/ to use instead of dc_synth.tcl
+# A result in runs/ that was made from other RTL or another script than the job would use now is moved to
+# build/caddy/_stale/ and the job runs again (this happens when the repo was updated after that run).
 #
 # Every job runs in its own copy under build/caddy/<tag>/, so jobs never touch each other's files.
 # Results land in runs/<tag>/ (compile.log, results.txt, reports/, the RTL and the script that made them),
@@ -45,21 +48,37 @@ fi
 mkdir -p "$RUNS"
 for job in "$@"; do
   read -r step period pes extra <<< "$job"
-  tcl=dc_synth.tcl; setlat=
-  for w in $extra; do case "$w" in LAT=*) setlat=${w#LAT=} ;; *) tcl=$w ;; esac; done
-  tag="$step-p$pes-t$period"; [ -n "$setlat" ] && tag="$tag-l$setlat"
+  tcl=dc_synth.tcl; setlat=; guard=
+  for w in $extra; do case "$w" in LAT=*) setlat=${w#LAT=} ;; GUARD=*) guard=${w#GUARD=} ;; *) tcl=$w ;; esac; done
+  tag="$step-p$pes-t$period"; [ -n "$setlat" ] && tag="$tag-l$setlat"; [ -n "$guard" ] && tag="$tag-g$guard"
   [ "$tcl" != dc_synth.tcl ] && tag="$tag-$(basename "$tcl" .tcl)"
   out=$RUNS/$tag
-  if good "$out"; then echo "[$(date +%H:%M)] skip $tag: already has results"; continue; fi
+  src=$REPO/part2/p3_steps/$step/logical; [ "$step" = final ] && src=$REPO/part2/optimized_verilog/logical
+  if [ ! -d "$src" ] || [ ! -f "$SYN/$tcl" ]; then echo "[$(date +%H:%M)] skip $tag: no $src or no $SYN/$tcl"; continue; fi
+  # The script this job will run: the chosen one, with PE_GUARD replaced if GUARD= was given.
+  mkdir -p "$REPO/build/caddy"; want=$REPO/build/caddy/.want-$tag.tcl
+  if [ -n "$guard" ]; then
+    sed "s/set PE_GUARD [0-9.]* }/set PE_GUARD $guard }/" "$SYN/$tcl" > "$want"
+    grep -q "set PE_GUARD $guard }" "$want" || { echo "[$(date +%H:%M)] skip $tag: $tcl has no PE_GUARD to set"; continue; }
+  else
+    cp "$SYN/$tcl" "$want"
+  fi
+  if good "$out"; then
+    # Same RTL (top.sv aside, which LAT= edits) and same script as now? Then keep it. Otherwise it is stale.
+    if diff -rq -x top.sv "$out/logical" "$src" >/dev/null 2>&1 && cmp -s "$out/dc_synth.tcl" "$want"; then
+      echo "[$(date +%H:%M)] skip $tag: already has results"; continue
+    fi
+    mkdir -p "$REPO/build/caddy/_stale"; rm -rf "$REPO/build/caddy/_stale/$tag"; mv "$out" "$REPO/build/caddy/_stale/$tag"
+    [ -f "$RUNS/summary.txt" ] && { grep -v "^$tag |" "$RUNS/summary.txt" > "$RUNS/summary.tmp"; mv "$RUNS/summary.tmp" "$RUNS/summary.txt"; }
+    echo "[$(date +%H:%M)] $tag: the earlier result was made from different RTL or script; moved to build/caddy/_stale/"
+  fi
   if [ -e "$out" ]; then   # left by a run that had no license: keep it out of runs/
     mkdir -p "$REPO/build/caddy/_failed"; rm -rf "$REPO/build/caddy/_failed/$tag"; mv "$out" "$REPO/build/caddy/_failed/$tag"
     [ -f "$RUNS/summary.txt" ] && { grep -v "^$tag |" "$RUNS/summary.txt" > "$RUNS/summary.tmp"; mv "$RUNS/summary.tmp" "$RUNS/summary.txt"; }
     echo "[$(date +%H:%M)] $tag: moved the earlier empty result (no license) to build/caddy/_failed/"
   fi
-  src=$REPO/part2/p3_steps/$step/logical; [ "$step" = final ] && src=$REPO/part2/optimized_verilog/logical
-  if [ ! -d "$src" ] || [ ! -f "$SYN/$tcl" ]; then echo "[$(date +%H:%M)] skip $tag: no $src or no $SYN/$tcl"; continue; fi
   work=$REPO/build/caddy/$tag
-  echo "[$(date +%H:%M)] start $tag"
+  echo "[$(date +%H:%M)] start $tag (repo at $(git -C "$REPO" log -1 --format=%h 2>/dev/null || echo unknown), PE $(grep -q opd_valid "$src/processing_element.sv" && echo "has opd_valid" || echo "has no opd_valid"), script $(grep -q "stage 1" "$want" && echo bottom-up || echo flat))"
   t0=$(date +%s); try=0; ok=0
   while [ $try -lt "$MAX_TRIES" ]; do
     try=$((try + 1))
@@ -69,7 +88,7 @@ for job in "$@"; do
       sed -i "s/localparam int LAT *= *[0-9]*;/localparam int LAT = $setlat;/" "$work/logical/top.sv"
       grep -q "localparam int LAT = $setlat;" "$work/logical/top.sv" || { echo "[$(date +%H:%M)] skip $tag: no LAT in top.sv"; continue 2; }
     fi
-    cp "$SYN/Makefile" "$work/synth/"; cp "$SYN/$tcl" "$work/synth/dc_synth.tcl"; cp -r "$SYN/macros" "$work/synth/"
+    cp "$SYN/Makefile" "$work/synth/"; cp "$want" "$work/synth/dc_synth.tcl"; cp -r "$SYN/macros" "$work/synth/"
     ln -s "$REPO/part2/unoptimized_verilog/synth/lib" "$work/synth/lib"
     # defines.sv for this PE count: the same file ivd-gv writes (only these three lines depend on the PE count)
     sed -e "s/^\`define PE_COUNT .*/\`define PE_COUNT $pes/" \
