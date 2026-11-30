@@ -40,6 +40,84 @@ SC_MODULE(ProcessingElement)
         async_reset_signal_is(rst, false);
     }
 
+    //////////////// START IMPLEMENTATION HERE (helpers used by run) ////////////////
+    typedef NVUINTW(spec::Instruction::ProcessingElementInstructionConfiguration::MODE_BITWIDTH)  Mode_t;
+    typedef NVUINTW(spec::Instruction::ProcessingElementInstructionConfiguration::VALUE_BITWIDTH) Value_t;
+    typedef NVINTW(64)  Wide_t;     // one accumulator lane, sign-extended to 64 bits
+    typedef NVUINTW(64) UWide_t;
+
+    enum { kModeInt8 = 0, kModeInt16 = 1 };   // the mode field, as spec::Instruction::Mode::opcode() encodes it
+
+    // A word holds N lanes of W bits (4 x 8, 2 x 16 or 1 x 32); lane k is bits [W*k +: W].
+    // The accumulator holds the same N lanes at twice the width: lane k is bits [2W*k +: 2W].
+
+    // MAC: every accumulator lane += vector lane * matrix lane (signed, wrapping at 2W bits).
+    // PASS: every accumulator lane = the sign-extended vector lane.
+    template <unsigned int W, unsigned int N>
+    static spec::AccumVectorType mac_lanes(spec::AccumVectorType acc, spec::VectorType v, spec::VectorType m, bool pass) {
+        spec::AccumVectorType result = acc;
+        #pragma hls_unroll yes
+        for (unsigned int k = 0; k < N; k++) {
+            NVINTW(W)     a    = nvhls::get_slc<W>(v, W * k);
+            NVINTW(W)     b    = nvhls::get_slc<W>(m, W * k);
+            NVINTW(2 * W) lane = nvhls::get_slc<2 * W>(acc, 2 * W * k);
+            NVINTW(2 * W) next;
+            if (pass) next = a;
+            else      next = lane + a * b;
+            result.set_slc(2 * W * k, next);
+        }
+        return result;
+    }
+
+    // RND: every accumulator lane = lane / 2^shift, rounded to nearest, ties to even.
+    // After the arithmetic shift, add 1 if the part shifted out is more than half (round bit and
+    // sticky), or exactly half and the result is odd.
+    template <unsigned int W, unsigned int N>
+    static spec::AccumVectorType rnd_lanes(spec::AccumVectorType acc, Value_t shift) {
+        spec::AccumVectorType result = acc;
+        #pragma hls_unroll yes
+        for (unsigned int k = 0; k < N; k++) {
+            NVINTW(2 * W) lane = nvhls::get_slc<2 * W>(acc, 2 * W * k);
+            Wide_t x = lane;                    // sign-extended, so one formula serves every lane width
+            Wide_t q = x >> shift;              // arithmetic shift right
+            bool round_bit = false;             // the first bit shifted out
+            bool sticky    = false;             // any bit below it is 1
+            if (shift != 0) {
+                Value_t below = shift - 1;
+                Wide_t  from_round_bit = x >> below;
+                round_bit = from_round_bit[0];
+                UWide_t one = 1;
+                UWide_t low_mask = (one << below) - 1;
+                UWide_t low_bits = UWide_t(x) & low_mask;
+                sticky = (low_bits != 0);
+            }
+            bool odd = q[0];
+            if (round_bit && (sticky || odd)) q = q + 1;
+            NVINTW(2 * W) next = q;
+            result.set_slc(2 * W * k, next);
+        }
+        return result;
+    }
+
+    // OUT: every accumulator lane (2W bits, signed) clamped into a W-bit signed output lane.
+    template <unsigned int W, unsigned int N>
+    static spec::VectorType out_lanes(spec::AccumVectorType acc) {
+        const long long hi = (1LL << (W - 1)) - 1;
+        const long long lo = -(1LL << (W - 1));
+        spec::VectorType result = 0;
+        #pragma hls_unroll yes
+        for (unsigned int k = 0; k < N; k++) {
+            NVINTW(2 * W) lane = nvhls::get_slc<2 * W>(acc, 2 * W * k);
+            NVINTW(W) clamped;
+            if (lane > hi)      clamped = hi;
+            else if (lane < lo) clamped = lo;
+            else                clamped = lane;
+            result.set_slc(W * k, clamped);
+        }
+        return result;
+    }
+    //////////////// END IMPLEMENTATION HERE (helpers used by run) ////////////////
+
     void run()
     {
         pe_inst_in.Reset();
@@ -56,18 +134,42 @@ SC_MODULE(ProcessingElement)
 
 
             //////////////// START IMPLEMENTATION HERE ////////////////
-            // TODO: Your code here 
-            // Note:
-            // 1. You can use spec::NVINTW(width) to define integer with arbitrary bit-width
-            // 2. You can use nvhls::get_slc<width>(var, pos) to get a slice of 'width' bits from 'var' starting at 'pos' bit
-            // 3. You can use var.set_slc(pos, value) to set a slice of 'var' starting at 'pos' bit with 'value'
-            // 4. Becareful about the Blocking and non blocking behvaiour for all the inputs
-            // 5. The martix_input and vector_input are only valid (or Poped from connections channel) for MAC and PASS instructions
-            // 6. The vector_output is only valid (or Pushed to connections channel) for OUT instruction
-            // 7. Refer to InstructionSpec.h for instruction format and opcode/value definitions
-            // 8. work through opcodes for MAC, PASS, OUT, and NOP as defined in spec::Instruction::PEI
-            
+            // One instruction per pass. Pop() blocks until the controller sends one.
+            spec::Instruction::ProcessingElementInstruction pe_inst(pe_inst_in.Pop());
+            const Mode_t  mode  = pe_inst.mode();     // 0 = INT8, 1 = INT16, anything else = INT32
+            const Value_t value = pe_inst.value();    // sub-opcode, or the shift amount for RND
 
+            if (pe_inst.opcode() == spec::Instruction::PEI::RND) {
+                // Divide every accumulator lane by 2^value, rounding to nearest, ties to even.
+                if (mode == kModeInt8)       accumulation_register = rnd_lanes<8, 4>(accumulation_register, value);
+                else if (mode == kModeInt16) accumulation_register = rnd_lanes<16, 2>(accumulation_register, value);
+                else                         accumulation_register = rnd_lanes<32, 1>(accumulation_register, value);
+
+            } else if (pe_inst.opcode() == spec::Instruction::PEI::NO_VALUE) {
+                if (value == spec::Instruction::PEI::MAC || value == spec::Instruction::PEI::PASS) {
+                    // Only MAC and PASS come with operands: the buffer pushes one matrix word and one
+                    // vector word to this PE for each of them (in this order), so both Pops return.
+                    const spec::VectorType m = matrix_input.Pop();
+                    const spec::VectorType v = vector_input.Pop();
+                    const bool pass = (value == spec::Instruction::PEI::PASS);
+                    if (mode == kModeInt8)       accumulation_register = mac_lanes<8, 4>(accumulation_register, v, m, pass);
+                    else if (mode == kModeInt16) accumulation_register = mac_lanes<16, 2>(accumulation_register, v, m, pass);
+                    else                         accumulation_register = mac_lanes<32, 1>(accumulation_register, v, m, pass);
+
+                } else if (value == spec::Instruction::PEI::OUT) {
+                    // Clamp every accumulator lane into an output lane and send the word to the buffer.
+                    // Push() blocks until the buffer takes it (its WRITE pops one word from every PE).
+                    spec::VectorType out;
+                    if (mode == kModeInt8)       out = out_lanes<8, 4>(accumulation_register);
+                    else if (mode == kModeInt16) out = out_lanes<16, 2>(accumulation_register);
+                    else                         out = out_lanes<32, 1>(accumulation_register);
+                    vector_output.Push(out);
+
+                } else if (value == spec::Instruction::PEI::CLR) {
+                    accumulation_register = 0;
+                }
+                // NOP (and any other value): nothing to do
+            }
             //////////////// END IMPLEMENTATION HERE ////////////////
         }
     }

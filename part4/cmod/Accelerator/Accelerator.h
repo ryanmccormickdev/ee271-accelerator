@@ -219,10 +219,33 @@ public:
         while (1) {
 
             //////////////// START IMPLEMENTATION HERE ////////////////
-            // TODO: Your code here 
-            // Note:
-            // 1. dont forget to an a wait(); within the while loop to avoid infinite zero-delay loop, preferably in the count loop
-           
+            // The controller. Pop() blocks until the testbench sends the next instruction.
+            spec::Instruction::Instruction inst(inst_in.Pop());
+            spec::Instruction::MemoryInstruction mem_inst = inst.mem_instruction();
+            const spec::Instruction::ProcessingElementInstruction pe_inst = inst.pe_instruction();
+            const NVUINTW(spec::Instruction::InstructionConfiguration::COUNT_BITWIDTH) count = inst.count();
+
+            // Issue the instruction count + 1 times. Every repetition sends the memory half to the
+            // buffer and the PE half to every PE, then steps the two memory offsets by their increments
+            // (the offsets are 10 bits wide and wrap). Push() blocks until the receiver has room, so a
+            // busy buffer or PE simply holds the controller back: no cycle counting is needed.
+            NVUINTW(spec::Instruction::InstructionConfiguration::COUNT_BITWIDTH) rep = 0;
+            while (1) {
+                buf_inst.Push(mem_inst.packed);
+                #pragma hls_unroll yes
+                for (int i = 0; i < spec::N_PE; i++) {
+                    pe_inst_channels[i].Push(pe_inst.packed);
+                }
+
+                NVUINTW(spec::Instruction::MemoryInstructionConfiguration::MEMA_OFFSET_BITWIDTH) next_a = mem_inst.mema_offset() + inst.mema_inc();
+                NVUINTW(spec::Instruction::MemoryInstructionConfiguration::MEMB_OFFSET_BITWIDTH) next_b = mem_inst.memb_offset() + inst.memb_inc();
+                mem_inst.set_mema_offset(next_a);
+                mem_inst.set_memb_offset(next_b);
+
+                wait();
+                if (rep == count) break;
+                rep = rep + 1;
+            }
             ////////////// END IMPLEMENTATION HERE ////////////////
         }
     }

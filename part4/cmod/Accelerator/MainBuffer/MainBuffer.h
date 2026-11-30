@@ -103,13 +103,66 @@ public:
                 spec::Instruction::MemoryInstruction buf_inst(inst_packed);
 
                 //////////////// START IMPLEMENTATION HERE ////////////////
-                // TODO: Your code here 
-                // Note:
-                // 1. You can use spec::NVINTW(width) to define integer with arbitrary bit-width
-                // 2. Work through opcodes for READ, WRITE, and NOP as defined in spec::Instruction::MI
-                // 3. For one set of matrix_data_out, you will need to access buf_inst.mema_offset() * spec::N_PE + i to get the correct data from matrix_mem
-                // 4. For vector_data from vector_mem, one vector_data has to be copied to all vectors in vector_data_out 
-  
+                const NVUINTW(spec::Instruction::MemoryInstructionConfiguration::MODE_BITWIDTH) mode = buf_inst.mode();
+                const NVUINTW(spec::Instruction::MemoryInstructionConfiguration::MEMA_OFFSET_BITWIDTH) mema_offset = buf_inst.mema_offset();
+                const NVUINTW(spec::Instruction::MemoryInstructionConfiguration::MEMB_OFFSET_BITWIDTH) memb_offset = buf_inst.memb_offset();
+
+                if (buf_inst.opcode() == spec::Instruction::MI::READ) {
+                    // The vector operand. memb_offset counts vector ELEMENTS: in INT32 one element is a
+                    // whole word; in INT16 a word holds 2 elements and in INT8 it holds 4, so the low
+                    // bits of memb_offset pick the element inside the word and the rest pick the word.
+                    // The chosen element is copied into every lane of the word sent to the PEs.
+                    spec::VectorType vector_data = 0;
+                    if (mode == 0) {            // INT8: 4 elements per word
+                        NVUINTW(spec::kMemAddrWidth) word_addr = memb_offset >> spec::int8_vector_addr_bits;
+                        NVUINTW(spec::int8_vector_addr_bits) element = memb_offset;      // keeps the low 2 bits
+                        const spec::VectorType word = vector_mem[word_addr];
+                        NVUINTW(8) piece = 0;
+                        #pragma hls_unroll yes
+                        for (int k = 0; k < 4; k++) {
+                            if (element == k) piece = nvhls::get_slc<8>(word, 8 * k);
+                        }
+                        #pragma hls_unroll yes
+                        for (int k = 0; k < 4; k++) {
+                            vector_data.set_slc(8 * k, piece);
+                        }
+                    } else if (mode == 1) {     // INT16: 2 elements per word
+                        NVUINTW(spec::kMemAddrWidth) word_addr = memb_offset >> spec::int16_vector_addr_bits;
+                        NVUINTW(spec::int16_vector_addr_bits) element = memb_offset;     // keeps the low bit
+                        const spec::VectorType word = vector_mem[word_addr];
+                        NVUINTW(16) piece = 0;
+                        #pragma hls_unroll yes
+                        for (int k = 0; k < 2; k++) {
+                            if (element == k) piece = nvhls::get_slc<16>(word, 16 * k);
+                        }
+                        #pragma hls_unroll yes
+                        for (int k = 0; k < 2; k++) {
+                            vector_data.set_slc(16 * k, piece);
+                        }
+                    } else {                    // INT32: one element per word
+                        NVUINTW(spec::kMemAddrWidth) word_addr = memb_offset;
+                        vector_data = vector_mem[word_addr];
+                    }
+
+                    // Every PE gets its own matrix word (N_PE consecutive words starting at
+                    // mema_offset * N_PE) and the same vector word. Push() blocks until that PE takes it.
+                    #pragma hls_unroll yes
+                    for (int i = 0; i < spec::N_PE; i++) {
+                        NVUINTW(spec::kMemAddrWidth) matrix_addr = mema_offset * spec::N_PE + i;
+                        matrix_data_out[i].Push(matrix_mem[matrix_addr]);
+                        vector_data_out[i].Push(vector_data);
+                    }
+
+                } else if (buf_inst.opcode() == spec::Instruction::MI::WRITE) {
+                    // Take one output word from every PE (each Pop() blocks until that PE has done its
+                    // OUT) and store them in N_PE consecutive words starting at mema_offset * N_PE.
+                    #pragma hls_unroll yes
+                    for (int i = 0; i < spec::N_PE; i++) {
+                        NVUINTW(spec::kMemAddrWidth) output_addr = mema_offset * spec::N_PE + i;
+                        output_mem[output_addr] = output_data_in[i].Pop();
+                    }
+                }
+                // NOP: nothing to do
                 //////////////// END IMPLEMENTATION HERE ////////////////
             }
         }
