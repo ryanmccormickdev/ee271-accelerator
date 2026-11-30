@@ -23,6 +23,8 @@ How to add a row: `make synth PERIOD=... PE_COUNT=... RTL=optimized_verilog TAG=
 | 6 | Nov 28 | Ryan | s4_mult-p16-t1.5 | | + four shared multipliers instead of seven | 16 | 1.5 | 16442/8250/4154 | 170,989 | 39.62 + 3.73 = 43.35 | **−0.2373 (fails)** | (341) | — | — |
 | 7 | Nov 28 | Ryan | s4_mult-p16-t1.0 | | same, 1.0 ns | 16 | 1.0 | 16442/8250/4154 | 182,140 | 59.50 + 3.89 = 63.39 | **−0.5418 (fails)** | (209) | — | — |
 | 8 | Nov 29 | Ryan | s4_mult-p16-t0.8 | | same, 0.8 ns | 16 | 0.8 | 16442/8250/4154 | 168,093 | 78.15 + 3.67 = 81.82 | **−1.0623 (fails)** | (149) | — | — |
+| 9 | Nov 29 | Ryan | s5_local-p16-t1.0-l3 | | s5: PE-local instruction decode, pipeline depth 3, flat whole-chip compile | 16 | 1.0 | 16442/8250/4154 | 170,009 | 59.86 + 3.67 = 63.53 | **−0.6590 (fails)** | (196) | — | — |
+| 10 | Nov 29 | Ryan | pe/s5_local-l3-t1.0 | | the s5 PE synthesized by itself (one PE, not a chip) | (1) | 1.0 | — | 12,690 (one PE) | 4.48 + 0.27 = 4.76 (one PE) | **−0.1474 (fails)** | — | — | — |
 
 Notes per experiment (what we expected, what happened, why). Paste the paragraph into `docs/part3-report.md` too:
 
@@ -65,3 +67,22 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
   path crosses from the controller into the arithmetic. The PE also gets LAT−1 rows of product registers (LAT is
   set in top.sv) for retiming to spread the multiplier over more cycles. Each extra row costs one cycle per test
   (16442 → 16443 for LAT 3 → 4). Passes all local tests at LAT 2, 3, 4 and 5.
+- **Rows 9 and 10 (Nov 29): the flat whole-chip compile is the limit, not the PE.** The same PE reaches about
+  1.15 ns when synthesized by itself (row 10, where every input also carries the staff's 3/4-period input
+  delay) but only 1.62 ns inside the flat 16-PE compile (row 9). In row 9 the worst paths are all inside PEs,
+  from a first-stage register through a whole multiplier: the tool spread the pipeline registers badly when it
+  had 16 separate copies to retime at once (its own retiming estimate: 2.14 ns for the chip, 1.39 ns for the PE
+  alone). The PE compile takes 5 minutes; 40 of row 10's 49 minutes were the license queue.
+  - **Decision: bottom-up synthesis** (allowed if explained in the report: staff, Ed #309, #336).
+    `part2/optimized_verilog/synth/dc_synth_bu.tcl` synthesizes the PE once with the staff's constraint rules,
+    freezes it, then synthesizes top and writes the staff reports for the whole of top.
+  - **Where the counted power is:** in row 10, 3.93 of the 4.48 mW of switching power is on combinational nets
+    (the multipliers); the 644 registers' output nets carry 0.55 mW. The clock net and internal power are not
+    counted.
+- **Steps s6 and s7 (not yet synthesized): operand isolation.** s6: the operand registers load zeros unless the
+  instruction is MAC or PASS, and the commit-stage mode and shift registers stay 0 unless used. s7: also hides the
+  accumulator from the rounder and the clamp outside RND and OUT. Both pass the PE unit test and the equivalence
+  tests (s6 also at 32 and 64 PEs: 7234 cycles in total at 64 PEs). **To be honest about in the report:** the
+  staff's power number uses the tool's default switching assumption (every input bit random), under which a MAC
+  looks rare, so the reported saving will be much larger than the saving on the real programs, where almost
+  every cycle is a MAC.
