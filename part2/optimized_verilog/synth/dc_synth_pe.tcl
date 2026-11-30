@@ -65,7 +65,10 @@ set_dont_touch_network $RST
 # Synthesize Design (Optimize for Timing)
 ##########################################
 set_optimize_registers true -design ${DESIGN_TARGET}
-compile_ultra -retime -timing_high_effort_script
+if {![info exists GATE]} { set GATE 0 }
+set CU_OPTS "-retime -timing_high_effort_script"
+if {$GATE} { append CU_OPTS " -gate_clock" }
+eval compile_ultra $CU_OPTS
 
 
 ##########################
@@ -103,6 +106,9 @@ sh cat reports/area_report | grep Total | grep cell >> results.txt
 # Extra reports for us; results.txt above does not use them. The 20 worst paths, each to a different
 # endpoint (the staff report shows only the single worst one), and the area of each PE's insides.
 catch { redirect "reports/timing_top20" { report_timing -max_paths 20 -nworst 1 -significant_digits 4 } }
+# Which nets the switching power is on, with the static probability and toggle rate the tool assumed.
+catch { redirect "reports/power_nets" { report_power -net -nworst 300 -sort_mode net_switching_power -nosplit } }
+if {$GATE} { catch { redirect "reports/clock_gating" { report_clock_gating } } }
 
 exit 
 
