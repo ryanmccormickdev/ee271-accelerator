@@ -104,6 +104,11 @@ sh cat reports/power_report | grep Total >> results.txt
 sh cat reports/power_report | grep Cell | grep Leakage >> results.txt
 sh cat reports/area_report | grep Total | grep cell >> results.txt
 
+# Extra reports for us; results.txt above does not use them. The 20 worst paths, each to a different
+# endpoint (the staff report shows only the single worst one), and the area of each PE's insides.
+catch { redirect "reports/timing_top20" { report_timing -max_paths 20 -nworst 1 -significant_digits 4 } }
+catch { redirect "reports/area_report_pe0" { report_area -hierarchy -levels 3 [get_cells g_pe[0].u_pe] } }
+
 exit 
 
 

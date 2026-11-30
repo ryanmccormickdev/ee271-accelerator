@@ -1,19 +1,20 @@
 `include "defines.sv"
 
 module processing_element #(
-    parameter int LAT = 2    // this file is written for LAT = 2: one register stage for the operands, one for the products
+    parameter int LAT = 3    // cycles from "operands arrive" to "accumulator updated"; at least 2
 ) (
 
     // Clock and Reset Inputs
     input wire clk,
     input wire rst_n,
 
-    // Input Instruction: the one to act on this cycle
+    // The instruction whose operands are on vector_input and matrix_input this cycle
+    input pe_inst_t     opd_inst,
+
+    // The instruction that acts on the accumulator NEXT cycle (LAT-1 cycles after its operands).
+    // The PE registers a decoded copy of it, so the cycle it acts in starts from local registers.
     input pe_inst_t     pe_inst,
     input logic         pe_inst_valid,
-
-    // The same instruction LAT-1 cycles earlier, when its operands are being multiplied
-    input pe_inst_t     mul_inst,
 
     // Input Operands
     input logic [`PE_INPUT_BITWIDTH-1:0] vector_input,
@@ -34,16 +35,22 @@ module processing_element #(
 
     assign vector_output = out;
 
-    // Stage 1: the operands, registered straight from the memories.
+    // Stage 1: the operands, registered straight from the memories, and the three facts about the
+    // instruction that the multipliers need, decoded here so they start from local registers too.
     logic [`PE_INPUT_BITWIDTH-1:0] m_q, v_q;
+    logic                          mul8, mul16, is_pass;
 
     always_ff @(posedge clk) begin
-        m_q <= matrix_input;
-        v_q <= vector_input;
+        m_q     <= matrix_input;
+        v_q     <= vector_input;
+        mul8    <= (opd_inst.mode == `MODE_INT8);
+        mul16   <= (opd_inst.mode == `MODE_INT16);
+        is_pass <= (opd_inst.opcode == `PE_PASS_OPCODE) && (opd_inst.value == `PE_PASS_VALUE);
     end
 
-    // Stage 2: four multipliers do the work of seven. Each lane's operands are sign-extended to
-    // the width of the multiplier that serves it; the low bits of the product are that lane's product.
+    // The multiply, from the stage 1 registers: four multipliers do the work of seven. Each lane's operands are
+    // sign-extended to the width of the multiplier that serves it; the low bits of the product are
+    // that lane's product.
     //
     //   multiplier   INT32          INT16     INT8
     //   p0, 32x32    the one lane   lane 0    lane 0
@@ -54,7 +61,6 @@ module processing_element #(
     // PASS is done here too: the matrix operand is replaced by 1 in every lane, so the "product"
     // is the sign-extended vector lane.
     logic [`PE_ACCUMULATION_BITWIDTH-1:0] prod, prod_q;
-    logic                                 mul8, mul16, is_pass;
     logic [`PE_INPUT_BITWIDTH-1:0]        va, mb;
     logic signed [31:0] a0, b0;
     logic signed [15:0] a1, b1;
@@ -62,10 +68,6 @@ module processing_element #(
     logic signed [63:0] p0;
     logic signed [31:0] p1;
     logic signed [15:0] p2, p3;
-
-    assign mul8     = (mul_inst.mode == `MODE_INT8);
-    assign mul16    = (mul_inst.mode == `MODE_INT16);
-    assign is_pass = (mul_inst.opcode == `PE_PASS_OPCODE) && (mul_inst.value == `PE_PASS_VALUE);
 
     assign va = v_q;
     assign mb = !is_pass ? m_q : mul8 ? 32'h01010101 : mul16 ? 32'h00010001 : 32'h00000001;
@@ -87,8 +89,21 @@ module processing_element #(
     assign prod = mul8  ? {p3, p2, p1[15:0], p0[15:0]} :
                   mul16 ? {p1, p0[31:0]}               : p0;
 
-    always_ff @(posedge clk)
-        prod_q <= prod;
+    // LAT-1 rows of product registers, all written at the end of the multiply. Only the first is
+    // needed for correctness; the others are there for the synthesis tool's retiming to pull back
+    // into the multipliers, so the multiply can be spread over LAT-1 cycles.
+    localparam int AW = `PE_ACCUMULATION_BITWIDTH;
+    logic [AW*(LAT-1)-1:0] prod_pipe;   // row k (k = 1 .. LAT-1) is bits [AW*(k-1) +: AW]
+
+    generate
+        if (LAT == 2) begin : g_prod1
+            always_ff @(posedge clk) prod_pipe <= prod;
+        end else begin : g_prodn
+            always_ff @(posedge clk) prod_pipe <= {prod_pipe[AW*(LAT-2)-1:0], prod};
+        end
+    endgenerate
+
+    assign prod_q = prod_pipe[AW*(LAT-2) +: AW];
 
     // x + y, lane by lane. One 67-bit adder: the 64 bits plus one extra bit between segments.
     // An extra bit of 1 (in x) lets a carry cross into the next segment; a 0 stops it there.
@@ -154,33 +169,53 @@ module processing_element #(
         round_lanes = add_lanes(v, one, mode);
     endfunction
 
+    // The instruction that acts this cycle, decoded one cycle early (see pe_inst above).
+    logic                           c_rnd, c_mac, c_out, c_pass, c_clr;
+    logic [`PE_MODE_BITWIDTH-1:0]   c_mode;
+    logic [`PE_VALUE_BITWIDTH-1:0]  c_shift;
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (!rst_n) begin
+            {c_rnd, c_mac, c_out, c_pass, c_clr} <= '0;
+            c_mode  <= '0;
+            c_shift <= '0;
+        end else begin
+            c_rnd   <= pe_inst_valid && (pe_inst.opcode == `PE_RND_OPCODE);
+            c_mac   <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_MAC_VALUE);
+            c_out   <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_OUT_VALUE);
+            c_pass  <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_PASS_VALUE);
+            c_clr   <= pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_CLR_VALUE);
+            c_mode  <= pe_inst.mode;
+            c_shift <= pe_inst.value;
+        end
+    end
+
     always_comb begin
         acc_next = acc;
         out_next = out;
-        if (pe_inst_valid && pe_inst.opcode == `PE_RND_OPCODE) begin
-            acc_next = round_lanes(acc, pe_inst.mode, pe_inst.value);
-        end else if (pe_inst_valid && pe_inst.opcode == `PE_MAC_OPCODE) begin
-            case (pe_inst.value)
-                `PE_MAC_VALUE:  acc_next = add_lanes(acc, prod_q, pe_inst.mode);
-                `PE_OUT_VALUE: case (pe_inst.mode)     // clamp each acc lane into an output lane
-                    `MODE_INT8:  for (int k = 0; k < 4; k++)
-                                     out_next[8*k +: 8] = ($signed(acc[16*k +: 16]) >  16'sd127) ? 8'h7f :
-                                                          ($signed(acc[16*k +: 16]) < -16'sd128) ? 8'h80 : acc[16*k +: 8];
-                    `MODE_INT16: for (int k = 0; k < 2; k++)
-                                     out_next[16*k +: 16] = ($signed(acc[32*k +: 32]) >  32'sd32767) ? 16'h7fff :
-                                                            ($signed(acc[32*k +: 32]) < -32'sd32768) ? 16'h8000 : acc[32*k +: 16];
-                    `MODE_INT32: out_next = ($signed(acc) >  64'sd2147483647) ? 32'h7fffffff :
-                                            ($signed(acc) < -64'sd2147483648) ? 32'h80000000 : acc[31:0];
-                    default: ;
-                endcase
-                `PE_PASS_VALUE: acc_next = prod_q;      // the vector lanes times 1, made in stage 2
-                `PE_CLR_VALUE: begin
-                    acc_next = '0;
-                    out_next = '0;
-                end
-                default: ;                              // NOP
+        if (c_rnd) begin
+            acc_next = round_lanes(acc, c_mode, c_shift);
+        end else if (c_mac) begin
+            acc_next = add_lanes(acc, prod_q, c_mode);
+        end else if (c_out) begin
+            case (c_mode)     // clamp each acc lane into an output lane
+                `MODE_INT8:  for (int k = 0; k < 4; k++)
+                                 out_next[8*k +: 8] = ($signed(acc[16*k +: 16]) >  16'sd127) ? 8'h7f :
+                                                      ($signed(acc[16*k +: 16]) < -16'sd128) ? 8'h80 : acc[16*k +: 8];
+                `MODE_INT16: for (int k = 0; k < 2; k++)
+                                 out_next[16*k +: 16] = ($signed(acc[32*k +: 32]) >  32'sd32767) ? 16'h7fff :
+                                                        ($signed(acc[32*k +: 32]) < -32'sd32768) ? 16'h8000 : acc[32*k +: 16];
+                `MODE_INT32: out_next = ($signed(acc) >  64'sd2147483647) ? 32'h7fffffff :
+                                        ($signed(acc) < -64'sd2147483648) ? 32'h80000000 : acc[31:0];
+                default: ;
             endcase
+        end else if (c_pass) begin
+            acc_next = prod_q;      // the vector lanes times 1, made by the multipliers
+        end else if (c_clr) begin
+            acc_next = '0;
+            out_next = '0;
         end
+        // anything else (NOP, or no valid instruction): keep
     end
 
     always_ff @(posedge clk, negedge rst_n) begin

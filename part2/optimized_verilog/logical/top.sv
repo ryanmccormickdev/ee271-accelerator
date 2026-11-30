@@ -28,7 +28,7 @@ module top(
 
     // Cycles a PE takes from "operands arrive" to "accumulator updated". The controller delays
     // the PE half of each instruction by this much, and the buffer delays each WRITE by this much.
-    localparam int LAT = 2;
+    localparam int LAT = 3;
 
     pe_inst_t                  pe_inst;
     logic                      pe_inst_valid;
@@ -37,7 +37,7 @@ module top(
     logic [`MEM0_BITWIDTH-1:0] matrix_data;
     logic [`MEM1_BITWIDTH-1:0] vector_data;
     logic [`MEM2_BITWIDTH-1:0] output_data;
-    pe_inst_t                  mul_inst;
+    pe_inst_t                  opd_inst;
 
     controller #(.LAT(LAT)) u_controller (
         .clk(clk),
@@ -49,7 +49,7 @@ module top(
         .pe_inst_valid(pe_inst_valid),
         .buf_inst(buf_inst),
         .buf_inst_valid(buf_inst_valid),
-        .mul_inst(mul_inst)
+        .opd_inst(opd_inst)
     );
 
     buffer #(.LAT(LAT)) u_buffer (
@@ -71,7 +71,7 @@ module top(
                 .rst_n(rst_n),
                 .pe_inst(pe_inst),
                 .pe_inst_valid(pe_inst_valid),
-                .mul_inst(mul_inst),
+                .opd_inst(opd_inst),
                 .vector_input(vector_data),
                 .matrix_input(matrix_data[`PE_INPUT_BITWIDTH*(`PE_COUNT-1-i) +: `PE_INPUT_BITWIDTH]),
                 .vector_output(output_data[`PE_OUTPUT_BITWIDTH*(`PE_COUNT-1-i) +: `PE_OUTPUT_BITWIDTH])

@@ -4,7 +4,7 @@
   check.py DIR        (DIR has vectors.txt, expected.txt, labels.txt from gen_vectors.py and observed.txt from the tb)
 
 observed[0] is sampled before the first step is driven; with a latency of L cycles, the output after step i shows
-up in observed[i + L]. The check tries L = 1..4 and reports the latency that matches.
+up in observed[i + L]. The check tries L = 1..8 and reports the latency that matches.
 """
 import os
 import sys
@@ -57,7 +57,7 @@ def main():
                 return i
         return None
 
-    results = {L: first_bad(L) for L in (1, 2, 3, 4)}
+    results = {L: first_bad(L) for L in range(1, 9)}
     for L, bad in results.items():
         if bad is None:
             extra = "" if L == 1 else f" ({L - 1} extra pipeline cycle(s): fine for Part 3, but the controller must account for it)"

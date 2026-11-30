@@ -17,7 +17,19 @@ module tb_pe_unit;
     logic [`PE_INPUT_BITWIDTH-1:0]  vector_input, matrix_input;
     logic [`PE_OUTPUT_BITWIDTH-1:0] vector_output;
 
-`ifdef PE_LAT
+`ifdef PE_OPD
+    // Part 3 PE from step s5 on: operands and opd_inst are presented in step t, and the same
+    // instruction is on pe_inst in step t+PE_LAT-1 (it acts one cycle later, from its own registers).
+    pe_inst_t inst_d [0:`PE_LAT];
+    logic     vld_d  [0:`PE_LAT];
+    processing_element #(.LAT(`PE_LAT)) dut (
+        .clk(clk), .rst_n(rst_n),
+        .opd_inst(inst_d[0]),
+        .pe_inst(inst_d[`PE_LAT-1]), .pe_inst_valid(vld_d[`PE_LAT-1]),
+        .vector_input(vector_input), .matrix_input(matrix_input),
+        .vector_output(vector_output)
+    );
+`elsif PE_LAT
     // Part 3 pipelined PE: operands are presented in step t, the same instruction is on mul_inst in
     // step t+1 and on pe_inst in step t+PE_LAT (what the controller's row of registers does in the chip).
     pe_inst_t inst_d [0:`PE_LAT];
@@ -80,7 +92,7 @@ module tb_pe_unit;
                 // after the last vector: NOPs with valid low, so a pipelined PE can drain
                 pe_inst_valid = 1'b0; pe_inst = '0; vector_input = '0; matrix_input = '0;
                 idle = idle + 1;
-                if (idle > 8) break;
+                if (idle > 12) break;
             end
 `ifdef PE_LAT
             inst_d[0] = pe_inst; vld_d[0] = pe_inst_valid;

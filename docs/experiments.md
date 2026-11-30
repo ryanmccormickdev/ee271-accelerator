@@ -18,6 +18,11 @@ How to add a row: `make synth PERIOD=... PE_COUNT=... RTL=optimized_verilog TAG=
 | 1 | Nov 28 | Ryan | p16-t1.5 | | Same RTL, clock period 2.0 → 1.5 ns | 16 | 1.5 | 16440/8248/4152 | 187,533 | 55.27 + 3.98 = 59.25 | 0.0001 | 511 | 27.8 | 27.8 |
 | 2 | Nov 28 | Ryan | p16-t1.0 | | Same RTL, clock period 1.0 ns | 16 | 1.0 | 16440/8248/4152 | 182,733 | 102.01 + 3.89 = 105.90 | **−0.3604 (fails)** | not valid | — | — |
 | 3 | Nov 28 | Ryan | s1_base-p16-t1.5 | | Same RTL; synthesis script keeps the output memory (`set_dont_touch`) | 16 | 1.5 | 16440/8248/4152 | 187,730 | 55.84 + 3.98 = 59.82 | 0.0000 | 517 | −1.1 | 27.0 |
+| 4 | Nov 28 | Ryan | s2_pipeline-p16-t1.5 | | Register memory outputs; operand and product registers (LAT = 2) | 16 | 1.5 | 16442/8250/4154 | 235,404 | 70.37 + 5.30 = 75.67 | **−0.1732 (fails)** | (820) | — | — |
+| 5 | Nov 28 | Ryan | s3_rnd-p16-t1.5 | | + one shared rounder for all modes | 16 | 1.5 | 16442/8250/4154 | 230,509 | 69.22 + 4.97 = 74.19 | **−0.0640 (fails)** | (788) | — | — |
+| 6 | Nov 28 | Ryan | s4_mult-p16-t1.5 | | + four shared multipliers instead of seven | 16 | 1.5 | 16442/8250/4154 | 170,989 | 39.62 + 3.73 = 43.35 | **−0.2373 (fails)** | (341) | — | — |
+| 7 | Nov 28 | Ryan | s4_mult-p16-t1.0 | | same, 1.0 ns | 16 | 1.0 | 16442/8250/4154 | 182,140 | 59.50 + 3.89 = 63.39 | **−0.5418 (fails)** | (209) | — | — |
+| 8 | Nov 29 | Ryan | s4_mult-p16-t0.8 | | same, 0.8 ns | 16 | 0.8 | 16442/8250/4154 | 168,093 | 78.15 + 3.67 = 81.82 | **−1.0623 (fails)** | (149) | — | — |
 
 Notes per experiment (what we expected, what happened, why). Paste the paragraph into `docs/part3-report.md` too:
 
@@ -40,3 +45,23 @@ Notes per experiment (what we expected, what happened, why). Paste the paragraph
 - **Nov 28, five runs lost:** s2, s3 and s4 at 1.5 ns and s4 at 1.0 and 0.8 ns ran while all Design Compiler
   licenses were taken (53 to 56 in use by 20 to 22 people). The tool printed SEC-50, skipped the compile and
   reported area 0. Those folders are not results. `scripts/caddy_queue.sh` now waits and retries.
+- **#4 to #8 (steps s2 to s4): every run fails timing**, so none of them counts; the FoM in brackets is what it would
+  be. What they show:
+  - **The "clock network" explanation is confirmed.** Registering the memory outputs (s2) takes the clock_network
+    power group from 101.2 mW to 0.1 mW. In s1 the logic fed straight from the memories (the multipliers and the
+    accumulate) was counted as clock network, and its paths were not timed at all: the memories are empty boxes
+    in synthesis, so a path that starts at their outputs has no start time. **s1's "timing met at 1.5 ns" never
+    checked the multiplier.** From s2 on the multiplier is timed, and it does not fit in one 1.5 ns cycle.
+  - s2 is bigger and hungrier than s1 (+25% area, +26% counted power) because the tool now has to make the
+    multipliers fast. s3 (shared rounder) saves 2%. s4 (four shared multipliers) saves 26% area and 42% power
+    against s3: the biggest single gain so far, worth keeping.
+  - **Why they fail:** the worst path at 1.5 ns and 0.8 ns starts at a register in the controller (the copy of the
+    instruction called mul_inst), crosses into a PE, decodes PASS and the mode, and runs through the operand
+    selection and the whole multiplier. Retiming cannot move a register across a module boundary, so it could
+    not pull that register into the PE or split the multiplier further. At 1.0 ns the worst path is inside a PE,
+    from the operand registers through the multiplier (1.50 ns).
+- **Next step s5 (not yet synthesized):** each PE registers its own decoded copy of the mode and PASS flag
+  next to its operand registers, and its own decoded copy of the instruction that acts on the accumulator, so no
+  path crosses from the controller into the arithmetic. The PE also gets LAT−1 rows of product registers (LAT is
+  set in top.sv) for retiming to spread the multiplier over more cycles. Each extra row costs one cycle per test
+  (16442 → 16443 for LAT 3 → 4). Passes all local tests at LAT 2, 3, 4 and 5.

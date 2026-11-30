@@ -5,9 +5,10 @@
 #                            source part2/load_modules.sh
 #                            bash scripts/caddy_queue.sh "s1_base 1.5 16" "s2_pipeline 1.5 16" ; exit
 #
-# Each job is "STEP PERIOD_NS PE_COUNT [TCL]":
+# Each job is "STEP PERIOD_NS PE_COUNT [LAT=n] [TCL]":
 #   STEP    a folder under part2/p3_steps/ (its logical/*.sv is what gets synthesized),
 #           or "final" for part2/optimized_verilog/logical
+#   LAT=n   optional: set "localparam int LAT" in top.sv to n for this job (pipeline depth); tag gets -l<n>
 #   TCL     optional: another script in part2/optimized_verilog/synth/ to use instead of dc_synth.tcl
 #
 # Every job runs in its own copy under build/caddy/<tag>/, so jobs never touch each other's files.
@@ -43,9 +44,11 @@ if [ "${DRY:-0}" != 1 ] && ! command -v dc_shell-t >/dev/null 2>&1; then
 fi
 mkdir -p "$RUNS"
 for job in "$@"; do
-  read -r step period pes tcl <<< "$job"
-  tcl=${tcl:-dc_synth.tcl}
-  tag="$step-p$pes-t$period"; [ "$tcl" != dc_synth.tcl ] && tag="$tag-$(basename "$tcl" .tcl)"
+  read -r step period pes extra <<< "$job"
+  tcl=dc_synth.tcl; setlat=
+  for w in $extra; do case "$w" in LAT=*) setlat=${w#LAT=} ;; *) tcl=$w ;; esac; done
+  tag="$step-p$pes-t$period"; [ -n "$setlat" ] && tag="$tag-l$setlat"
+  [ "$tcl" != dc_synth.tcl ] && tag="$tag-$(basename "$tcl" .tcl)"
   out=$RUNS/$tag
   if good "$out"; then echo "[$(date +%H:%M)] skip $tag: already has results"; continue; fi
   if [ -e "$out" ]; then   # left by a run that had no license: keep it out of runs/
@@ -62,6 +65,10 @@ for job in "$@"; do
     try=$((try + 1))
     rm -rf "$work"; mkdir -p "$work/synth"
     cp -r "$src" "$work/logical"
+    if [ -n "$setlat" ]; then
+      sed -i "s/localparam int LAT *= *[0-9]*;/localparam int LAT = $setlat;/" "$work/logical/top.sv"
+      grep -q "localparam int LAT = $setlat;" "$work/logical/top.sv" || { echo "[$(date +%H:%M)] skip $tag: no LAT in top.sv"; continue 2; }
+    fi
     cp "$SYN/Makefile" "$work/synth/"; cp "$SYN/$tcl" "$work/synth/dc_synth.tcl"; cp -r "$SYN/macros" "$work/synth/"
     ln -s "$REPO/part2/unoptimized_verilog/synth/lib" "$work/synth/lib"
     # defines.sv for this PE count: the same file ivd-gv writes (only these three lines depend on the PE count)

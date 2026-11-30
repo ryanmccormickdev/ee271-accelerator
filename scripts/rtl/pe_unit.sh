@@ -12,12 +12,18 @@ rm -rf "$OUT"; mkdir -p "$OUT"
   || { cat "$OUT/gen.log"; die "vector generation failed"; }
 ivd gv --out "$OUT/defines.sv"
 cp "$REPO/verif/pe_unit/tb_pe_unit.sv" "$OUT/tb_pe_unit.sv"
-# A Part 3 pipelined PE (it has a mul_inst port) gets its instruction LAT cycles after its operands; LAT is read from top.sv.
-if grep -q "mul_inst" "$LOGICAL/processing_element.sv"; then
+# A Part 3 pipelined PE (it has a mul_inst or opd_inst port) gets its instruction some cycles after its operands;
+# LAT is read from top.sv.
+if grep -q "mul_inst\|opd_inst" "$LOGICAL/processing_element.sv"; then
   LAT=$(sed -n 's/.*localparam int LAT = \([0-9]*\);.*/\1/p' "$LOGICAL/top.sv" | head -1)
   sed -i.bak "1i\\
 \`define PE_LAT ${LAT:-2}
 " "$OUT/tb_pe_unit.sv" && rm -f "$OUT/tb_pe_unit.sv.bak"
+  if grep -q "opd_inst" "$LOGICAL/processing_element.sv"; then
+    sed -i.bak "1i\\
+\`define PE_OPD
+" "$OUT/tb_pe_unit.sv" && rm -f "$OUT/tb_pe_unit.sv.bak"
+  fi
 fi
 if [ -n "${ACC:-}" ]; then
   # pass the accumulator's hierarchical name into the testbench as a macro
