@@ -52,11 +52,11 @@ with fig("06", "pe-shape") as d:
     ybot = nx.out[1] - 2.0
     tapo = (ro.Q[0] + 0.6, ro.Q[1]); xl2 = nx.out[0] - 0.8
     d.add(elm.Dot().at(tapo))
-    wire(d, tapo, (tapo[0], ybot), (xl2, ybot), (xl2, nx.out[1]), nx.out)
+    wire(d, tapo, (tapo[0], ybot), (xl2, ybot), (xl2, nx.out[1]), nx.out, n=32, label_seg=1, label_at=0.35)
     # acc back
     tapa = (ra.Q[0] + 1.4, ra.Q[1]); ybot2 = ybot - 0.6; xl1 = nx.acc[0] - 1.4
     d.add(elm.Line().at(ra.Q).to(tapa))
-    wire(d, tapa, (tapa[0], ybot2), (xl1, ybot2), (xl1, nx.acc[1]), nx.acc)
+    wire(d, tapa, (tapa[0], ybot2), (xl1, ybot2), (xl1, nx.acc[1]), nx.acc, n=64, label_seg=1, label_at=0.6, side="below")
     ntag(d, (ra.D[0] + 3.3, ra.D[1] + 1.1), 1)
     ntag(d, (ro.D[0] + 3.3, ro.D[1] + 1.1), 1)
     ntag(d, (nx.pe_inst[0] + 3.3, nx.pe_inst[1] - 0.2), 2)
@@ -122,13 +122,15 @@ with fig("06", "map-mac-lane") as d:
     bus(d, mu.Y, ad.B, 32)
     m = d.add(namedmux(["MAC", "CLR", "PASS", "RND", "keep"], w=2.4).anchor("i0").at((ad.Y[0] + 1.5, ad.Y[1])))
     bus(d, ad.Y, m.i0, 32)
-    d.add(elm.Line().at(m.i1).left(0.6))
-    note(d, (m.i1[0] - 0.7, m.i1[1]), "0", color="black", fontsize=12, halign="right")
-    d.add(elm.Line(color=GREY).at(m.i2).left(0.6))
-    note(d, (m.i2[0] - 0.7, m.i2[1] - 0.02), "section 9", fontsize=9, halign="right")
-    d.add(elm.Line(color=GREY).at(m.i3).left(0.6))
-    note(d, (m.i3[0] - 0.7, m.i3[1] - 0.02), "section 10", fontsize=9, halign="right")
+    stub(d, m.i1, "left", 0.9, n=32)
+    note(d, (m.i1[0] - 1.0, m.i1[1]), "0", color="black", fontsize=12, halign="right")
+    stub(d, m.i2, "left", 0.9, n=32, color=GREY)
+    note(d, (m.i2[0] - 1.0, m.i2[1] - 0.02), "section 9", fontsize=9, halign="right")
+    stub(d, m.i3, "left", 0.9, n=32, color=GREY)
+    note(d, (m.i3[0] - 1.0, m.i3[1] - 0.02), "section 10", fontsize=9, halign="right")
+    # the select is everything the if and the cases look at: pe_inst (9 bits) and pe_inst_valid (1 bit)
     d.add(elm.Line().at(m.s).down(0.9))
+    slash(d, (m.s[0], m.s[1] - 0.35), "9 + 1", vertical=True, side="left")
     note(d, (m.s[0] + 0.15, m.s[1] - 0.8), "pe_inst, pe_inst_valid", color="black", fontsize=10, halign="left")
     r = d.add(reg(32, "REG 32").anchor("D").at((m.y[0] + 1.7, m.y[1])))
     bus(d, m.y, r.D, 32)
@@ -140,10 +142,10 @@ with fig("06", "map-mac-lane") as d:
     # feedback: acc lane back to the adder (over the top) and to the MUX's keep input (underneath)
     tap = (r.Q[0] + 0.45, r.Q[1]); top = ad.A[1] + 2.0; xl = ad.A[0] - 0.7
     d.add(elm.Dot().at(tap))
-    path(d, tap, (tap[0], top), (xl, top), (xl, ad.A[1]), ad.A)
+    path(d, tap, (tap[0], top), (xl, top), (xl, ad.A[1]), ad.A, n=32, label_seg=1)
     xk = m.i4[0] - 2.2; ylow = m.s[1] - 1.5
     tap2 = tap
-    path(d, tap2, (tap2[0], ylow), (xk, ylow), (xk, m.i4[1]), m.i4)
+    path(d, tap2, (tap2[0], ylow), (xk, ylow), (xk, m.i4[1]), m.i4, n=32, label_seg=1)
     ntag(d, (mu.A[0] + 1.2, mu.A[1] + 1.25), 1)
     ntag(d, (ad.A[0] + 1.2, ad.A[1] + 1.25), 2)
     ntag(d, (mu.A[0] - 1.75, mu.A[1] - 0.45), 3)
@@ -169,24 +171,24 @@ with fig("06", "map-mac-lane") as d:
 with fig("06", "map-clamp") as d:
     gt = d.add(block("GT", left=["A", "B"], right=["Y"], w=2.4, h=2.0).at((0, 0)))
     lt = d.add(block("LT", left=["A", "B"], right=["Y"], w=2.4, h=2.0).at((0, -3.2)))
-    xin = gt.A[0] - 2.0
+    xin = gt.A[0] - 2.4
     bus(d, (xin - 1.4, gt.A[1]), (xin, gt.A[1]), 32)
     note(d, (xin - 1.5, gt.A[1] + 0.7), "acc[32*k +: 32]", color="black", fontsize=10, halign="left")
     d.add(elm.Line().at((xin, gt.A[1])).to(gt.A))
     d.add(elm.Dot().at((xin, gt.A[1])))
-    path(d, (xin, gt.A[1]), (xin, lt.A[1]), lt.A)
-    d.add(elm.Line().at(gt.B).left(0.5)); note(d, (gt.B[0] - 0.6, gt.B[1]), "32767", color="black", fontsize=10, halign="right")
-    d.add(elm.Line().at(lt.B).left(0.5)); note(d, (lt.B[0] - 0.6, lt.B[1]), "−32768", color="black", fontsize=10, halign="right")
+    path(d, (xin, gt.A[1]), (xin, lt.A[1]), lt.A, n=32, label_seg=1)
+    stub(d, gt.B, "left", 0.9, n=32); note(d, (gt.B[0] - 1.0, gt.B[1]), "32767", color="black", fontsize=10, halign="right")
+    stub(d, lt.B, "left", 0.9, n=32); note(d, (lt.B[0] - 1.0, lt.B[1]), "−32768", color="black", fontsize=10, halign="right")
     m2 = d.add(muxtop().anchor("i0").at((lt.Y[0] + 2.6, lt.Y[1] - 3.0)))    # inner: too negative?
     m1 = d.add(muxtop().anchor("i0").at((m2.y[0] + 2.6, m2.y[1])))          # outer: too big?
-    d.add(elm.Line().at(m2.i1).left(0.6)); note(d, (m2.i1[0] - 0.7, m2.i1[1]), "16'h8000", color="black", fontsize=10, halign="right")
+    stub(d, m2.i1, "left", 0.9, n=16); note(d, (m2.i1[0] - 1.0, m2.i1[1]), "16'h8000", color="black", fontsize=10, halign="right")
     ylo = m2.i0[1]
     d.add(elm.Dot().at((xin, lt.A[1])))
-    path(d, (xin, lt.A[1]), (xin, ylo), m2.i0)
+    path(d, (xin, lt.A[1]), (xin, ylo), m2.i0, n=16, label_seg=1, label_at=0.85)
     note(d, (xin + 0.2, ylo + 0.32), "the low 16 bits:  acc[32*k +: 16]", fontsize=10, halign="left")
     path(d, lt.Y, (m2.s[0], lt.Y[1]), m2.s)
-    d.add(elm.Line().at(m2.y).to(m1.i0))
-    d.add(elm.Line().at(m1.i1).left(0.6)); note(d, (m1.i1[0] - 0.7, m1.i1[1] - 0.05), "16'h7fff", color="black", fontsize=10, halign="right")
+    bus(d, m2.y, m1.i0, 16)
+    stub(d, m1.i1, "left", 0.9, n=16); note(d, (m1.i1[0] - 1.0, m1.i1[1] - 0.05), "16'h7fff", color="black", fontsize=10, halign="right")
     path(d, gt.Y, (m1.s[0], gt.Y[1]), m1.s)
     bus(d, m1.y, (m1.y[0] + 1.4, m1.y[1]), 16)
     note(d, (m1.y[0] + 0.3, m1.y[1] - 0.6), "out_next[16*k +: 16]", color="black", fontsize=10, halign="left")
@@ -211,36 +213,47 @@ with fig("06", "map-clamp") as d:
 
 # ---- 5. the whole PE: seven multipliers, and which mode uses which --------------------------------
 with fig("06", "pe-whole", unit=1.0) as d:
-    lanes = [("INT8, k = 3:  MUL 8×8, ADD 16", 0.8, 5.0, None), ("INT8, k = 2:  MUL 8×8, ADD 16", 0.8, 5.0, None),
-             ("INT8, k = 1:  MUL 8×8, ADD 16", 0.8, 5.0, None), ("INT8, k = 0:  MUL 8×8, ADD 16", 0.8, 5.0, None),
-             ("INT16, k = 1:  MUL 16×16, ADD 32", 1.3, 6.0, BLUE), ("INT16, k = 0:  MUL 16×16, ADD 32", 1.3, 6.0, BLUE),
-             ("INT32, k = 0:  MUL 32×32, ADD 64", 2.4, 7.4, None)]
-    xin, xacc, xmux = -2.4, -1.2, 8.4
+    # (label, box height, box width, colour, element width e): each lane takes e bits of vector_input and e of
+    # matrix_input, and reads and writes 2e bits of acc (processing_element.sv, the MAC case)
+    lanes = [("INT8, k = 3:  MUL 8×8, ADD 16", 0.8, 5.0, None, 8), ("INT8, k = 2:  MUL 8×8, ADD 16", 0.8, 5.0, None, 8),
+             ("INT8, k = 1:  MUL 8×8, ADD 16", 0.8, 5.0, None, 8), ("INT8, k = 0:  MUL 8×8, ADD 16", 0.8, 5.0, None, 8),
+             ("INT16, k = 1:  MUL 16×16, ADD 32", 1.3, 6.0, BLUE, 16), ("INT16, k = 0:  MUL 16×16, ADD 32", 1.3, 6.0, BLUE, 16),
+             ("INT32, k = 0:  MUL 32×32, ADD 64", 2.4, 7.4, None, 32)]
+    xin, xacc, xmux = -3.6, -1.5, 8.9
+    xsi, xsa, xso = (xin + xacc) / 2, xacc / 2, 8.1      # where the slashes sit: input stubs, acc stubs, outputs
     y = 0.0
     ys = []
-    for text, h, w, col in lanes:
+    for text, h, w, col, e in lanes:
         yc = y - h / 2
         b = flow.Box(w=w, h=h).at((0, yc)).anchor("W")
         if col: b = b.color(col)
         d.add(b.label(text, fontsize=10, color=col or "black"))
         d.add(elm.Line(arrow="->").at((xin, yc + 0.18)).to((0, yc + 0.18)))
         d.add(elm.Dot(radius=0.06).at((xin, yc + 0.18)))
+        slash(d, (xsi, yc + 0.18), "2 × %d" % e, fontsize=9)
         d.add(elm.Line(arrow="->").at((xacc, yc - 0.18)).to((0, yc - 0.18)))
         d.add(elm.Dot(radius=0.06).at((xacc, yc - 0.18)))
+        slash(d, (xsa, yc - 0.18), 2 * e, side="below", fontsize=9)
         d.add(elm.Line(arrow="->").at((w, yc)).to((xmux, yc)))
+        slash(d, (xso, yc), 2 * e, fontsize=9)
         ys.append(yc)
         y -= h + 0.35
     yp = y - 0.45
     d.add(flow.Box(w=7.4, h=0.9).at((0, yp)).anchor("W").color(GREY).label("PASS:  vector_input only, sign-extended (wires)", fontsize=10, color=GREY))
     d.add(elm.Line(arrow="->").at((xin, yp)).to((0, yp)))
+    slash(d, (xsi, yp), 32, fontsize=9)
     d.add(elm.Line(arrow="->").at((7.4, yp)).to((xmux, yp)))
+    slash(d, (xso, yp), "3 × 64", fontsize=9)
     yr = yp - 1.35
     d.add(flow.Box(w=6.0, h=0.9).at((0, yr)).anchor("W").color(GREY).label("RND:  round_lane, 7 copies (4 + 2 + 1)", fontsize=10, color=GREY))
     d.add(elm.Line(arrow="->").at((xacc, yr)).to((0, yr)))
+    slash(d, (xsa, yr), 64, fontsize=9)
     d.add(elm.Line(arrow="->").at((6.0, yr)).to((xmux, yr)))
+    slash(d, (xso, yr), "3 × 64", fontsize=9)
     # input bus and acc feedback bus (vertical)
-    ytop = ys[0] + 1.3
+    ytop = ys[0] + 1.9
     d.add(elm.Line().at((xin, ytop)).to((xin, yp)))
+    slash(d, (xin, ys[0] + 1.35), "2 × 32", vertical=True, fontsize=9)
     note(d, (xin - 0.2, ytop + 0.55), "the inputs:\nvector_input,\nmatrix_input", color="black", fontsize=10, halign="left")
     note(d, (xacc, ys[0] + 0.55), "acc", color="black", fontsize=10)
     d.add(elm.Line().at((xacc, ys[0] - 0.18)).to((xacc, ys[0] + 0.3)))
@@ -255,25 +268,33 @@ with fig("06", "pe-whole", unit=1.0) as d:
     ya, yc2, ym2, yo = -2.0, -5.3, -7.6, -10.3
     d.add(flow.Box(w=cw, h=2.0).at((xc, ya)).anchor("W").label("acc\nREG 64", fontsize=11))
     d.add(elm.Line(arrow="->").at((xmux + 1.9, ya)).to((xc, ya)))
+    slash(d, (xmux + 1.9 + 0.7, ya), 64, side="below", fontsize=9)
     note(d, (xmux + 1.9 + 0.85, ya + 0.32), "acc_next", fontsize=9)
     d.add(flow.Box(w=cw, h=1.4).at((xc, yc2)).anchor("W").label("OUT: clamp\n7 copies", fontsize=10))
     d.add(elm.Line(arrow="->").at((xm, ya - 1.0)).to((xm, yc2 + 0.7)))
+    slash(d, (xm, ya - 1.35), 64, vertical=True, fontsize=9)
     d.add(flow.Box(w=cw, h=1.0).at((xc, ym2)).anchor("W").label("MUX", fontsize=10))
     d.add(elm.Line(arrow="->").at((xm, yc2 - 0.7)).to((xm, ym2 + 0.5)))
+    slash(d, (xm, yc2 - 1.1), "3 × 32", vertical=True, fontsize=9)
     d.add(flow.Box(w=cw, h=2.0).at((xc, yo)).anchor("W").label("out\nREG 32", fontsize=11))
     d.add(elm.Line(arrow="->").at((xm, ym2 - 0.5)).to((xm, yo + 1.0)))
-    note(d, (xm + 0.15, (ym2 - 0.5 + yo + 1.0) / 2), "out_next", fontsize=9, halign="left")
+    slash(d, (xm, ym2 - 0.8), 32, vertical=True, side="left", fontsize=9)
+    note(d, (xm + 0.25, (ym2 - 0.5 + yo + 1.0) / 2 - 0.1), "out_next", fontsize=9, halign="left")
     d.add(elm.Line(arrow="->").at((xc + cw, yo)).to((xc + cw + 1.2, yo)))
+    slash(d, (xc + cw + 0.5, yo), 32, side="below", fontsize=9)
     note(d, (xc + cw + 0.1, yo + 0.4), "vector_output", color="black", fontsize=10, halign="left")
     # acc feedback: tap below acc, left, down, along the bottom, up the acc bus
     ytap = ya - 1.0 - 0.7; xf = xc - 0.8
     d.add(elm.Dot(radius=0.06).at((xm, ytap)))
-    path(d, (xm, ytap), (xf, ytap), (xf, ybot), (xacc, ybot))
-    note(d, ((xacc + xf) / 2, ybot - 0.4), "acc loops back to every adder and to round_lane (the second vertical line)")
-    note(d, (xin, ybot - 1.3), "Blue: the two lanes that do useful work in the recorded run (INT16).", color=BLUE, halign="left")
-    note(d, (xin, ybot - 1.8), "The other five multiply the same input wires anyway.", color=BLUE, halign="left")
-    note(d, (xin, ybot - 2.4), "Grey: hardware the official programs never select.", color=GREY, halign="left")
-    note(d, (xin, ybot - 2.9), "Not drawn: the constant 0 for CLR, and the keep inputs of both MUXes.", color=GREY, halign="left")
+    path(d, (xm, ytap), (xf, ytap), (xf, ybot), (xacc, ybot), n=64, label_seg=2)
+    note(d, ((xacc + xf) / 2, ybot - 0.5), "acc loops back to every adder and to round_lane (the second vertical line)")
+    note(d, (xin, ybot - 1.4), "Blue: the two lanes that do useful work in the recorded run (INT16).", color=BLUE, halign="left")
+    note(d, (xin, ybot - 1.9), "The other five multiply the same input wires anyway.", color=BLUE, halign="left")
+    note(d, (xin, ybot - 2.5), "Grey: hardware the official programs never select.", color=GREY, halign="left")
+    note(d, (xin, ybot - 3.0), "Not drawn: the constant 0 for CLR, and the keep inputs of both MUXes.", color=GREY, halign="left")
+    note(d, (xin, ybot - 3.6), "Widths: 2 × 8 is two 8-bit buses in one line, the lane's slice of vector_input and of matrix_input.",
+         color="black", halign="left")
+    note(d, (xin, ybot - 4.1), "3 × 64 (and 3 × 32) is one 64-bit (32-bit) result for each of the three modes.", color="black", halign="left")
 
 
 # ---- 6. PE 0 in the recorded run, cycles 7 to 12 (lanes written row 0, row 1) --------------------

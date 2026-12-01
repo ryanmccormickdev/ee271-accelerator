@@ -23,7 +23,16 @@ Lecture 00 described a memory as a table: give it an **address**, get back a
 **word**. In hardware it is a box with pins. (Section 2 explains the three in
 the middle.)
 
-![A box labelled memory. Left pins: a, the address; d, data to write; cen, 0 means the memory is on; gwen, 0 means write at this edge; wen, per bit, 0 means write this bit; and a clock triangle fed by clk. Right pin: q, the word that was read. Note: at each rising edge it looks at a; during the next cycle, q shows the word at that address.](fig/03/mem-box.svg)
+![A box labelled memory. Left pins: a, the address, a bus of AW wires; d, data to write, a bus of DW wires; cen, one wire, 0 means the memory is on; gwen, one wire, 0 means write at this edge; wen, a bus of DW wires, per bit, 0 means write this bit; and a clock triangle fed by clk. Right pin: q, the word that was read, a bus of DW wires. Note: at each rising edge it looks at a; during the next cycle, q shows the word at that address.](fig/03/mem-box.svg)
+
+Four of the pins are buses, so they have a slash. **`a` is not one wire.** An
+address is a number, so `a` is as many wires as it takes to write the largest
+address in binary; the figure calls that count `AW`, the address width. `d`,
+`wen` and `q` are each as wide as one word, `DW` wires, the data width. `AW`
+and `DW` are the names the staff's memory module gives these two counts, and
+each memory in the chip has its own values for them (section 3 lists them:
+MEM0 has a 16-bit `a` and a 512-bit `q`). `cen`, `gwen` and `clk` have no
+slash: one wire each.
 
 Like the flip-flop, it has a clock and a contract.
 
@@ -73,10 +82,18 @@ so you have to know it; the comments in `array.sv` say so.
 |---|---|---|
 | `cen` | 1 | the memory is on ("chip enable"). When it is 1 the memory does nothing. |
 | `gwen` | 1 | write at this edge ("global write enable"). When it is 1 the memory only reads. |
-| `wen` | one per data bit | write this bit. A 1 keeps that bit as it was. |
+| `wen` | `DW`, the same as `d` | bit i of `wen` is 0: bit i of the word takes `d[i]`. A 1 keeps that bit as it was. |
 
 So a write needs `cen` = 0 and `gwen` = 0, and it changes exactly the bits
-whose `wen` is 0.
+whose `wen` is 0. `a` picks *which word* is written; `wen` picks *which bits
+of that word*. The two have nothing to do with each other: `wen` lines up
+with `d`, wire for wire.
+
+A small example, with an 8-bit memory. The word at address 5 is
+`1010_1010`. A write arrives with `a` = 5, `d` = `1111_0000` and
+`wen` = `0000_1111`. The top four bits have `wen` = 0, so they take `d`'s
+`1111`. The bottom four have `wen` = 1, so they keep `1010`. The word becomes
+`1111_1010`.
 
 Your buffer never writes part of a word, so it ties `wen` to all 1s (never
 write) or all 0s (write every bit) and uses `gwen` as the one write switch.
@@ -122,7 +139,7 @@ array #(
 > pins and copy the instance beside it. Arrows: the box's size → the three
 > parameters; each wire → its `.pin(...)` line.
 
-![Left: a box u_matrix_mem with pins a, d, cen, gwen, wen, a clock triangle and q. The 16-bit bus buf_inst.mema_offset enters a. Nothing is connected to d. cen is tied to 0, gwen to 1, wen to all 1s. The 512-bit output q is matrix_data. Right: the instance code. Tag 1: the parameters set the size, 512 bits wide, 65,536 words, 16 address bits. Tag 2: the address is the instruction's address a. Tag 3: empty parentheses leave the port unconnected. Tag 4: on, and never writing. Tag 5: q is the buffer's output port matrix_data.](fig/03/map-matrix-mem.svg)
+![Left: a box u_matrix_mem with pins a, d, cen, gwen, wen, a clock triangle and q. The 16-bit bus buf_inst.mema_offset enters a. Nothing is connected to d, which is 512 bits wide. The single wires cen and gwen are tied to 0 and 1, and the 512-bit wen to all 1s. The 512-bit output q is matrix_data. Right: the instance code. Tag 1: the parameters set the size, 512 bits wide, 65,536 words, 16 address bits. Tag 2: the address is the instruction's address a. Tag 3: empty parentheses leave the port unconnected. Tag 4: on, and never writing. Tag 5: q is the buffer's output port matrix_data.](fig/03/map-matrix-mem.svg)
 
 The four memories:
 
@@ -159,8 +176,16 @@ uses it. The buffer only looks at the opcode to find a `WRITE`.
 
 ## 5. `always_comb` and `case`: choosing among many
 
-The vector side needs to choose: one of four bytes, or one of two halves. You
-can write a choice with `? :`, but for more than two options there is a
+The vector side needs to choose. A MEM1 word is always 32 bits, but a step
+needs only **one** vector element, and in INT16 mode a word holds two of them
+(its 16-bit **halves**: the right half is bits 15 to 0, the left half bits
+31 to 16), in INT8 mode four (its four 8-bit
+**bytes**). So after the read, the buffer has to pick the one element this
+step asked for. (The matrix side never chooses: MEM0 is laid out so that one
+word is exactly what every lane needs for one step, lecture 00 section 3.
+Section 7 works through the vector side in full.)
+
+You can write a choice with `? :`, but for more than two options there is a
 clearer form. It needs two new pieces of syntax.
 
 ```systemverilog
@@ -194,7 +219,7 @@ registers. `=` inside `always_comb` makes wires.
 In hardware, a `case` is a MUX with one input per label, and the case
 expression is its select:
 
-![Left: a 4-to-1 MUX with inputs 0 to 3 fed by a, b, c, d, select fed by sel, and an 8-bit output y. Right: the always_comb block with a case on sel. Tag 1: always_comb and the equals sign make y a wire, not a register. Tag 2: each label is one input of the MUX. Tag 3: the case expression is the select.](fig/03/map-case.svg)
+![Left: a 4-to-1 MUX with inputs 0 to 3 fed by the 8-bit buses a, b, c, d, select fed by the 2-bit bus sel, and an 8-bit output y. Right: the always_comb block with a case on sel. Tag 1: always_comb and the equals sign make y a wire, not a register. Tag 2: each label is one input of the MUX. Tag 3: the case expression is the select.](fig/03/map-case.svg)
 
 Two details you will meet in real code:
 
@@ -229,32 +254,47 @@ part of that word".
 
 Take INT16. Elements 0 and 1 are in word 0, elements 2 and 3 in word 1,
 elements 4 and 5 in word 2. So the word address is *b* divided by 2, and the
-remainder says which half. In binary that needs no divider: **dropping the
+remainder says which half. "Left" and "right" mean what lecture 00 said: the
+right half is the low bits, 15 down to 0, and the left half is the high bits,
+31 down to 16. The first element of a word is in the right half. In binary
+finding the word and the half needs no divider: **dropping the
 lowest bit of a number divides it by 2, and the bit you dropped is the
 remainder.** (The same way dropping the last digit of 137 gives 13, with 7
 left over, in base ten.)
 
 | element *b* | in binary | word address (drop the lowest bit) | lowest bit | which half |
 |---|---|---|---|---|
-| 0 | 00 | 0 | 0 | right |
-| 1 | 01 | 0 | 1 | left |
-| 2 | 10 | 1 | 0 | right |
+| 0 | 00 | 0 | 0 | right, bits 15 to 0 |
+| 1 | 01 | 0 | 1 | left, bits 31 to 16 |
+| 2 | 10 | 1 | 0 | right, bits 15 to 0 |
 
-Check it against lecture 00's MEM1 table: v[0] is the right half of word 0,
-v[1] the left half of word 0, v[2] the right half of word 1.
+The lowest bit is 0 for the right half because the right half comes first:
+lowest bit 0 means "the first element of its word". Check it against lecture
+00's MEM1 table: v[0] is the right half of word 0, v[1] the left half of word
+0, v[2] the right half of word 1.
 
 The other two modes work the same way:
 
 | mode | elements per word | word address | which part |
 |---|---|---|---|
 | INT8 | 4 | *b* without its lowest 2 bits, `b[15:2]` | the lowest 2 bits, `b[1:0]`: byte 0 (rightmost) to byte 3 |
-| INT16 | 2 | *b* without its lowest bit, `b[14:1]` | the lowest bit, `b[0]`: 0 is the right half |
+| INT16 | 2 | *b* without its lowest bit, `b[14:1]` | the lowest bit, `b[0]`: 0 is the right half (bits 15 to 0), 1 the left (31 to 16) |
 | INT32 | 1 | `b[13:0]` | the whole word |
 
 Each address slice is 14 bits, because MEM1's address is 14 bits.
 
 The staff wrote this as a module, `vector_decoder`, at the bottom of
-`defines.sv`. You can now read all of it:
+`defines.sv`. Two of its inputs are element numbers, and the names tell them
+apart:
+
+- `addr_from_controller` is **this cycle's** element number, straight from the
+  instruction on `buf_inst`.
+- `addr_from_controller_reg` is **last cycle's** element number. The `_reg`
+  ending is a naming habit: it means "this is the output of a register", so it
+  is the same signal one clock edge late. In `buffer.sv` it is `memb_q`.
+
+The end of this section says why the module needs both. You can now read all
+of it:
 
 ```systemverilog
 module vector_decoder (
@@ -307,6 +347,30 @@ of logic that share a `case (mode)`.
   halves and copies it twice. In INT32 mode it passes the whole word. The
   inner `case` is selected by the low bits of `addr_from_controller_reg`.
   (`[0:0]` is a one-bit slice: the same wire as `[0]`.)
+
+**Why one module holds two jobs from different cycles.** The module has no
+clock, only `always_comb`, so it doesn't belong to any cycle. It is a box of
+gates: whatever you wire into it, it answers right away. Which cycle a side
+works in is decided by what gets wired in, not by the module itself.
+
+The staff put both sides in one module because they answer two halves of one
+question. Element *b* is in word "*b* divided by the elements per word" (the
+address side) at position "the remainder" (the data side). Both depend on the
+mode in the same way, so the packing rule lives in one place. But the answer
+to the first half is needed before the read and the second half after it, so
+`buffer.sv` makes two copies of the module and uses one side of each:
+
+| | address side | data side |
+|---|---|---|
+| question | which word? | which part of that word? |
+| reads | the high bits of `addr_from_controller` | the low bits of `addr_from_controller_reg`, and `data_from_mem` |
+| makes | `addr_to_mem`, MEM1's address | `data_to_pe`, the vector element for the PEs |
+| works in | the `READ`'s cycle | one cycle later, when the word arrives |
+| the copy that uses it | `u_addr_dec` | `u_data_dec` |
+
+In each copy, the unused side's inputs are tied to 0 and its output goes
+nowhere. Synthesis deletes logic whose output goes nowhere, so the unused
+side costs nothing.
 
 Why copy the element? Every lane needs the same vector element (lecture 00,
 "many rows at once"). A PE gets 32 bits of vector data. In INT16 mode it has
@@ -387,31 +451,34 @@ right one; "word" is `data_from_mem`.
 > and say out loud what is on each wire in cycle 8 and in cycle 9, using the
 > table underneath.
 
-![Left of a dashed line labelled the READ's cycle: buf_inst.memb_offset, 16 bits, and buf_inst.mode, 2 bits, enter the box u_addr_dec, whose output mem1_addr, 14 bits, goes to the address pin of MEM1. The same two signals also go down to the D inputs of two registers, memb_q of 16 bits and mode_q of 2 bits. The dashed line runs through MEM1 and the two registers. Right of the line, labelled one cycle later: MEM1's output mem1_word, 32 bits, memb_q and mode_q enter the box u_data_dec, whose 32-bit output is vector_data. Note: three things cross the line together, the word from MEM1, memb_q and mode_q.](fig/03/vector-path.svg)
+![Left of a dashed line labelled the READ's cycle: buf_inst.memb_offset, 16 bits, and buf_inst.mode, 2 bits, enter the box u_addr_dec, whose output mem1_addr, 14 bits, goes to the address pin of MEM1. The same two signals also go down, as a 16-bit and a 2-bit bus, to the D inputs of two registers, memb_q of 16 bits and mode_q of 2 bits. The dashed line runs through MEM1 and the two registers. Right of the line, labelled one cycle later: MEM1's output mem1_word, 32 bits, memb_q and mode_q enter the box u_data_dec, whose 32-bit output is vector_data. Note: three things cross the line together, the word from MEM1, memb_q and mode_q.](fig/03/vector-path.svg)
 
 Why two copies of the decoder instead of one? The module has a single `mode`
 input, and the two sides need the mode of two different cycles. The table
 shows a cycle where they differ.
 
-The recorded run, tile 0. Halves are written left, right. A mode of 0 is
-INT8 (lecture 01).
+The recorded run, tile 0. The word from MEM1 gets one row per half. A mode of
+0 is INT8 (lecture 01).
 
 | cycle | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|
 | `buf_inst` | READ, *b* = 0 | READ, *b* = 1 | READ, *b* = 2 | NOP |
 | `buf_inst.mode` | INT16 | INT16 | INT16 | 0 |
 | `mem1_addr` | 0 | 0 | 1 | 0 |
-| `mem1_word` | −1, 2 | −1, 2 | −1, 2 | 0, 3 |
+| `mem1_word` left half, bits 31 to 16 | −1 | −1 | −1 | 0 |
+| `mem1_word` right half, bits 15 to 0 | 2 | 2 | 2 | 3 |
 | `memb_q` | 0 | 0 | 1 | 2 |
 | `mode_q` | 0 | INT16 | INT16 | INT16 |
-| `vector_data` | (not used) | 2, 2 | −1, −1 | 3, 3 |
+| `vector_data` (both halves the same) | (not used) | 2 | −1 | 3 |
 | `matrix_data` (section 1) | word 0 | word 0 | word 1 | word 2 |
 | `pe_inst` (lecture 02) | CLR | MAC | MAC | MAC |
 
 Follow element 1. In cycle 8 the instruction asks for *b* = 1, and
 `u_addr_dec` turns that into word address 0. In cycle 9 MEM1 shows word 0,
-which is −1, 2; `memb_q` is 1, so `u_data_dec` picks the left half, −1, and
-copies it: `vector_data` is −1, −1. In that same cycle 9, `matrix_data` is
+whose left half is −1 and right half is 2. `memb_q` is 1, its lowest bit is
+1, so `u_data_dec` picks the left half, bits 31 to 16, which is −1, and
+copies it into both halves: `vector_data` is −1 in bits 31 to 16 and −1 in
+bits 15 to 0. In that same cycle 9, `matrix_data` is
 word 1 and the PEs are doing a MAC. Everything the second MAC needs has
 arrived together.
 
@@ -470,7 +537,7 @@ in the next cycle. So the results are on `output_data` one cycle after the
 `WRITE` is on `buf_inst`. The buffer has to remember "there was a WRITE" and
 "this was its address" for one cycle. Those are `wr_pending` and `wr_addr`.
 
-![The write path. buf_inst.mema_offset, 16 bits, enters D of the register wr_addr, whose output goes to the address pin a of u_output_mem. output_data, 512 bits, enters the data pin d. cen is tied to 0 and wen to all 0s. The flip-flop wr_pending, whose D is lecture 02's valid-WRITE logic, feeds a NOT gate whose output, write_control_n, goes to gwen. Nothing is connected to q. Tag 1: wr_addr is last cycle's address a. Tag 2: wr_pending is 1 the cycle after a valid WRITE. Tag 3: gwen is active-low, so the write happens when wr_pending is 1. Tag 4: by then output_data carries what the PEs' OUT produced.](fig/03/write-path.svg)
+![The write path. buf_inst.mema_offset, 16 bits, enters D of the register wr_addr, whose output goes to the address pin a of u_output_mem. output_data, 512 bits, enters the data pin d. The single wire cen is tied to 0 and the 512-bit wen to all 0s. The flip-flop wr_pending, whose D is lecture 02's valid-WRITE logic, feeds a NOT gate whose output, write_control_n, goes to gwen as a single wire. Nothing is connected to the 512-bit q. Tag 1: wr_addr is last cycle's address a. Tag 2: wr_pending is 1 the cycle after a valid WRITE. Tag 3: gwen is active-low, so the write happens when wr_pending is 1. Tag 4: by then output_data carries what the PEs' OUT produced.](fig/03/write-path.svg)
 
 The recorded run:
 
@@ -491,7 +558,10 @@ and cycle 9's `READ` had address 2. It only matters when `wr_pending` is 1.)
 
 ## 9. Now read your code: all of `buffer.sv`
 
-You have now read every line. Here is the file as a map:
+You have now read every line. The file is your Part 2 design,
+`part2/unoptimized_verilog/logical/buffer.sv`. (The final Part 3 design in
+`part2/optimized_verilog/` changed this file, so its line numbers don't
+match; lecture 08 covers it.) Here is the file as a map:
 
 | lines | what it is | where |
 |---|---|---|

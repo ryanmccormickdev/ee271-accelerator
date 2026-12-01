@@ -98,40 +98,84 @@ def mux(n=2, **kw):
 
 
 # ---- wires -------------------------------------------------------------------------------------
-def hv(d, a, b, k=0.5, **kw):
-    """An orthogonal wire a -> b: horizontal, vertical at fraction k of the way, horizontal. Never draw diagonals."""
-    return d.add(elm.Wire("c", k=k, **kw).at(a).to(b)) if False else _hv(d, a, b, k, **kw)
-
-def _hv(d, a, b, k, **kw):
-    xm = a[0] + (b[0] - a[0]) * k
-    d.add(elm.Line(**kw).at(a).to((xm, a[1])))
-    d.add(elm.Line(**kw).at((xm, a[1])).to((xm, b[1])))
-    return d.add(elm.Line(**kw).at((xm, b[1])).to(b))
-
-def path(d, *pts, **kw):
-    """A wire through explicit corner points (each segment should be horizontal or vertical)."""
-    for a, b in zip(pts, pts[1:]):
-        d.add(elm.Line(**kw).at(a).to(b))
-
-def bus(d, start, end, n, **kw):
-    """A wire that is really n wires: a line with a slash and the width. Returns the line."""
-    ln = d.add(elm.Line(**kw).at(start).to(end))
-    mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
-    horizontal = abs(end[0] - start[0]) >= abs(end[1] - start[1])
-    if horizontal:
-        d.add(elm.Line(lw=1.2, **kw).at((mx - 0.12, my - 0.18)).to((mx + 0.12, my + 0.18)))
-        d.add(elm.Label().at((mx, my + 0.22)).label(str(n), fontsize=10))
+# The bus convention, used by every figure: a line that stands for more than one wire carries a short
+# diagonal slash with its width beside it. A line without a slash is exactly one wire. Every helper
+# below takes n=<width> (a number, or a parameter's name such as "AW") and then draws the slash.
+def slash(d, at, n, vertical=False, side=None, color=None, fontsize=10):
+    """The bus mark by itself: a short diagonal stroke across a wire at `at`, with the width n beside it.
+    vertical=False: the wire is horizontal there; n goes above it (side="below" puts it underneath).
+    vertical=True: the wire is vertical there; n goes to its right (side="left" puts it on the left)."""
+    x, y = at
+    kw = {"color": color} if color else {}
+    if not vertical:
+        d.add(elm.Line(lw=1.2, **kw).at((x - 0.12, y - 0.18)).to((x + 0.12, y + 0.18)))
+        if side == "below":
+            d.add(elm.Label().at((x, y - 0.56)).label(str(n), fontsize=fontsize, valign="center", ofst=(0, 0), **kw))
+        else:
+            d.add(elm.Label().at((x, y + 0.24)).label(str(n), fontsize=fontsize, **kw))
     else:
-        d.add(elm.Line(lw=1.2, **kw).at((mx - 0.18, my - 0.12)).to((mx + 0.18, my + 0.12)))
-        d.add(elm.Label().at((mx + 0.3, my)).label(str(n), fontsize=10, halign="left"))
+        d.add(elm.Line(lw=1.2, **kw).at((x - 0.18, y - 0.12)).to((x + 0.18, y + 0.12)))
+        if side == "left":
+            d.add(elm.Label().at((x - 0.32, y)).label(str(n), fontsize=fontsize, halign="right", **kw))
+        else:
+            d.add(elm.Label().at((x + 0.32, y)).label(str(n), fontsize=fontsize, halign="left", **kw))
+
+def slash_on(d, a, b, n, label_at=0.5, side=None, color=None):
+    """slash() on the segment a -> b, at fraction label_at of the way along it."""
+    p = (a[0] + (b[0] - a[0]) * label_at, a[1] + (b[1] - a[1]) * label_at)
+    slash(d, p, n, vertical=abs(b[0] - a[0]) < abs(b[1] - a[1]), side=side, color=color)
+
+def hv(d, a, b, k=0.5, n=None, label_seg=0, label_at=0.5, side=None, **kw):
+    """An orthogonal wire a -> b: horizontal, vertical at fraction k of the way, horizontal. Never draw diagonals.
+    n: bus width; the slash goes on segment label_seg (0, 1 or 2)."""
+    xm = a[0] + (b[0] - a[0]) * k
+    pts = [a, (xm, a[1]), (xm, b[1]), b]
+    for p, q in zip(pts, pts[1:]):
+        ln = d.add(elm.Line(**kw).at(p).to(q))
+    if n is not None:
+        slash_on(d, pts[label_seg], pts[label_seg + 1], n, label_at, side, kw.get("color"))
     return ln
 
-def tag(d, at, text, side="left", **kw):
-    """A short stub ending in a signal name, for inputs/outputs at the edge of a figure."""
+def path(d, *pts, n=None, label_seg=0, label_at=0.5, side=None, **kw):
+    """A wire through explicit corner points (each segment should be horizontal or vertical).
+    n: bus width; the slash goes on segment label_seg, at fraction label_at along it."""
+    segs = list(zip(pts, pts[1:]))
+    for a, b in segs:
+        d.add(elm.Line(**kw).at(a).to(b))
+    if n is not None:
+        slash_on(d, segs[label_seg][0], segs[label_seg][1], n, label_at, side, kw.get("color"))
+
+def bus(d, start, end, n, label_at=0.5, side=None, **kw):
+    """A wire that is really n wires: a line with a slash and the width. Returns the line."""
+    ln = d.add(elm.Line(**kw).at(start).to(end))
+    slash_on(d, start, end, n, label_at, side, kw.get("color"))
+    return ln
+
+def tag(d, at, text, side="left", n=None, length=None, **kw):
+    """A short stub ending in a signal name, for inputs/outputs at the edge of a figure.
+    n: bus width; the stub is drawn a little longer and carries the slash."""
+    vertical = side in ("up", "down")
+    L = length if length is not None else (0.7 if n is None else 1.2 if vertical else 1.0)
     ln = elm.Line(**kw).at(at)
-    L = kw.pop("length", 0.7) if False else 0.7
     ln = ln.left(L) if side == "left" else ln.right(L) if side == "right" else ln.up(L) if side == "up" else ln.down(L)
-    return d.add(ln.label(text, {"left": "left", "right": "right", "up": "top", "down": "bottom"}[side]))
+    e = d.add(ln.label(text, {"left": "left", "right": "right", "up": "top", "down": "bottom"}[side]))
+    if n is not None:
+        dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, 1), "down": (0, -1)}[side]
+        # On a vertical stub the name sits beside the middle of the line, to its right: the slash goes
+        # nearer the pin and the width on the left.
+        f = 0.25 if vertical else 0.5
+        slash(d, (at[0] + dx * L * f, at[1] + dy * L * f), n, vertical=vertical, side="left" if vertical else None,
+              color=kw.get("color"))
+    return e
+
+def stub(d, at, side="left", length=0.7, n=None, **kw):
+    """A bare pin stub with no name (the caller puts a note at its end). n: bus width, drawn as a slash at its middle."""
+    dx, dy = {"left": (-1, 0), "right": (1, 0), "up": (0, 1), "down": (0, -1)}[side]
+    end = (at[0] + dx * length, at[1] + dy * length)
+    d.add(elm.Line(**kw).at(at).to(end))
+    if n is not None:
+        slash(d, (at[0] + dx * length / 2, at[1] + dy * length / 2), n, vertical=(dx == 0), color=kw.get("color"))
+    return end
 
 
 # ---- schematic + RTL side by side (the "Write" exercise) -----------------------------------------
@@ -165,21 +209,15 @@ def code(d, at, lines, tags=None, fontsize=11, lineheight=0.55, title=None):
 
 
 # ---- additions for the EE271 chip course ---------------------------------------------------------
-def wire(d, *pts, n=None, arrow=True, label_seg=0, **kw):
+def wire(d, *pts, n=None, arrow=True, label_seg=0, label_at=0.5, side=None, **kw):
     """A wire through corner points, with an arrowhead at the end and (if n) a bus slash + width on segment label_seg."""
     segs = list(zip(pts, pts[1:]))
     for i, (a, b) in enumerate(segs):
         last = i == len(segs) - 1
         ln = elm.Line(arrow="->", **kw) if (last and arrow) else elm.Line(**kw)
         d.add(ln.at(a).to(b))
-        if n is not None and i == label_seg:
-            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-            if abs(b[0] - a[0]) >= abs(b[1] - a[1]):
-                d.add(elm.Line(lw=1.2, **kw).at((mx - 0.12, my - 0.18)).to((mx + 0.12, my + 0.18)))
-                d.add(elm.Label().at((mx, my + 0.24)).label(str(n), fontsize=10))
-            else:
-                d.add(elm.Line(lw=1.2, **kw).at((mx - 0.18, my - 0.12)).to((mx + 0.18, my + 0.12)))
-                d.add(elm.Label().at((mx + 0.32, my)).label(str(n), fontsize=10, halign="left"))
+    if n is not None:
+        slash_on(d, segs[label_seg][0], segs[label_seg][1], n, label_at, side, kw.get("color"))
 
 def note(d, at, text, color=GREY, fontsize=10, halign="center"):
     d.add(elm.Label().at(at).label(text, fontsize=fontsize, halign=halign, color=color))

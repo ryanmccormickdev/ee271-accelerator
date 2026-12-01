@@ -21,7 +21,8 @@
   body > h1:first-of-type, header + h1 { border-top: none; margin-top: 0; }
   h2 { margin-top: 2.2rem; font-size: 1.3rem; }
   h3 { margin-top: 1.6rem; font-size: 1.1rem; }
-  a { color: var(--link); }
+  /* a:visited is named because pandoc's own stylesheet sets a:visited to near-black, which wins over a plain 'a' rule */
+  a, a:visited { color: var(--link); }
   code, pre { font: 14px/1.45 "SF Mono", Menlo, monospace; background: var(--code-bg); }
   code { padding: 0.1em 0.3em; border-radius: 3px; }
   pre { padding: 0.8rem 1rem; overflow-x: auto; border-radius: 6px; }
@@ -39,9 +40,18 @@
   nav#TOC { border: 1px solid var(--rule); border-radius: 6px; padding: 0.5rem 1.2rem; margin: 1.5rem 0; }
   nav#TOC ul { padding-left: 1.1rem; }
   header#title-block-header { display: none; }
+  /* Earlier / all / later links at the top and bottom of a lecture page */
+  nav.lecnav { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 1.5rem;
+               padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9em; }
+  nav.lecnav:last-of-type { margin: 3rem 0 0; border-bottom: none; border-top: 1px solid var(--rule); }
+  nav.lecnav > * { flex: 1 1 0; }
+  nav.lecnav a { text-decoration: none; }
+  nav.lecnav a:hover { text-decoration: underline; }
+  nav.lecnav .all, nav.lecnav .all:visited { text-align: center; flex: 0 0 auto; color: var(--muted); }
+  nav.lecnav .next { text-align: right; }
   @page { size: letter; margin: 16mm 16mm 18mm; }
   @media print {
-    #theme-toggle { display: none; }
+    #theme-toggle, nav.lecnav { display: none; }
     body { max-width: none; padding: 0; font-size: 11.5pt; }
     table { display: table; width: auto; }
     img, table, pre, blockquote, tr { break-inside: avoid; }

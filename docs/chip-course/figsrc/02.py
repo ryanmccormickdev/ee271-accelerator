@@ -90,10 +90,10 @@ with fig("02", "map-wr-pending") as d:
 with fig("02", "map-if-else") as d:
     m = d.add(mux(2).at((0, 0)))
     r = d.add(reg(8).anchor("D").at((m.y[0] + 1.5, m.y[1])))
-    d.add(elm.Line().at(m.y).to(r.D))
+    bus(d, m.y, r.D, 8)
     bus(d, r.Q, (r.Q[0] + 1.6, r.Q[1]), 8)
     note(d, (r.Q[0] + 1.7, r.Q[1]), "q", color="black", fontsize=12, halign="left")
-    tag(d, m.i1, "a"); tag(d, m.i0, "b"); tag(d, m.s, "load", "down"); tag(d, r.clk, "clk", color=GREEN)
+    tag(d, m.i1, "a", n=8); tag(d, m.i0, "b", n=8); tag(d, m.s, "load", "down"); tag(d, r.clk, "clk", color=GREEN)
     ntag(d, (r.D[0] + 2.7, r.D[1] + 1.1), 1)
     ntag(d, (m.i1[0] + 0.9, m.i1[1] + 1.5), 2)
     cx = r.Q[0] + 4.0

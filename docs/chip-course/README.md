@@ -49,9 +49,11 @@ Claude which line.
 | 04 | Control | `typedef enum`, state machines, `else if` chains | all of `controller.sv`, the staff's `instruction_memory.sv` |
 | 05 | The whole chip, cycle by cycle | `generate`, `+:` slices | all of `top.sv`, the 20-cycle trace |
 | 06 | The datapath | signed arithmetic, `$signed`, casts, `for` as copies, `function` | all of `processing_element.sv` |
-| 07 | What synthesis made of it | none | the Design Compiler reports, and the Part 3 levers line by line |
+| 07 | What synthesis made of it | none | every report of the final run (`caddy-runs/final-p16-t1.24`): timing, area, power, the figure of merit by hand, and the synthesis script |
+| 08 | Making it better | a row of registers as one wide register, `localparam`, `logic signed`, `generate if` | the Part 3 design as five diffs (`part2/p3_steps/`, final RTL in `part2/optimized_verilog/logical/`), each with its figure of merit and its reason; what was tried and dropped |
 
-Lectures 00–06 are written. Lecture 07 follows once the Part 3 synthesis runs give it real reports to read.
+Lectures 00–07 are written. Lecture 07 reads the reports of the final Part 3 run; the Part 3 RTL changes
+themselves are a separate lecture, 08.
 
 ## Building
 

@@ -52,7 +52,14 @@ The hardware for one row is a multiplier (a block whose output is the product
 of its two inputs), an adder, and something that remembers the sum between
 steps. Lecture 02 builds the thing that remembers. For now it is a box.
 
-![One lane. A block MUL takes m (one matrix element) and v (one vector element) and outputs m times v. A block ADD adds that product to the old sum. A box labelled acc remembers one number between steps: its output is the running sum, which also loops back into the adder.](fig/00/lane.svg)
+![One lane. A block MUL takes m (one matrix element) and v (one vector element), each a 16-bit bus, and outputs m times v, a 32-bit bus. A block ADD adds that product to the old sum. A box labelled acc remembers one number between steps: its output, 32 bits, is the running sum, which also loops back into the adder. Every line has a short slash across it with its width beside it.](fig/00/lane.svg)
+
+**How to read the lines, in every figure of this course.** A short slash
+across a line means the line is several wires side by side (a bus); the number
+beside it says how many. A line without a slash is one wire. Here every line
+carries a number, so every line has a slash. The widths are the ones the
+course's example uses: an element is 16 bits, and a product or a running sum
+is 32. Sections 2 and 5 say where those two come from.
 
 This strip of hardware, one multiplier, one adder and one accumulator, is a
 **lane**. A lane computes one row of the answer, one column per step.
@@ -91,6 +98,19 @@ A **memory** is a table. You give it a row number, called an **address**, and
 it gives back what is stored there, called a **word**. Every word in one memory
 has the same number of bits, the memory's **width**. The chip has three.
 
+**What "left" and "right" mean in a word.** A word is a binary number, and it
+is written the way any number is written: the smallest place on the right. In
+the number 1,234 the ones digit is on the right. In a 32-bit word, bit 0 (the
+ones place) is on the right and bit 31 is on the left. That is why Verilog
+writes a 32-bit bus as `[31:0]`, high number first. So in this course "left"
+and "right" never mean reading order. **Left means the high-numbered bits,
+right means the low-numbered bits.** For a 32-bit word:
+
+| | left half | right half |
+|---|---|---|
+| bits | 31 down to 16 | 15 down to 0 |
+| also called | the high half | the low half |
+
 Who fills them? The **test**: a program the staff wrote that runs your design
 in simulation. It loads the matrix into MEM0 and the vector into MEM1, starts
 the chip, waits for it to finish, and then compares MEM2 with the right answer.
@@ -99,7 +119,9 @@ program running your RTL on this example.
 
 **MEM0 holds the matrix**, arranged so that one word is everything all the
 lanes need for one step: one column of one tile. With 4 lanes of 16 bits a word
-is 64 bits. The leftmost lane is the tile's first row.
+is 64 bits. **The tile's first row is in the leftmost lane**, the highest bits
+(63 down to 48). The table lists lanes in the order the word is written, left
+to right.
 
 | address | lane 0 | lane 1 | lane 2 | lane 3 | which is |
 |---|---|---|---|---|---|
@@ -114,12 +136,26 @@ Read address 0 against the matrix: 1, 3, −2, 0 is column 0 of rows 0 to 3. PE 
 owns lanes 0 and 1. PE 1 owns lanes 2 and 3.
 
 **MEM1 holds the vector.** Its words are always 32 bits, so in INT16 mode one
-word holds two elements. The lower-numbered element sits in the right half.
+word holds two elements. **Here the order is the opposite of MEM0: the first
+element goes in the lowest bits.** The elements are packed by counting up from
+bit 0. Element 0 takes bits 0 to 15, the right half. Element 1 takes bits 16
+to 31, the left half. Element 2 starts the next word at its bit 0. Counted in
+bits, nothing is backwards: higher element, higher bits. It only looks
+backwards on paper, because writing a word out starts at bit 31.
 
-| address | left 16 bits | right 16 bits |
+| address | left half, bits 31 to 16 | right half, bits 15 to 0 |
 |---|---|---|
 | 0 | v[1] = −1 | v[0] = 2 |
 | 1 | 0 | v[2] = 3 |
+
+Word 0 written out in hex is `FFFF0002`: `FFFF` is −1 (element 1), `0002` is 2
+(element 0). Element 1 comes first on paper, even though element 0 is the
+first one in memory.
+
+So the two memories disagree. In MEM0 the first row is on the **left**; in
+MEM1 the first element is on the **right**. That is just how the staff's tools
+pack them, and the RTL follows both: you will see it in lecture 03 (which half
+of a MEM1 word) and lecture 05 (which slice of a MEM0 word goes to PE 0).
 
 The program never asks for a MEM1 word. It asks for an *element* by number
 (0, 1 or 2), and the chip works out which word and which half. Lecture 03 is

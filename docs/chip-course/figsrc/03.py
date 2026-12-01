@@ -15,14 +15,15 @@ def lbl(d, at, text, halign="right", fontsize=12, color="black"):
 # 1. the memory as a box
 with fig("03", "mem-box") as d:
     m = d.add(block("memory", left=MEMPINS, right=["q"], clk=True, w=3.4, h=6.0).at((0, 0)))
-    for pin, text in (("a", "address"), ("d", "data to write"), ("cen", "0 = memory is on"),
-                      ("gwen", "0 = write at this edge"), ("wen", "per bit: 0 = write this bit")):
+    # a generic memory: the widths are the module's parameters (array.sv: [AW-1:0] a, [DW-1:0] d, wen, q)
+    for pin, text, n in (("a", "address", "AW"), ("d", "data to write", "DW"), ("cen", "0 = memory is on", None),
+                         ("gwen", "0 = write at this edge", None), ("wen", "per bit: 0 = write this bit", "DW")):
         p = getattr(m, pin)
-        d.add(elm.Line().at(p).left(0.7))
-        lbl(d, (p[0] - 0.85, p[1]), text)
+        stub(d, p, "left", 1.0, n=n)
+        lbl(d, (p[0] - 1.15, p[1]), text)
     tag(d, m.clk, "clk", color=GREEN)
-    d.add(elm.Line().at(m.q).right(0.7))
-    lbl(d, (m.q[0] + 0.85, m.q[1]), "the word that was read", halign="left")
+    stub(d, m.q, "right", 1.0, n="DW")
+    lbl(d, (m.q[0] + 1.15, m.q[1]), "the word that was read", halign="left")
     note(d, (m.q[0] + 0.3, m.clk[1] - 1.9),
          "At each rising edge it looks at a.\nDuring the next cycle, q shows the word at that address.", color=BLUE)
 
@@ -39,18 +40,18 @@ with fig("03", "map-matrix-mem") as d:
     m = d.add(block("u_matrix_mem", left=MEMPINS, right=["q"], clk=True, w=3.2, h=6.0).at((0, 0)))
     bus(d, (m.a[0] - 1.6, m.a[1]), m.a, 16)
     lbl(d, (m.a[0] - 1.7, m.a[1]), "buf_inst.mema_offset")
-    d.add(elm.Line().at(m.d).left(0.5))
-    lbl(d, (m.d[0] - 0.65, m.d[1]), "(nothing connected)", color=GREY, fontsize=11)
-    for pin, text in (("cen", "0"), ("gwen", "1"), ("wen", "all 1s")):
+    stub(d, m.d, "left", 1.0, n=512)
+    lbl(d, (m.d[0] - 1.15, m.d[1]), "(nothing connected)", color=GREY, fontsize=11)
+    for pin, text, n in (("cen", "0", None), ("gwen", "1", None), ("wen", "all 1s", 512)):
         p = getattr(m, pin)
-        d.add(elm.Line().at(p).left(0.7))
-        lbl(d, (p[0] - 0.85, p[1]), text)
+        stub(d, p, "left", 1.0, n=n)
+        lbl(d, (p[0] - 1.15, p[1]), text)
     tag(d, m.clk, "clk", color=GREEN)
     bus(d, m.q, (m.q[0] + 1.6, m.q[1]), 512)
     lbl(d, (m.q[0] + 1.7, m.q[1]), "matrix_data", halign="left")
     ntag(d, (m.a[0] + 1.6, m.a[1] + 1.45), 1)
     ntag(d, (m.a[0] - 0.25, m.a[1] + 0.5), 2)
-    ntag(d, (m.d[0] - 0.3, m.d[1] + 0.4), 3)
+    ntag(d, (m.d[0] - 4.7, m.d[1]), 3)
     ntag(d, (m.gwen[0] - 2.2, m.gwen[1]), 4)
     ntag(d, (m.q[0] + 0.25, m.q[1] + 0.5), 5)
     cx = m.q[0] + 5.2
@@ -81,8 +82,8 @@ with fig("03", "map-matrix-mem") as d:
 with fig("03", "map-case") as d:
     m = d.add(mux(4).at((0, 0)))
     for pin, name in ((m.i0, "a"), (m.i1, "b"), (m.i2, "c"), (m.i3, "d")):
-        tag(d, pin, name)
-    tag(d, m.s, "sel", "down")
+        tag(d, pin, name, n=8)
+    tag(d, m.s, "sel", "down", n=2)      # four inputs: the select is 2 bits (2'd0 .. 2'd3)
     bus(d, m.y, (m.y[0] + 1.4, m.y[1]), 8)
     lbl(d, (m.y[0] + 1.5, m.y[1]), "y", halign="left")
     ntag(d, (m.y[0] + 0.3, m.y[1] + 0.5), 1)
@@ -112,9 +113,9 @@ with fig("03", "vector-path") as d:
     dd = d.add(block("u_data_dec", left=["word|w", "element number|e", "mode|m"], right=["|y"], w=4.0, h=3.3)
                .anchor("w").at((mem.q[0] + 2.4, mem.q[1])))
     xin = ad.e[0] - 2.2
-    bus(d, (xin, ad.e[1]), ad.e, 16)
+    bus(d, (xin, ad.e[1]), ad.e, 16, label_at=0.75)
     lbl(d, (xin - 0.1, ad.e[1]), "buf_inst.memb_offset")
-    bus(d, (xin, ad.m[1]), ad.m, 2)
+    bus(d, (xin, ad.m[1]), ad.m, 2, label_at=0.75)
     lbl(d, (xin - 0.1, ad.m[1]), "buf_inst.mode")
     wire(d, ad.y, mem.a, n=14)
     note(d, ((ad.y[0] + mem.a[0]) / 2, ad.y[1] - 0.45), "mem1_addr", fontsize=10, color="black")
@@ -129,8 +130,8 @@ with fig("03", "vector-path") as d:
         note(d, (mem.a[0] - 0.1, top + 1.05), name, color="black", fontsize=12, halign="right")
     t1 = (xin + 0.9, ad.e[1]); t2 = (xin + 0.4, ad.m[1])
     d.add(elm.Dot().at(t1)); d.add(elm.Dot().at(t2))
-    wire(d, t1, (t1[0], r1.D[1]), r1.D)
-    wire(d, t2, (t2[0], r2.D[1]), r2.D)
+    wire(d, t1, (t1[0], r1.D[1]), r1.D, n=16, label_seg=1, label_at=0.3)
+    wire(d, t2, (t2[0], r2.D[1]), r2.D, n=2, label_seg=1, label_at=0.3)
     xq1 = dd.e[0] - 1.3; xq2 = dd.m[0] - 0.7
     wire(d, r1.Q, (xq1, r1.Q[1]), (xq1, dd.e[1]), dd.e, n=16, label_seg=0)
     wire(d, r2.Q, (xq2, r2.Q[1]), (xq2, dd.m[1]), dd.m, n=2, label_seg=0)
@@ -153,8 +154,8 @@ with fig("03", "write-path") as d:
     lbl(d, (ra.D[0] - 1.7, ra.D[1]), "buf_inst.mema_offset")
     bus(d, (m.d[0] - 6.4, m.d[1]), m.d, 512)
     lbl(d, (m.d[0] - 6.5, m.d[1]), "output_data")
-    d.add(elm.Line().at(m.cen).left(0.7)); lbl(d, (m.cen[0] - 0.85, m.cen[1]), "0")
-    d.add(elm.Line().at(m.wen).left(0.7)); lbl(d, (m.wen[0] - 0.85, m.wen[1]), "all 0s")
+    stub(d, m.cen, "left", 1.0); lbl(d, (m.cen[0] - 1.15, m.cen[1]), "0")
+    stub(d, m.wen, "left", 1.0, n=512); lbl(d, (m.wen[0] - 1.15, m.wen[1]), "all 0s")
     # wr_pending -> NOT -> gwen
     yg = m.clk[1] - 2.4
     f = d.add(dff("wr_pending").anchor("Q").at((m.a[0] - 5.6, yg)))
@@ -166,8 +167,8 @@ with fig("03", "write-path") as d:
     d.add(elm.Line().at(f.D).left(0.9))
     lbl(d, (f.D[0] - 1.05, f.D[1]), "valid WRITE this cycle?\n(lecture 02's EQ and AND)", fontsize=11)
     tag(d, m.clk, "clk", color=GREEN); tag(d, ra.clk, "clk", color=GREEN); tag(d, f.clk, "clk", color=GREEN)
-    d.add(elm.Line().at(m.q).right(0.6))
-    lbl(d, (m.q[0] + 0.75, m.q[1]), "(nothing connected)", halign="left", color=GREY, fontsize=11)
+    stub(d, m.q, "right", 1.0, n=512)
+    lbl(d, (m.q[0] + 1.15, m.q[1]), "(nothing connected)", halign="left", color=GREY, fontsize=11)
     ntag(d, (ra.D[0] - 0.45, ra.D[1] + 0.95), 1)
     ntag(d, (f.D[0] - 0.45, f.D[1] + 0.95), 2)
     ntag(d, (inv.out[0] - 0.5, inv.out[1] + 0.6), 3)

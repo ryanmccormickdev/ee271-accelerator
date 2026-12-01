@@ -250,12 +250,15 @@ Do the same for the other three headers and you get the chip's block diagram.
 This is `top.sv` as a drawing: four kinds of box and ten wires between them,
 with exactly the names the code uses. (Left out to keep it readable: `clk` and
 `rst_n`, which go to every box, and a 7-bit input `instruction_count` that
-tells the instruction memory how many instructions the program has.)
+tells the instruction memory how many instructions the program has.) As in
+lecture 00's figure, a line with a slash is a bus and the number beside the
+slash is its width; a line without a slash is one wire. Six of the ten are
+buses and four are single wires.
 
 > **✏️ Sketch 2 ★: the chip.** Draw the four boxes and the ten wires, with
 > their widths. This is the page to keep open for the rest of the course.
 
-![The chip as four boxes. instruction_memory outputs inst (63 bits) and inst_valid to the controller, and receives advance_pointer from the controller's inst_exec_begins. The controller outputs pe_inst (9 bits) and pe_inst_valid to the processing elements, and buf_inst (36 bits) and buf_inst_valid to the buffer. The buffer outputs matrix_data (512 bits) to the PEs' matrix_input and vector_data (32 bits) to the PEs' vector_input. The 16 processing elements' vector_output, side by side, returns as the 512-bit output_data into the buffer. Labels: instruction_memory and controller are control, the buffer is memory, the processing elements are datapath.](fig/01/chip.svg)
+![The chip as four boxes; each bus has a slash with its width, and the four one-bit wires have none. instruction_memory outputs inst (63 bits) and inst_valid to the controller, and receives advance_pointer from the controller's inst_exec_begins. The controller outputs pe_inst (9 bits) and pe_inst_valid to the processing elements, and buf_inst (36 bits) and buf_inst_valid to the buffer. The buffer outputs matrix_data (512 bits) to the PEs' matrix_input and vector_data (32 bits) to the PEs' vector_input. The 16 processing elements' vector_output, side by side, returns as the 512-bit output_data into the buffer. Labels: instruction_memory and controller are control, the buffer is memory, the processing elements are datapath.](fig/01/chip.svg)
 
 What each box is, in lecture 00's words:
 

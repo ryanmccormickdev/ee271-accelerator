@@ -194,7 +194,7 @@ writing `16'd0` and getting the 16 wrong. `'1` is all ones.
 Inside an `always_ff`, an `if` / `else` decides what the register takes. In
 hardware a choice between two values is a MUX, so:
 
-![Left: a 2-to-1 MUX with input 1 fed by a, input 0 fed by b and select fed by load; its output goes to D of a REG 8 whose Q is the 8-bit bus q; clk enters the clock triangle. Right: always_ff at posedge clk, if load q takes a, else q takes b. Tag 1: q is one register, one name and one REG, however many branches assign it. Tag 2: if / else is a MUX in front of D, and the condition is its select.](fig/02/map-if-else.svg)
+![Left: a 2-to-1 MUX with input 1 fed by a, input 0 fed by b, both 8-bit buses, and select fed by the single wire load; its 8-bit output goes to D of a REG 8 whose Q is the 8-bit bus q; clk enters the clock triangle. Right: always_ff at posedge clk, if load q takes a, else q takes b. Tag 1: q is one register, one name and one REG, however many branches assign it. Tag 2: if / else is a MUX in front of D, and the condition is its select.](fig/02/map-if-else.svg)
 
 Two rules follow.
 

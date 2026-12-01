@@ -66,18 +66,18 @@ with fig("04", "state-diagram") as d:
 with fig("04", "map-else-if") as d:
     m2 = d.add(mux(2).at((0, 0)))
     m1 = d.add(mux(2).anchor("i0").at((m2.y[0] + 1.6, m2.y[1])))
-    d.add(elm.Line().at(m2.y).to(m1.i0))
+    bus(d, m2.y, m1.i0, 8)
     r = d.add(reg(8).anchor("D").at((m1.y[0] + 1.5, m1.y[1])))
-    d.add(elm.Line().at(m1.y).to(r.D))
+    bus(d, m1.y, r.D, 8)
     end = (r.Q[0] + 2.0, r.Q[1])
     bus(d, r.Q, end, 8)
     name(d, (end[0] + 0.1, end[1]), "q")
-    tag(d, m1.i1, "x"); tag(d, m2.i1, "y")
+    tag(d, m1.i1, "x", n=8); tag(d, m2.i1, "y", n=8)
     sel(d, m1, "a", 1); sel(d, m2, "b", 2); tag(d, r.clk, "clk", color=GREEN)
     # keep: q loops back to the last MUX's 0 input
     tap = (r.Q[0] + 0.6, r.Q[1]); top = m2.i0[1] + 2.5; left = m2.i0[0] - 1.0
     d.add(elm.Dot().at(tap))
-    path(d, tap, (tap[0], top), (left, top), (left, m2.i0[1]), m2.i0)
+    path(d, tap, (tap[0], top), (left, top), (left, m2.i0[1]), m2.i0, n=8, label_seg=1)
     ntag(d, (left + 0.6, top + 0.35), 3)
     cx = m2.i0[0] - 0.4; cy = m1.s[1] - 2.2
     code(d, (cx, cy), [
@@ -97,9 +97,9 @@ with fig("04", "map-count") as d:
     m3 = d.add(mux(2, **SZ).at((0, 0)))
     m2 = d.add(mux(2, **SZ).anchor("i0").at((m3.y[0] + 2.5, m3.y[1])))
     m1 = d.add(mux(2, **SZ).anchor("i0").at((m2.y[0] + 2.3, m2.y[1])))
-    d.add(elm.Line().at(m3.y).to(m2.i0)); d.add(elm.Line().at(m2.y).to(m1.i0))
+    bus(d, m3.y, m2.i0, 16); bus(d, m2.y, m1.i0, 16)
     r = d.add(block("REG 16", left=["D"], right=["Q"], bot=["R"], clk=True, w=2.6, h=2.8).anchor("D").at((m1.y[0] + 1.1, m1.y[1])))
-    d.add(elm.Line().at(m1.y).to(r.D))
+    bus(d, m1.y, r.D, 16)
     d.add(flow.Circle(r=0.13).at((r.R[0], r.R[1] - 0.13)).anchor("center").fill("white"))
     d.add(elm.Line().at((r.R[0], r.R[1] - 0.26)).down(0.55).label("rst_n", "bottom"))
     end = (r.Q[0] + 1.7, r.Q[1])
@@ -107,20 +107,20 @@ with fig("04", "map-count") as d:
     name(d, (end[0] + 0.1, end[1]), "cur.count")
     tag(d, r.clk, "clk", color=GREEN)
     # inputs
-    tag(d, m1.i1, "inst.count")
+    tag(d, m1.i1, "inst.count", n=16, length=0.7)
     sel(d, m1, "inst_exec_begins", 2)
     sel(d, m2, "last_rep", 3)
     sel(d, m3, "state == EXECUTING", 4)
     # the minus-one block feeding m3.i1
     sub = op(d, "− 1", (m3.i1[0] - 0.7, m3.i1[1]))
-    d.add(elm.Line().at(sub.Y).to(m3.i1))
+    bus(d, sub.Y, m3.i1, 16)
     # keep loop: cur.count back to sub.A, m3.i0 and m2.i1
     tap = (r.Q[0] + 0.5, r.Q[1]); top = m3.i0[1] + 2.0; left = sub.A[0] - 0.7
     d.add(elm.Dot().at(tap))
-    path(d, tap, (tap[0], top), (left, top), (left, sub.A[1]), sub.A)
+    path(d, tap, (tap[0], top), (left, top), (left, sub.A[1]), sub.A, n=16, label_seg=1)
     d.add(elm.Dot().at((left, m3.i0[1])))
     d.add(elm.Line().at((left, m3.i0[1])).to(m3.i0))
-    tag(d, m2.i1, "cur.count")
+    tag(d, m2.i1, "cur.count", n=16, length=0.7)
     note(d, (left + 0.1, top + 0.3), "cur.count, looped back", fontsize=10, halign="left")
     ntag(d, (r.R[0] - 0.65, r.R[1] - 0.5), 1)
     cx = left + 0.2; cy = m3.s[1] - 2.3
@@ -174,10 +174,10 @@ with fig("04", "imem") as d:
     bus(d, pc.Q, end, 7)
     name(d, (end[0] + 0.1, end[1]), "program_counter")
     add1 = op(d, "+ 1", (m.i1[0] - 0.7, m.i1[1]))
-    d.add(elm.Line().at(add1.Y).to(m.i1))
+    bus(d, add1.Y, m.i1, 7)
     tap = (pc.Q[0] + 0.6, pc.Q[1]); top = m.i0[1] + 2.5; left = add1.A[0] - 0.7
     d.add(elm.Dot().at(tap))
-    path(d, tap, (tap[0], top), (left, top), (left, add1.A[1]), add1.A)
+    path(d, tap, (tap[0], top), (left, top), (left, add1.A[1]), add1.A, n=7, label_seg=1)
     d.add(elm.Dot().at((left, m.i0[1])))
     d.add(elm.Line().at((left, m.i0[1])).to(m.i0))
     sel(d, m, "advance")
