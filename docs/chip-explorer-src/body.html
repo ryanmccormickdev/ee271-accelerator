@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chip explorer</title>
+<meta name="description" content="Zoom from a synthesized matrix-vector accelerator down to the transistors: the chip's blocks to scale, one processing element, the slowest path gate by gate, and stick diagrams of the standard cells on it.">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap titlebar">
+    <div>
+      <h1>Chip explorer</h1>
+      <p class="sub">A small matrix-vector multiply accelerator, synthesized to 45 nm standard cells. See the whole chip as one stick diagram, or zoom in four steps from its blocks down to the transistors of one gate. The numbers come from the synthesis reports of run <code>{{run}}</code>.</p>
+    </div>
+    <button class="small" id="themebtn" title="Switch between light and dark">Light / dark</button>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="Zoom level">
+  <div class="wrap">
+    <ol>
+      <li class="solo" id="mapnav"><a href="#map" data-level="map"><span class="n">&#9733;</span>Whole-chip map <span class="what">every transistor</span></a></li>
+      <li><a href="#chip" data-level="chip"><span class="n">1</span>Chip <span class="what">the blocks, to scale</span></a></li>
+      <li><a href="#pe" data-level="pe"><span class="n">2</span>Processing element <span class="what">its sections</span></a></li>
+      <li><a href="#path" data-level="path"><span class="n">3</span>Slowest path <span class="what">gate by gate</span></a></li>
+      <li><a href="#cell" data-level="cell"><span class="n">4</span>Cell <span class="what">transistors and stick diagram</span></a></li>
+    </ol>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============================================================ 0 MAP -->
+<section class="level" id="lv-map" aria-labelledby="h-map" hidden>
+  <h2 id="h-map">The whole chip as one stick diagram</h2>
+  <p class="lede" id="maplede"></p>
+  <div class="mapbar" role="group" aria-label="Map controls">
+    <button id="map-all">Whole chip</button>
+    <button id="map-pe">One PE</button>
+    <button id="map-gates">Gates</button>
+    <button id="map-tx">Transistors</button>
+    <span class="seg"><button id="map-out" aria-label="Zoom out">&minus;</button><button id="map-in" aria-label="Zoom in">+</button></span>
+    <button id="map-path" aria-pressed="false">Slowest path</button>
+    <select id="map-reg" aria-label="Find named cells on the map"></select>
+    <span id="map-find"><input id="map-name" type="text" size="12" placeholder="instance, e.g. U5013" aria-label="Instance name"> <button id="map-name-go" class="small">Go</button></span>
+  </div>
+  <div class="mapwrap">
+    <canvas id="mapcv" tabindex="0" role="img" aria-label="Zoomable stick diagram of the whole chip. Drag to move, scroll or pinch to zoom, click a cell for details. With the keyboard: arrow keys move, plus and minus zoom, F fits the whole chip."></canvas>
+  </div>
+  <p class="cap" id="maphud"></p>
+  <div class="legend" id="maplegend"></div>
+  <div class="stage" style="margin-top:14px">
+    <div id="mapnote"></div>
+    <div class="panel" id="mappanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 1 CHIP -->
+<section class="level" id="lv-chip" aria-labelledby="h-chip">
+  <h2 id="h-chip">1. The chip: what is on it and how big each part is</h2>
+  <p class="lede">The chip multiplies a matrix by a vector. A program of instructions tells it which memory words to read, and {{pe_count}} identical <b>processing elements</b> (PEs) do the arithmetic side by side. <b>Synthesis</b> is the step that turns the design's source text into a list of <b>standard cells</b>: small ready-made gates such as NAND or a flip-flop. Click a block.</p>
+  <div class="stage">
+    <div>
+      <div class="board">
+        <svg id="chipsvg" class="dia" role="group" aria-label="The chip's blocks drawn with area to scale"></svg>
+      </div>
+      <div class="legend" id="chiplegend"></div>
+      <p class="cap" id="chipcap"></p>
+    </div>
+    <div class="panel" id="chippanel" aria-live="polite"></div>
+  </div>
+  <dl class="stats" id="chipstats"></dl>
+  <div id="chipnotes"></div>
+</section>
+
+<!-- ============================================================ 2 PE -->
+<section class="level" id="lv-pe" aria-labelledby="h-pe" hidden>
+  <h2 id="h-pe">2. One processing element: its sections, along the data flow</h2>
+  <p class="lede">Data enters on the left and moves right. Boxes with a clock mark are <b>registers</b> (rows of flip-flops); the rest is <b>combinational logic</b>, gates with no memory. Click a section to see what it does, why it is there, and the lines of the design that make it.</p>
+  <div class="stage">
+    <div>
+      <div class="board">
+        <svg id="pesvg" class="dia" role="group" aria-label="Sections of one processing element along the data flow. Not to scale."></svg>
+      </div>
+      <p class="cap"><b>Not to scale.</b> The synthesis tool flattened the PE into one sea of cells, so the reports have no area per section. The box sizes here mean nothing. What the reports do give for one PE is further down.</p>
+    </div>
+    <div class="panel" id="pepanel" aria-live="polite"></div>
+  </div>
+  <div id="pesplit"></div>
+</section>
+
+<!-- ============================================================ 3 PATH -->
+<section class="level" id="lv-path" aria-labelledby="h-path" hidden>
+  <h2 id="h-path">3. The slowest path, gate by gate</h2>
+  <p class="lede">The clock ticks every {{period}} ns. Between two ticks, a signal has to leave one flip-flop, pass through a chain of gates and arrive at the next flip-flop a little before the tick. The <b>critical path</b> is the chain that arrives last; it sets how fast the clock may run. Below is that chain, cell by cell, from the timing report. Click a gate to see how it is built.</p>
+  <div id="pathpick"></div>
+  <div class="board">
+    <svg id="pathsvg" class="dia pathbar" role="img"></svg>
+    <div class="legend" id="pathlegend"></div>
+  </div>
+  <ol class="gates" id="gates"></ol>
+  <div id="pathnotes"></div>
+</section>
+
+<!-- ============================================================ 4 CELL -->
+<section class="level" id="lv-cell" aria-labelledby="h-cell" hidden>
+  <h2 id="h-cell">4. One cell: symbol, transistors, stick diagram</h2>
+  <p class="lede">Each standard cell is a handful of transistors. An <b>NMOS</b> transistor is a switch that closes when its gate is 1; a <b>PMOS</b> closes when its gate is 0. Pick a cell, flip its inputs, and watch which transistors conduct in all three views.</p>
+  <div class="cellpick" id="cellpick" role="group" aria-label="Choose a cell"></div>
+  <div id="cellhead"></div>
+  <div class="toggles" id="toggles" role="group" aria-label="Inputs"></div>
+  <p class="event" id="event" aria-live="polite"></p>
+  <div class="three">
+    <div class="view">
+      <h3>Logic symbol and truth table</h3>
+      <div class="scroll" id="v-sym"></div>
+      <div id="v-tt"></div>
+    </div>
+    <div class="view">
+      <h3>Transistor schematic</h3>
+      <div class="scroll" id="v-schem"></div>
+      <div class="valkey"><span><i style="border-color:var(--hi)"></i>wire at 1</span><span><i style="border-color:var(--lo)"></i>wire at 0</span><span><i style="border-color:var(--muted);border-top-style:dashed"></i>not driven</span><span>thick, highlighted transistor = conducting</span></div>
+    </div>
+    <div class="view">
+      <h3>Stick diagram</h3>
+      <div class="seg" id="steps" role="group" aria-label="Build the stick diagram in the lecture's five steps"></div>
+      <p class="stepcap" id="stepcap"></p>
+      <div class="scroll"><div class="plate" id="v-stick"></div></div>
+      <div class="legend sticklegend">
+        <span><i style="border-top:4px solid #FF00E6"></i>power rail (top metal)</span>
+        <span><i style="border-top:5px solid #E8900C"></i>p-diffusion</span>
+        <span><i style="border-top:5px solid #12A812"></i>n-diffusion</span>
+        <span><i style="border-top:4px solid #F0142D"></i>polysilicon</span>
+        <span><i style="border-top:3.5px solid #2540E8"></i>metal</span>
+        <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#000"></i>contact</span>
+      </div>
+    </div>
+  </div>
+  <div class="explain" id="explain"></div>
+</section>
+
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <h3>What is exact and what is not</h3>
+    <ul>
+      <li><b>Numbers.</b> Areas, cell counts, power and delays are read by the build script from the synthesis reports of run <code>{{run}}</code> (Synopsys Design Compiler, NanGate 45 nm Open Cell Library). Where a number is worked out from two reported numbers, the page says so.</li>
+      <li><b>Area is cell area.</b> It is the sum of the standard cells' footprints. Wires, and the memories, are not in it.</li>
+      <li><b>Power is the tool's estimate with default switching.</b> No real program was run through the gates: the tool assumed its default random activity on the inputs. It is a number for comparing designs, not a measurement.</li>
+      <li><b>The stick diagrams are textbook drawings.</b> They implement the same logic functions as the library's cells, with one transistor per switch. They are not the library's real mask layouts, which also size and fold transistors.</li>
+      <li><b>Section drawings of the PE are not to scale</b>, because the reports have no area per section.</li>
+      <li id="mapfoot"></li>
+    </ul>
+    <h3>Conventions and sources</h3>
+    <ul>
+      <li>Stick diagrams follow EE271 <b>Lecture 4</b>, "Layout and Fabrication" (slides "Stick Diagrams" and "An Example, Step 1 to 5"): magenta power rails in the top metal layer with Vdd on top and GND at the bottom, an orange p-diffusion row above a green n-diffusion row, red polysilicon gates, blue metal, black dots for contacts. Review Session 3 states the reading rules: polysilicon crossing n-diffusion is an NMOS, crossing p-diffusion a PMOS.</li>
+      <li>Pull-up and pull-down networks follow <b>Lecture 2</b>, "Transistors and Gates". The flip-flop as two latches follows <b>Lecture 6</b>, "Sequential Circuits". The mirror adder and the transmission-gate latch are from the standard VLSI textbooks, not from the slides.</li>
+      <li>One shortcut in the drawings of the larger cells: a signal that feeds several polysilicon lines is shown by giving those lines the same name, not by drawing the wire between them. Hover over a name to light up everything on that signal.</li>
+    </ul>
+    <h3>Checks made when this page was built</h3>
+    <ul id="checks"></ul>
+  </div>
+</footer>
+
+<script>
+/*DATA*/
+</script>
+<script>
+/*MAP*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

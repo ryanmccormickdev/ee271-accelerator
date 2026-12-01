@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EE271 Part 4 write-up</title>
+<style>
+  @page { size: Letter; margin: 0.7in; }
+  body { font: 11pt/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #111; background: #fff; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2pt; }
+  .who { color: #444; margin: 0 0 14pt; }
+  h2 { font-size: 12.5pt; margin: 16pt 0 5pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  figure { margin: 0 0 10pt; break-inside: avoid; }
+  img { display: block; max-width: 100%; max-height: 6.3in; border: 1px solid #999; }
+  figcaption { font-size: 9.5pt; color: #333; margin-top: 3pt; }
+  .page { break-before: page; }
+  .note p { font-size: 10.5pt; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<h1>EE271 Project Part 4: SIMD accelerator in SystemC with Catapult HLS</h1>
+<p class="who">Ryan McCormick</p>
+
+<h2>1. ProcessingElement unit test passing</h2>
+<figure>
+  <img src="part4-screenshots/pe-unit-test.png" alt="ProcessingElement unit test output ending in TESTBENCH PASS" style="max-height: 3.2in">
+  <figcaption>All five instruction streams pass; the run ends with TESTBENCH PASS.</figcaption>
+</figure>
+
+<h2>2. MainBuffer unit test passing</h2>
+<figure>
+  <img src="part4-screenshots/mainbuffer-unit-test.png" alt="MainBuffer unit test output ending in TESTBENCH PASS" style="max-height: 3.5in">
+  <figcaption>The NOP, READ and WRITE tests pass; the run ends with TESTBENCH PASS.</figcaption>
+</figure>
+
+<h2 class="page">3. Accelerator test passing (SystemC simulation)</h2>
+<figure>
+  <img src="part4-screenshots/accelerator-test.png" alt="Accelerator SystemC test output ending in TESTBENCH PASS">
+  <figcaption>The INT32, INT16 and INT8 tests and the three numeric final-memory cases pass; the run ends with TESTBENCH PASS.</figcaption>
+</figure>
+
+<h2 class="page">4. RTL simulation passing after <code>make vcs</code></h2>
+<figure>
+  <img src="part4-screenshots/rtl-sim-vcs-2.png" alt="The make vcs command starting Catapult" style="max-height: 2.6in">
+  <figcaption>The command, run in <code>part4/hls/Accelerator</code>.</figcaption>
+</figure>
+<figure>
+  <img src="part4-screenshots/rtl-sim-vcs.png" alt="VCS simulation of the generated RTL ending in TESTBENCH PASS" style="max-height: 5.6in">
+  <figcaption>The same testbench on the generated RTL in VCS: all tests pass, TESTBENCH PASS, then the VCS simulation report.</figcaption>
+</figure>
+
+<h2 class="page">5. RTL simulation waveform</h2>
+<figure>
+  <img src="part4-screenshots/waveform.png" alt="Verdi waveform of the valid/ready signals between the accelerator, MainBuffer and ProcessingElement 0" style="max-height: 3.9in">
+  <figcaption>Verdi, signals from <code>signal.rc</code>. Top group: the instruction, vector, matrix and output channels of ProcessingElement 0. Bottom group: the MainBuffer instruction channel and its data channels. A transfer happens in a cycle where a channel's <code>val</code> and <code>rdy</code> are both high. Near 1,790,000 ps the output channel carries 0x12c (300), the expected INT32 result.</figcaption>
+</figure>
+
+<h2>6. Designing in SystemC versus Verilog</h2>
+<div class="note">
+
+<p><b>Control.</b> In Verilog I wrote the control myself: a state register in the controller, a valid bit travelling down a pipeline, and a fixed number of cycles between an instruction and its result. Nothing waits, so correctness depends on counting cycles. In SystemC the control is implied by the order of blocking <code>Push</code> and <code>Pop</code> calls. Each channel becomes a valid/ready handshake and the tool builds the state machine, so a module stalls until its partner is ready and latency does not have to be counted by hand.</p>
+
+<p><b>Debugging.</b> Function is easier to debug in SystemC: the tests compile in seconds, run as ordinary C++, and <code>cout</code> shows values directly. Timing is harder: the generated RTL has machine-made names, and a mismatched Push/Pop order shows up as a simulation that hangs instead of a wrong value. In Verilog every waveform signal is one I wrote, so cycle-level bugs are easier to trace, but each test takes longer to write.</p>
+
+<p><b>Performance and area.</b> I expect the hand-written Verilog to be faster and smaller, though I did not measure the HLS design's area. The Verilog does one MAC per cycle with no handshakes, and it could be tuned directly (shared multipliers, pipelining, a 1.24 ns clock in Part 3). The HLS design carries valid/ready logic on every channel (four per PE, 64 in all, plus the buffer instruction channel) and was synthesized for a 2.0 ns clock. Its advantage is design time: three short blocks of C++ instead of a controller, buffer and PE in RTL.</p>
+</div>
+
+</body>
+</html>

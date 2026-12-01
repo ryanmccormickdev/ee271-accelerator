@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>EE271 Part 3 report</title>
+  <style>
+    html {
+      line-height: 1.5;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      word-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 1em;
+      }
+    }
+    @media print {
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, 'Lucida Console', Consolas, monospace;
+      font-size: 85%;
+      margin: 0;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+  <style>
+  @page { size: Letter; margin: 0.75in; }
+  body { font: 10.4pt/1.36 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #111; background: #fff; max-width: none; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 6pt; } h2 { font-size: 13pt; margin: 16pt 0 5pt; break-after: avoid; } h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 18pt; } li { margin: 0 0 2pt; }
+  table { border-collapse: collapse; margin: 4pt 0 9pt; font-size: 9.5pt; width: 100%; break-inside: avoid; }
+  th, td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; } th { background: #eee; }
+  code { font: 9.5pt Menlo, monospace; }
+  img { max-width: 100%; border: 1px solid #999; margin: 3pt 0; }
+  </style>
+</head>
+<body>
+
+<h1 id="ee271-project-part-3-optimizing-the-simd-accelerator">EE271 Project Part 3: optimizing the SIMD accelerator</h1>
+<p><strong>Team:</strong> Ryan McCormick, PARTNER NAME</p>
+<p><strong>Final FoM: 40.2</strong> (16 PEs, 1.24 ns clock, timing met). The Part 2 design scored 708, so the final design is 94% better.</p>
+<h2 id="how-we-measured">How we measured</h2>
+<p>FoM = (T_int8 + T_int16 + T_int32)^2.3 · Area (µm²) · Power (mW) · 10^-15, with T = cycles × clock period in ns.</p>
+<ul>
+<li><strong>Area</strong> is "Total cell area" from the staff area report.</li>
+<li><strong>Power</strong> is net switching power plus cell leakage power from the "Total" row of the staff power report, without cell internal power (staff ruling, Ed #351).</li>
+<li><strong>Cycles</strong> are the cycle counts printed by the three equivalence tests.</li>
+<li><strong>Period</strong> is the period given to synthesis, and a result only counts if the worst slack is not negative.</li>
+<li>The wire-load model, I/O delays and operating conditions are the staff's, unchanged.</li>
+</ul>
+<h2 id="final-design">Final design</h2>
+<table>
+<thead>
+<tr class="header">
+<th>PEs</th>
+<th>Period</th>
+<th>Cycles (int8 / int16 / int32)</th>
+<th>Area (µm²)</th>
+<th>Switching + leakage (mW)</th>
+<th>Worst slack</th>
+<th>FoM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16</td>
+<td>1.24 ns</td>
+<td>16,442 / 8,250 / 4,154</td>
+<td>201,734</td>
+<td>2.41 + 4.30 = 6.71</td>
+<td>+0.0301 ns</td>
+<td><strong>40.2</strong></td>
+</tr>
+</tbody>
+</table>
+<p>T = (16,442 + 8,250 + 4,154) × 1.24 ns = 35,769 ns, and 35,769^2.3 × 201,734 × 6.71 × 10^-15 = 40.2.</p>
+<p>To reproduce: <code>cd part2/optimized_verilog/synth &amp;&amp; make synthesize CLK_PERIOD=1.24</code>. The run we submit is a fresh run of exactly that command. Its <code>results.txt</code> shows error flag 0 and slack met, and none of the 20 worst paths violates timing.</p>
+<h2 id="summary-of-the-steps">Summary of the steps</h2>
+<p>Every row is a whole-chip synthesis at 16 PEs that met timing. "Change" compares with the row above.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Period (ns)</th>
+<th>Area (µm²)</th>
+<th>Power (mW)</th>
+<th>FoM</th>
+<th>Change</th>
+<th>Total vs Part 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Part 2 design as submitted</td>
+<td>2.0</td>
+<td>182,295</td>
+<td>43.56</td>
+<td>708</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>1. Shorter clock on the same RTL</td>
+<td>1.5</td>
+<td>187,730</td>
+<td>59.82</td>
+<td>517</td>
+<td>27% better</td>
+<td>27% better</td>
+</tr>
+<tr class="odd">
+<td>2. Pipeline, one rounder, four shared multipliers</td>
+<td>2.2</td>
+<td>194,162</td>
+<td>32.90</td>
+<td>710</td>
+<td>37% worse</td>
+<td>0%</td>
+</tr>
+<tr class="even">
+<td>3. PE-local decode, 3-stage pipeline, bottom-up synthesis</td>
+<td>1.3</td>
+<td>194,797</td>
+<td>49.01</td>
+<td>316</td>
+<td>55% better</td>
+<td>55% better</td>
+</tr>
+<tr class="odd">
+<td>4. Operand isolation</td>
+<td>1.25</td>
+<td>201,131</td>
+<td>27.66</td>
+<td>168</td>
+<td>47% better</td>
+<td>76% better</td>
+</tr>
+<tr class="even">
+<td>5. Valid bit in the isolation (final)</td>
+<td>1.24</td>
+<td>201,734</td>
+<td>6.71</td>
+<td>40.2</td>
+<td>76% better</td>
+<td>94% better</td>
+</tr>
+</tbody>
+</table>
+<p>Rows 2 to 4 were run in a Design Compiler session shared by several jobs, to save license waits. The final row is a fresh standalone run.</p>
+<h2 id="the-optimizations">The optimizations</h2>
+<h3 id="1-shorter-clock-on-the-part-2-rtl">1. Shorter clock on the Part 2 RTL</h3>
+<ul>
+<li><strong>What we did:</strong> synthesized the unchanged Part 2 design at 1.5 ns instead of 2.0 ns. We also added <code>set_dont_touch</code> on the output memory, because the tool was deleting it (it is an empty box in synthesis) along with the write-address registers that feed it.</li>
+<li><strong>FoM:</strong> 708 → 517, <strong>27% better</strong>.</li>
+<li><strong>Why:</strong> time enters the FoM to the power 2.3, so a clock 25% shorter cuts that term by 48%. Switching power rose 39% because everything toggles more often, and area rose 3%. At 1.0 ns the design failed timing by 0.36 ns, so this RTL could not go much below 1.4 ns.</li>
+<li><strong>A caveat we found later:</strong> in this design the multipliers were fed straight from the memories. The memories are empty boxes in synthesis, so paths that start at their outputs have no start time and were not checked. "Timing met at 1.5 ns" never included the multiplier. The power report showed the same thing from another angle: 44 of the 56 mW of switching power was filed under "clock network".</li>
+</ul>
+<h3 id="2-pipeline-registers-one-shared-rounder-four-shared-multipliers">2. Pipeline registers, one shared rounder, four shared multipliers</h3>
+<ul>
+<li><strong>What we did:</strong>
+<ul>
+<li>Registered the memory outputs and added operand and product registers in the PE, which adds 2 cycles per test.</li>
+<li>Replaced the separate rounders for each lane and mode with one shared rounder.</li>
+<li>Replaced the seven multipliers (four 8-bit, two 16-bit, one 32-bit) with four that are combined according to the mode.</li>
+</ul></li>
+<li><strong>FoM:</strong> 517 → 710, <strong>37% worse</strong>, at the period where it honestly meets timing (2.2 ns).</li>
+<li><strong>Why:</strong> this step made the design correct to measure, not faster. Once the memory outputs are registered the multiplier path is really timed, and it does not fit in 1.5 ns. The sharing itself worked: compared at the same 1.5 ns target, the shared-multiplier design was 26% smaller and used 42% less counted power than the version with seven multipliers, but both failed timing there. The worst path started at an instruction register in the controller, crossed into a PE, decoded the mode, and ran through the whole multiplier. Retiming cannot move a register across a module boundary, so the tool could not fix that path.</li>
+</ul>
+<h3 id="3-pe-local-instruction-decode-3-stage-pipeline-bottom-up-synthesis">3. PE-local instruction decode, 3-stage pipeline, bottom-up synthesis</h3>
+<ul>
+<li><strong>What we did, RTL:</strong> each PE keeps its own registered, decoded copy of the mode and instruction next to its operand registers, so no path runs from the controller into the arithmetic. The PE has a configurable number of product register rows (we use a depth of 3) that the tool's retiming spreads through the multiplier. Each extra row costs one cycle per test.</li>
+<li><strong>What we did, synthesis:</strong> we changed the script to a bottom-up flow. Stage 1 synthesizes one PE by itself, using the staff's own constraint rules on the PE's ports (same wire-load model, same 3/4-period input delay on every input) at a clock 0.03 ns shorter than the target. Stage 2 freezes that PE with <code>set_dont_touch</code>, synthesizes the top level around the 16 identical copies, and writes the staff reports for the whole of <code>top</code>. Every number we report comes from those whole-chip staff reports.</li>
+<li><strong>FoM:</strong> 710 → 316, <strong>55% better</strong>.</li>
+<li><strong>Why, and the effect of the bottom-up flow on the FoM:</strong> the same PE reached about 1.15 ns when synthesized by itself but only about 1.6 ns inside the flat 16-PE compile (the flat run at a 1.0 ns target missed by 0.66 ns). In the flat run the worst paths were all inside PEs, through a whole multiplier: with 16 separate copies to retime at once the tool placed the pipeline registers badly. Its own retiming estimate was 2.14 ns for the chip and 1.39 ns for one PE. We have no valid flat number for this RTL, because the flat compile did not meet timing at any period we tried. The cost of freezing the PE is that the tool cannot optimize across the PE boundary; with the instruction decoded inside the PE there is little logic left on that boundary.</li>
+</ul>
+<h3 id="4-operand-isolation">4. Operand isolation</h3>
+<ul>
+<li><strong>What we did:</strong> the PE's operand registers load zeros unless the instruction is MAC or PASS, and the mode and shift registers of the final stage stay 0 unless they are used. The multipliers then see constant inputs whenever they are not needed.</li>
+<li><strong>FoM:</strong> 316 → 168, <strong>47% better</strong> (counted power 49.0 → 27.7 mW, area up 3%).</li>
+<li><strong>Why:</strong> almost all counted power was switching on the nets inside the multipliers: 3.93 of the 4.48 mW of one PE's switching power, against 0.55 mW on the outputs of its 644 registers. Holding the multiplier inputs still removes that switching. One PE by itself went from 4.48 to 0.245 mW.</li>
+<li><strong>What this saving does and does not mean:</strong> the staff power report uses the tool's default switching assumption, in which every input bit toggles at random. Under that assumption only a fraction of instructions are MACs, so the multipliers look idle most of the time and the isolation saves a lot. In the real test programs nearly every cycle is a MAC, so the saving on real workloads would be much smaller. We use it because the FoM is defined by this report, and we state it plainly here.</li>
+</ul>
+<h3 id="5-the-controllers-valid-bit-in-the-isolation-condition">5. The controller's valid bit in the isolation condition</h3>
+<ul>
+<li><strong>What we did:</strong> the controller already has a valid bit that is 0 during reset and when no instruction is being issued. We send it to the PEs and require it in the isolation condition.</li>
+<li><strong>FoM:</strong> 168 → 40.2, <strong>76% better</strong> (counted switching power 23.4 → 2.4 mW).</li>
+<li><strong>Why:</strong> after step 4 the chip's switching power was six times what one PE predicted (1.44 mW per PE instead of 0.23). For power, the tool treats <code>rst_n</code> like any other input and toggles it at random. A controller in reset or idle sends the PEs all zeros, and all zeros is the encoding of MAC, so the multipliers kept running. With the valid bit in the condition, an idle controller no longer looks like a stream of MACs. Leakage is now almost two thirds of the counted power. The same caveat as in step 4 applies: this is a saving under the report's switching assumption.</li>
+</ul>
+<h2 id="things-we-tried-and-did-not-keep">Things we tried and did not keep</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Experiment</th>
+<th>Result</th>
+<th>Why not</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Automatic clock gating (<code>compile_ultra -gate_clock</code>) on the final design</td>
+<td>FoM 65 at 1.26 ns, against 37.5 for the same design without it in the same kind of run</td>
+<td>counted switching power rose from 1.98 to 6.87 mW; we did not find out why</td>
+</tr>
+<tr class="even">
+<td>Isolating the accumulator from the rounder and clamp as well</td>
+<td>one PE missed timing by 0.31 ns at 1.2 ns</td>
+<td>the extra gates sit in the rounding loop, which is already the slow part</td>
+</tr>
+<tr class="odd">
+<td>A 4-stage multiplier pipeline</td>
+<td>one PE still stopped near 1.15 ns</td>
+<td>the limit is the PE's input paths (3/4 of the period is input delay, then the instruction decode before the first register), not the multiplier</td>
+</tr>
+<tr class="even">
+<td>A looser clock with a larger guard band (1.25 ns, PE target 1.21 ns)</td>
+<td>FoM 44.7, timing met</td>
+<td>worse than 1.24 ns on every count</td>
+</tr>
+<tr class="odd">
+<td>64 PEs instead of 16</td>
+<td>FoM 27.0 at 1.24 ns, area 798,373 µm², timing met</td>
+<td>better score, but not needed for full credit, and it does not run with the staff's default PE count; kept as a sizing result</td>
+</tr>
+</tbody>
+</table>
+<p>The 64-PE result came from a shared tool session and was not repeated as a standalone run.</p>
+<h2 id="repeatability">Repeatability</h2>
+<p>Design Compiler did not give identical results for identical inputs in different kinds of session. The final design at 1.24 ns scored 37.5 in a shared session (slack +0.0099 ns) and 40.2 in the fresh standalone run (slack +0.0301 ns, a PE with 7,485 cells instead of 7,588). We report 40.2 because the standalone run is the one the submitted files reproduce. The result also moves unpredictably with the target period: at 1.26 ns the same flow missed timing by 0.018 ns.</p>
+<h2 id="verification">Verification</h2>
+<ul>
+<li><p>For each step: a PE unit test against the staff Python reference, the three official equivalence tests, and nine randomized stress runs, in Icarus and Verilator.</p></li>
+<li><p>Final design: the three official equivalence tests pass in VCS, in 16,442, 8,250 and 4,154 cycles:</p>
+<p><img src="img/part3-vcs-eq.png" alt="VCS equivalence tests passing for the final design" /></p></li>
+<li><p>The RTL and script in the final run's folder are byte-identical to the submitted <code>part2/optimized_verilog</code>.</p></li>
+</ul>
+<div style="break-before: page"></div>
+
+<h2 id="reflection-on-our-use-of-ai-tools">Reflection on our use of AI tools</h2>
+<p><strong>What we used it for.</strong> We used Claude Code (Anthropic) throughout. In Part 1 it built the repository, the test shortcuts and the explainer pages. In Part 2 the plan was for it to tutor while we wrote the RTL; with the deadline close and one of us stuck on SystemVerilog, it wrote the buffer, controller, top level and PE instead. In Part 3 it proposed and wrote every optimization described above, the bottom-up synthesis script and the scripts that queue jobs on the license server, and it read every report. Ryan ran every synthesis and VCS job on caddy by hand, decided what to keep, and studied the design through lectures the AI wrote about it.</p>
+<p><strong>What worked.</strong></p>
+<ul>
+<li><strong>Verification before licenses.</strong> The AI built a local test flow (unit tests against the staff Python model, the official tests, stress tests) before any synthesis. Every RTL step passed it first, so no license time went to a broken design.</li>
+<li><strong>Reading reports for causes.</strong> The three findings that mattered came from reports, not from guesses: the multiplier was never timed in the Part 2 design, the flat compile was limiting the PE, and a reset controller looked like a stream of MACs to the power tool.</li>
+<li><strong>Cheap experiments.</strong> Synthesizing one PE alone takes 5 minutes instead of half an hour or more for the chip, and running several jobs in one tool session meant one license wait instead of many.</li>
+</ul>
+<p><strong>What did not work.</strong></p>
+<ul>
+<li><strong>Its predictions were often wrong.</strong> It predicted the chip's power after isolation from one PE and was off by six times. It predicted the final standalone run would repeat 37.5 exactly; it came back 40.2. It never found out why clock gating made the counted power worse. The measurements were right; the forecasts were not.</li>
+<li><strong>Operational mistakes cost hours.</strong> Five early runs came back with area 0 because no license was free. One "final" run synthesized old files because its instructions left out a <code>git pull</code>. An early attempt by the AI to open its own connection to the cluster killed a running synthesis, so Ryan ran every remote command himself.</li>
+<li><strong>The learning plan failed under time pressure.</strong> The intent was to write the RTL ourselves with the AI as tutor. We understand the design from studying it afterwards, which is not the same as having written it.</li>
+</ul>
+<p><strong>What we checked ourselves, and how.</strong> Every number in this report is read from the staff reports of a run on caddy, not from the AI's estimates. Correctness rests on the staff's equivalence tests. Where a result depends on an assumption of the tool (the isolation savings), we say so instead of presenting it as a real-world saving.</p>
+<p><strong>What we would do differently.</strong> Start synthesis a week earlier, since licenses were the bottleneck. Write the first RTL ourselves and have the AI review it. Treat every AI prediction as a hypothesis to measure.</p>
+</body>
+</html>
