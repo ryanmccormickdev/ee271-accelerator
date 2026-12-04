@@ -793,3 +793,123 @@ The method, in one place, for the oral:
 - **Instance rows** in the `_hier` reports use the same names as the paths.
 
 The reports panel below is a full browser: click any run and any file.
+
+=== v10 | Walkthrough · One MAC through the final chip | rtl=part2/optimized_verilog/logical | script=part2/optimized_verilog/synth/dc_synth.tcl | defines=caddy-runs/final-p16-t1.24/defines.sv | sub=part2/optimized_verilog/logical, the files you share in the oral: one MAC, cycle by cycle
+---
+@code top.sv "localparam int LAT = 3"
+@mark "LAT"
+This page follows **one MAC** through the files you submitted, `part2/optimized_verilog/logical/`. Call the cycle in which the controller starts the instruction cycle **t**. The product lands in `acc` at the end of cycle **t+4**.
+
+`LAT = 3` is set once, here, and passed to the controller, the buffer and every PE. It is the number of cycles from "operands arrive at the PE" (t+1) to "accumulator updated" (t+4).
+
+    t     controller holds it in cur; buffer sends the addresses     controller.sv, buffer.sv
+    t+1   memory words arrive; PE registers its operands             buffer.sv, processing_element.sv
+    t+2   multiply, first half (retiming splits it over two cycles)  processing_element.sv
+    t+3   multiply, second half; PE decodes what it will do          processing_element.sv
+    t+4   acc = acc + product                                         processing_element.sv
+---
+@code controller.sv "end else if (inst_exec_begins) begin" +9
+@mark "cur" "inst_exec_begins" "last_rep"
+**Cycle t, the controller.** When an instruction begins, `cur` loads it from the instruction memory. Then each cycle is one repetition: the two memory offsets step by their increments and `count` counts down. The repetition with count 0 is the last one (`last_rep`).
+---
+@code controller.sv "assign last_rep" +1
+@mark "inst_exec_begins" "last_rep"
+`inst_exec_begins` is true when idle *or on the last repetition*, so the next instruction loads on the same edge the last one finishes: **no gap cycle** between instructions. The same signal tells the instruction memory to step its program counter (`advance_pointer` in `top.sv`).
+---
+@code controller.sv "= cur.buf_instruction" +1
+@mark "buf_inst" "buf_inst_valid"
+Still cycle t. The buffer's half of the instruction goes out **straight from `cur`**, no delay. The memories have to be asked first, because they answer one cycle later.
+---
+@code buffer.sv ") u_matrix_mem (" +8
+@mark "mema_offset" "matrix_data" "u_matrix_mem"
+**Cycle t, MEM0 (the matrix).** Its address is the controller's `mema_offset`, directly. The 512-bit word comes out on `matrix_data` in cycle **t+1**: 16 slices of 32 bits, one per PE.
+---
+@code buffer.sv "case (buf_inst.mode)" +4
+@mark "mem1_addr" "memb_offset"
+**Cycle t, MEM1 (the vector).** `memb_offset` counts *elements*, but MEM1 holds 32-bit *words*. In INT8 four elements share a word, so the word number is the element number divided by 4, rounded down: drop the low 2 bits (`[15:2]`). INT16: two per word, drop 1 bit. INT32: one per word.
+
+    INT8 element 6  ->  word 6 / 4 = 1 (rounded down),  byte 6 - 4 = 2 of that word
+---
+@code buffer.sv "case (mode_q)" +10
+@mark "memb_q" "mode_q" "vector_data" "mem1_word"
+**Cycle t+1, the vector word arrives.** The low bits that were dropped now pick the element out of the word. They are *last* cycle's bits (`memb_q`, `mode_q`, registered at the top of this file), because the word that arrives answers last cycle's address.
+
+`{4{...}}` copies that one element into every lane, so every lane of every PE multiplies by the same vector element.
+---
+@code top.sv "begin : g_pe" +12
+@mark "vector_data" "matrix_data" "output_data"
+**Cycle t+1, into the 16 PEs.** Every PE gets the same `vector_data` (a broadcast) and the same instruction (SIMD). Each gets its own 32-bit slice of `matrix_data`, PE 0 the leftmost, and drives its own slice of `output_data`.
+
+No wire goes from one PE to another. That is why this is a **SIMD array, not a systolic array**: a systolic array (the TPU in the accelerators lecture) passes data from neighbour to neighbour every cycle, and is weight stationary.
+---
+@code controller.sv "always_ff @(posedge clk, negedge rst_n) begin" #2 +13
+@mark "opd_inst" "pe_inst" "pe_pipe"
+**The PE half of the instruction** travels down a row of registers, `pe_pipe`, one stage per cycle:
+
+    stage 0 = cycle t+1   opd_inst   same cycle as the memory words: the PE registers its operands
+    stage 2 = cycle t+3   pe_inst    one cycle before the PE acts: the PE registers a decoded copy
+    stage 3 = cycle t+4              the PE acts (MAC, OUT, RND, ...)
+---
+@code processing_element.sv "assign do_mul = opd_valid" +9
+@mark "do_mul" "m_q" "v_q" "opd_valid"
+**Cycle t+1, in the PE.** At the end of t+1 the PE registers both operands into `m_q` and `v_q`. **Operand isolation:** unless this is a valid MAC or PASS, they load zeros instead, so the multipliers see no change and burn no switching power.
+
+`opd_valid` is in the condition because an idle controller sends all zeros, and all zeros is the MAC encoding. Adding it was the last step of Part 3 (168 -> 40.2).
+---
+@code processing_element.sv "assign p0 = a0 * b0;" +6
+@mark "p0" "p1" "p2" "p3" "prod"
+**Cycles t+2 and t+3, the multiply.** Four multipliers serve every mode (the table just above these lines): INT32 uses p0 for its one lane, INT16 uses p0 and p1, INT8 uses all four. `prod` packs the lane products side by side.
+
+    MACs per cycle    INT32  1 per PE x 16 = 16
+                      INT16  2 per PE x 16 = 32
+                      INT8   4 per PE x 16 = 64
+---
+@code processing_element.sv "always_ff @(posedge clk) prod_pipe <= {prod_pipe" +4
+@mark "prod_pipe" "prod_q"
+In the RTL the whole multiply happens in cycle t+2 and lands in two rows of product registers (`prod_pipe`). Synthesis **retimes** them: it moves registers back into the multiplier, so the multiply is spread over t+2 and t+3. Moved registers are why the reports say `clk_r_REG` instead of `prod_pipe_reg`.
+
+`prod_q`, the last row, holds the product during cycle t+4. Note these registers have **no reset** (`@(posedge clk)` only).
+---
+@code processing_element.sv "c_rnd   <= pe_inst_valid" +4
+@mark "c_mac" "pe_inst"
+**Cycle t+3, decode.** `pe_inst` (stage 2) arrives, and at the end of t+3 the PE registers one flag per action: `c_rnd`, `c_mac`, `c_out`, `c_pass`, `c_clr`. So in cycle t+4 the PE acts from its own local registers, and no path runs from the controller through the PE's arithmetic in one cycle. That path was the critical path of step 2.
+---
+@code processing_element.sv "end else if (c_mac) begin" +1
+@code processing_element.sv "acc <= acc_next;"
+@mark "acc_next" "prod_q" "add_lanes"
+**Cycle t+4, the MAC lands.** `acc_next = add_lanes(acc, prod_q, ...)`: one 67-bit adder adds every lane at once, with a spare bit between lanes that lets a carry cross (INT32) or stops it (INT8, INT16). At the end of t+4, `acc` takes the new sum.
+
+`acc` never leaves the PE while a sum is being built, while both inputs stream in: that is **output stationary**.
+---
+@report final-p16-t1.24/reports/timing_report_maxsm "Startpoint:" +3
+@code processing_element.sv "always_comb begin" +6
+@mark "acc_next" "DFFS_X1" "DFFR_X1"
+**The critical path is (most likely) this loop**: `acc` -> the lane adder -> the `always_comb` choice -> `acc`.
+
+Both ends are flip-flops with a set or reset (`DFFS_X1`, `DFFR_X1`). In the PE only `acc`, `out` and the decode registers have a reset; the product rows do not. Between them: 14 `AOI21`/`OAI21` cells in alternating runs (a carry chain, the adder) and a `MUX2_X1` (the choice). The names alone cannot prove more than that.
+
+    arrival 1.1683    required 1.24 - 0.0416 (setup) = 1.1984    slack +0.0301 (MET)
+---
+@code processing_element.sv "end else if (c_out) begin" +11
+@mark "c_out" "out_next"
+**Later, OUT.** After the last MAC of a sum, OUT clamps each `acc` lane into an output lane and puts it in `out`, which drives `vector_output`.
+
+    INT8 lane: acc lane is 16 bits;  above 127 -> 127 (8'h7f),  below -128 -> -128 (8'h80)
+---
+@code buffer.sv "wr_pipe      <= {wr_pipe" +6
+@mark "wr_pipe" "wr_pending" "wr_addr"
+**WRITE.** The buffer's WRITE leaves the controller at once, like a read, but the PE results it stores reach `output_data` later. So the WRITE bit and its address wait in a row of registers, `wr_pipe`, for 1 + LAT = 4 cycles, and come out as `wr_pending` and `wr_addr`.
+---
+@code buffer.sv "assign write_control_n" +14
+@mark "write_control_n" "output_data" "wr_addr" "u_output_mem"
+**MEM2 (the output).** Write enable (`gwen`, active low) is `~wr_pending`, the address is the delayed `wr_addr`, and the data is `output_data`: all 16 PEs' `out` side by side, 512 bits.
+---
+@code top.sv "controller #(.LAT(LAT)) u_controller ("
+@mark "u_controller" "u_buffer" "u_pe"
+**The whole path in one breath, for the oral:**
+
+- `u_controller` holds the instruction in `cur` and steps the offsets each repetition; the buffer half goes out at once, the PE half down `pe_pipe`.
+- `u_buffer` reads MEM0 (`u_matrix_mem`, 512 bits, a slice per PE) and MEM1 (`u_vector_mem`, one element, copied to every lane and every PE).
+- `g_pe[i].u_pe` registers the operands (zeros unless MAC/PASS), multiplies over two cycles with four shared multipliers, and adds into `acc` at t+4.
+- OUT clamps `acc` into `out`; WRITE waits 4 cycles in `wr_pipe`, then writes all 16 outputs to MEM2 (`u_output_mem`).
+- Memory = `u_buffer`. Datapath = the 16 `u_pe`. Control = `u_controller` + `u_instruction_memory`.
