@@ -1,0 +1,53 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><title>results.txt · s3_rnd-p16-t1.5</title><style>
+:root { --bg:#fdfdfc; --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0; --link:#1a5fb4; --hi:#f3f3ef;
+        --bad:#b42318; --good:#1a7f37; --num:#a0a0a5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17181a; --fg:#e6e6e3; --mute:#9a9aa0; --line:#2e3034; --link:#7fb2ff; --hi:#212327;
+          --bad:#ff7b72; --good:#56d364; --num:#5d5f64; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+main { padding:16px 24px 48px; }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,40%); gap:24px; align-items:start; }
+.split > aside { position:sticky; top:0; max-height:100vh; overflow-y:auto; padding:12px 16px 40px;
+  border-left:1px solid var(--line); font-size:14px; line-height:1.5; }
+aside h3 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:18px 0 6px; }
+aside ul, aside ol { padding-left:18px; margin:4px 0; } aside li { margin:3px 0; } aside p { margin:6px 0; }
+.ctx { background:var(--hi); border-radius:6px; padding:8px 10px; margin-bottom:10px; }
+.small { font-size:12.5px; color:var(--mute); }
+.look { display:inline-block; font-weight:600; font-size:13px; padding:2px 8px; border-radius:10px; margin:2px 0 4px; }
+.look.key { background:#ffe8a3; color:#5a3e00; } .look.skim { background:var(--hi); color:var(--fg); }
+.look.skip { background:transparent; color:var(--mute); border:1px solid var(--line); }
+.hand { border-left:3px solid #e0a100; padding:6px 10px; margin:8px 0; background:var(--hi); border-radius:0 6px 6px 0; }
+.note { font-size:13px; margin:6px 0; } details summary { cursor:pointer; color:var(--link); margin-top:14px; }
+code.snip { font-size:11.5px; background:none; padding:0; color:var(--mute); }
+ul.hits { list-style:none; padding-left:0; } ul.hits li { margin:2px 0; }
+pre.diff { font:11.5px/1.45 ui-monospace, Menlo, monospace; overflow-x:auto; background:var(--hi); padding:6px 8px; border-radius:6px; }
+pre.diff .dd { color:var(--bad); } pre.diff a.da { color:var(--good); } pre.diff .dh { color:var(--mute); }
+@media (max-width:1000px) { .split { grid-template-columns:1fr; } .split > aside { position:static; max-height:none; border-left:0; } }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1 { font-size:20px; margin:8px 0 4px; } h2 { font-size:16px; margin:28px 0 8px; }
+.crumbs { font-size:14px; color:var(--mute); margin-bottom:4px; }
+.meta { color:var(--mute); font-size:13px; margin:2px 0 12px; }
+.nav { font-size:13px; margin:6px 0 12px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+.nav span { color:var(--mute); }
+table { border-collapse:collapse; width:100%; font-size:13.5px; }
+th, td { text-align:left; vertical-align:top; padding:5px 10px 5px 0; border-bottom:1px solid var(--line); }
+th { color:var(--mute); font-weight:600; white-space:nowrap; }
+td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+td.tag { white-space:nowrap; font-family:ui-monospace, Menlo, monospace; font-size:13px; }
+.bad { color:var(--bad); } .good { color:var(--good); font-weight:600; }
+code { font-family:ui-monospace, Menlo, monospace; font-size:12.5px; background:var(--hi); padding:0 3px;
+       border-radius:3px; }
+ul.ls { list-style:none; padding:0; margin:0; font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+ul.ls li { padding:4px 0; border-bottom:1px solid var(--line); display:flex; gap:16px; }
+ul.ls li .nm { min-width:260px; } ul.ls li .sz { color:var(--mute); min-width:150px; }
+ul.ls li .note { color:var(--mute); font-family:-apple-system, sans-serif; font-size:13px; }
+pre.src { margin:0; font:12.5px/1.5 ui-monospace, Menlo, monospace; overflow-x:auto;
+          border:1px solid var(--line); border-radius:6px; background:var(--hi); padding:8px 0;
+          counter-reset:ln; }
+pre.src span { display:block; padding-right:12px; }
+pre.src span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:4.5em;
+                       padding-right:1em; text-align:right; color:var(--num); user-select:none; }
+pre.src span:target { background:rgba(255,200,0,.25); }
+</style></head><body><main><div class=crumbs><a href='../index.html'>caddy-runs</a> / <a href='index.html'>s3_rnd-p16-t1.5</a> / <b>results.txt</b></div><div class=split><div><h1>results.txt</h1><div class=meta>s3_rnd-p16-t1.5/results.txt · 370 B, 8 lines</div><div class=nav><a href='defines.sv.html'>← defines.sv</a> <a href='index.html'>up to folder</a></div><div class=nav>Same file in: <a href='../s2_pipeline-p16-t1.5/results.txt.html'>← previous run: s2_pipeline-p16-t1.5</a> <a href='../s4_mult-p16-t1.5/results.txt.html'>next run →: s4_mult-p16-t1.5</a></div><pre class=src><span id=L1>1.5</span><span id=L2>0</span><span id=L3>  slack (VIOLATED)                                                -0.0640</span><span id=L4>Total Dynamic Power    = 172.3132 mW  (100%)</span><span id=L5>                 Internal         Switching           Leakage            Total</span><span id=L6>Total          1.0308e+05 uW     6.9221e+04 uW     4.9720e+06 nW     1.7727e+05 uW</span><span id=L7>Cell Leakage Power     =   4.9720 mW</span><span id=L8>Total cell area:                230508.949524</span></pre></div><aside><div class=ctx><div><b>Run s3_rnd-p16-t1.5</b> · log row 5 · B. RTL changes s2 to s4, whole chip (all fail timing)</div><div class=small>+ one shared rounder for all modes</div><div class=small>RTL: s3: one shared rounder instead of seven · <a href='https://github.com/ryanmccormickdev/ee271-accelerator/blob/p3/optimize/docs/chip-course/08-making-it-better.md#3-step-2b-one-rounder-instead-of-seven'>Lecture 08 section</a></div></div><div class='look key'>★ Look here</div><section><h3>Concept</h3><div>These are the four numbers the grade is built from: clock period, worst slack (did it meet the clock?), area, and power. <b>Slack is -0.0640 ns: timing failed</b>, so this run does not count. The slowest path needs about 1.56 ns (period − slack). <br><br><b>Counted power</b> = switching + leakage = 69.22 + 4.97 = <b>74.19 mW</b>. Internal power (103.08 mW) is not counted (staff, Ed #351), so don't use the "Total Dynamic Power" line (172.31 mW, which includes internal). <br><br><b>FoM by hand:</b> T = (16,442 + 8,250 + 4,154) cycles × 1.5 ns = 43,269 ns. FoM = 43,269<sup>2.3</sup> × 230,509 µm² × 74.19 mW × 10⁻¹⁵ ≈ <b>787.5</b> (would be, if timing had been met). The cycle counts come from simulation, not from this file.</div></section><section><h3>In the Verilog</h3><div>Nothing here points at one line: these are totals for the whole design. To find which Verilog causes a number, open the timing report (slack), area_report_hier (area) or power_report (power).</div></section><section><h3>In this file</h3><div><ul><li><a href='#L3'>line 3</a>: the slack: ≥ 0 means met</li><li><a href='#L6'>line 6</a>: the power row: internal | switching | leakage | total (µW, µW, nW, µW)</li><li><a href='#L8'>line 8</a>: area in µm²</li><li><a href='#L2'>line 2</a>: error flag 0 (good)</li></ul></div></section><details><summary>What the log says about this run</summary><div class=note><p><b>#4 to #8 (steps s2 to s4): every run fails timing</b>, so none of them counts; the FoM in brackets is what it would be. What they show:<br>• <b>The &quot;clock network&quot; explanation is confirmed.</b> Registering the memory outputs (s2) takes the clock_network power group from 101.2 mW to 0.1 mW. In s1 the logic fed straight from the memories (the multipliers and the accumulate) was counted as clock network, and its paths were not timed at all: the memories are empty boxes in synthesis, so a path that starts at their outputs has no start time. <b>s1&#x27;s &quot;timing met at 1.5 ns&quot; never checked the multiplier.</b> From s2 on the multiplier is timed, and it does not fit in one 1.5 ns cycle.<br>• s2 is bigger and hungrier than s1 (+25% area, +26% counted power) because the tool now has to make the multipliers fast. s3 (shared rounder) saves 2%. s4 (four shared multipliers) saves 26% area and 42% power against s3: the biggest single gain so far, worth keeping.<br>• <b>Why they fail:</b> the worst path at 1.5 ns and 0.8 ns starts at a register in the controller (the copy of the instruction called mul_inst), crosses into a PE, decodes PASS and the mode, and runs through the operand selection and the whole multiplier. Retiming cannot move a register across a module boundary, so it could not pull that register into the PE or split the multiplier further. At 1.0 ns the worst path is inside a PE, from the operand registers through the multiplier (1.50 ns).</p></div></details><div class=small style='margin-top:12px'>How to read every report: <a href='https://github.com/ryanmccormickdev/ee271-accelerator/blob/p3/optimize/docs/chip-course/07-what-synthesis-made.md'>Lecture 07</a></div></aside></div></main></body></html>

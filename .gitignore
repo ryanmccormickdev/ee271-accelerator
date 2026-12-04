@@ -58,4 +58,4 @@ part2/*/validation/software/
 part2/*/validation/defines.sv
 
 # caddy-runs/ (every synthesis run, copied down from caddy) IS committed so both partners can read it.
-# Browse it with: python3 scripts/runs_browser.py, then open build/runs-browser/index.html
+# Browse it with: python3 scripts/runs_browser.py, then open docs/site/runs-browser/index.html

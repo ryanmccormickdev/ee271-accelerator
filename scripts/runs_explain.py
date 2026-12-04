@@ -20,8 +20,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 RUNS = REPO / "caddy-runs"
 STEPS = REPO / "part2" / "p3_steps"
-L07 = REPO / "build" / "chip-course" / "07-what-synthesis-made.html"
-L08 = REPO / "build" / "chip-course" / "08-making-it-better.html"
+# Lectures, as rendered on GitHub (works for both partners, unlike a local file:// link)
+GH = "https://github.com/ryanmccormickdev/ee271-accelerator/blob/p3/optimize/docs/chip-course/"
+L07 = GH + "07-what-synthesis-made.md"
+L08 = GH + "08-making-it-better.md"
 
 # Which step each step builds on (s7 was dropped, so s8 builds on s6)
 PREV_STEP = {"s2_pipeline": "s1_base", "s3_rnd": "s2_pipeline", "s4_mult": "s3_rnd", "s5_local": "s4_mult",
@@ -1082,8 +1084,8 @@ def context_head(ctx):
     else:
         s += f"<div><b>Run {esc(ctx.run)}</b> · not in the log table</div>"
     info = STEP_INFO.get(ctx.step)
-    if info and L08.exists():
-        s += f"<div class=small>RTL: {esc(info[0])} · <a href='file://{L08}#{info[1]}'>Lecture 08 section</a></div>"
+    if info:
+        s += f"<div class=small>RTL: {esc(info[0])} · <a href='{L08}#{info[1]}'>Lecture 08 section</a></div>"
     return s + "</div>"
 
 
@@ -1102,9 +1104,8 @@ def panel_html(ctx, name, v, here):
     if ctx and ctx.notes:
         s += "<details><summary>What the log says about this run</summary>"
         s += "".join(f"<div class=note>{n}</div>" for n in ctx.notes) + "</details>"
-    if L07.exists():
-        s += (f"<div class=small style='margin-top:12px'>How to read every report: "
-              f"<a href='file://{L07}'>Lecture 07</a></div>")
+    s += (f"<div class=small style='margin-top:12px'>How to read every report: "
+          f"<a href='{L07}'>Lecture 07</a></div>")
     return s
 
 

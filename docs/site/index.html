@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3 Explainers</title>
+<style>
+:root { --bg:#fdfdfc; --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0; --link:#1a5fb4; }
+@media (prefers-color-scheme: dark) { :root { --bg:#17181a; --fg:#e6e6e3; --mute:#9a9aa0; --line:#2e3034; --link:#7fb2ff; } }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+main { max-width:760px; margin:0 auto; padding:40px 16px; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+.card { border:1px solid var(--line); border-radius:8px; padding:16px 20px; margin:16px 0; }
+.card h2 { margin:0 0 6px; font-size:19px; } .card p { margin:4px 0; color:var(--mute); }
+code { font-size:14px; }
+</style></head><body><main>
+<h1>EE271 Part 3: the synthesis runs, explained</h1>
+<div class="card"><h2><a href="p3-explainer/index.html">The walkthrough</a></h2>
+<p>Step through the design from the Part 2 RTL (FoM 708) to the final version (FoM 40.2): the code, the run, what the
+reports said, and why each change came next. Keys: → / space forward, ← back.</p></div>
+<div class="card"><h2><a href="runs-browser/index.html">The run browser</a></h2>
+<p>Every synthesis run in log order, every report file, with a panel per file that says what to look at and ties it
+to the Verilog lines.</p></div>
+<p style="color:var(--mute);font-size:14px">Both pages are generated. Rebuild after new runs or edits with
+<code>python3 scripts/runs_browser.py</code> and <code>python3 scripts/build_p3_explainer.py</code>.
+Open this file locally (clone the repo, branch <code>p3/optimize</code>); GitHub shows HTML files as source.</p>
+</main></body></html>

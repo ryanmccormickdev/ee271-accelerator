@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Part 3 step-through explainer: build/p3-explainer/index.html (+ data.js, fig/).
+"""Build the Part 3 step-through explainer: docs/site/p3-explainer/index.html (+ data.js, fig/).
 
     python3 scripts/build_p3_explainer.py
 
@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "p3-explainer"
-OUT = ROOT / "build" / "p3-explainer"
+OUT = ROOT / "docs" / "site" / "p3-explainer"   # committed, so both partners get it
 RUNS = ROOT / "caddy-runs"
 
 blobs, diffs, errors = {}, {}, []

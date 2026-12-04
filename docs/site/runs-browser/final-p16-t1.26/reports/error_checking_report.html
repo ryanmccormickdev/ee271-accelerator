@@ -1,0 +1,53 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><title>error_checking_report · final-p16-t1.26/reports</title><style>
+:root { --bg:#fdfdfc; --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0; --link:#1a5fb4; --hi:#f3f3ef;
+        --bad:#b42318; --good:#1a7f37; --num:#a0a0a5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17181a; --fg:#e6e6e3; --mute:#9a9aa0; --line:#2e3034; --link:#7fb2ff; --hi:#212327;
+          --bad:#ff7b72; --good:#56d364; --num:#5d5f64; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+main { padding:16px 24px 48px; }
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,40%); gap:24px; align-items:start; }
+.split > aside { position:sticky; top:0; max-height:100vh; overflow-y:auto; padding:12px 16px 40px;
+  border-left:1px solid var(--line); font-size:14px; line-height:1.5; }
+aside h3 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:18px 0 6px; }
+aside ul, aside ol { padding-left:18px; margin:4px 0; } aside li { margin:3px 0; } aside p { margin:6px 0; }
+.ctx { background:var(--hi); border-radius:6px; padding:8px 10px; margin-bottom:10px; }
+.small { font-size:12.5px; color:var(--mute); }
+.look { display:inline-block; font-weight:600; font-size:13px; padding:2px 8px; border-radius:10px; margin:2px 0 4px; }
+.look.key { background:#ffe8a3; color:#5a3e00; } .look.skim { background:var(--hi); color:var(--fg); }
+.look.skip { background:transparent; color:var(--mute); border:1px solid var(--line); }
+.hand { border-left:3px solid #e0a100; padding:6px 10px; margin:8px 0; background:var(--hi); border-radius:0 6px 6px 0; }
+.note { font-size:13px; margin:6px 0; } details summary { cursor:pointer; color:var(--link); margin-top:14px; }
+code.snip { font-size:11.5px; background:none; padding:0; color:var(--mute); }
+ul.hits { list-style:none; padding-left:0; } ul.hits li { margin:2px 0; }
+pre.diff { font:11.5px/1.45 ui-monospace, Menlo, monospace; overflow-x:auto; background:var(--hi); padding:6px 8px; border-radius:6px; }
+pre.diff .dd { color:var(--bad); } pre.diff a.da { color:var(--good); } pre.diff .dh { color:var(--mute); }
+@media (max-width:1000px) { .split { grid-template-columns:1fr; } .split > aside { position:static; max-height:none; border-left:0; } }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1 { font-size:20px; margin:8px 0 4px; } h2 { font-size:16px; margin:28px 0 8px; }
+.crumbs { font-size:14px; color:var(--mute); margin-bottom:4px; }
+.meta { color:var(--mute); font-size:13px; margin:2px 0 12px; }
+.nav { font-size:13px; margin:6px 0 12px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+.nav span { color:var(--mute); }
+table { border-collapse:collapse; width:100%; font-size:13.5px; }
+th, td { text-align:left; vertical-align:top; padding:5px 10px 5px 0; border-bottom:1px solid var(--line); }
+th { color:var(--mute); font-weight:600; white-space:nowrap; }
+td.n, th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+td.tag { white-space:nowrap; font-family:ui-monospace, Menlo, monospace; font-size:13px; }
+.bad { color:var(--bad); } .good { color:var(--good); font-weight:600; }
+code { font-family:ui-monospace, Menlo, monospace; font-size:12.5px; background:var(--hi); padding:0 3px;
+       border-radius:3px; }
+ul.ls { list-style:none; padding:0; margin:0; font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+ul.ls li { padding:4px 0; border-bottom:1px solid var(--line); display:flex; gap:16px; }
+ul.ls li .nm { min-width:260px; } ul.ls li .sz { color:var(--mute); min-width:150px; }
+ul.ls li .note { color:var(--mute); font-family:-apple-system, sans-serif; font-size:13px; }
+pre.src { margin:0; font:12.5px/1.5 ui-monospace, Menlo, monospace; overflow-x:auto;
+          border:1px solid var(--line); border-radius:6px; background:var(--hi); padding:8px 0;
+          counter-reset:ln; }
+pre.src span { display:block; padding-right:12px; }
+pre.src span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:4.5em;
+                       padding-right:1em; text-align:right; color:var(--num); user-select:none; }
+pre.src span:target { background:rgba(255,200,0,.25); }
+</style></head><body><main><div class=crumbs><a href='../../index.html'>caddy-runs</a> / <a href='../index.html'>final-p16-t1.26</a> / <a href='index.html'>reports</a> / <b>error_checking_report</b></div><div class=split><div><h1>error_checking_report</h1><div class=meta>final-p16-t1.26/reports/error_checking_report · 2 B, 1 lines</div><div class=nav><a href='design_report.html'>← design_report</a> <a href='index.html'>up to folder</a> <a href='pe_alone_area.html'>pe_alone_area →</a></div><div class=nav>Same file in: <a href='../../s4_mult-p16-t2.2-l2-bu/reports/error_checking_report.html'>← previous run: s4_mult-p16-t2.2-l2-bu</a> <a href='../../final-p16-t1.24/reports/error_checking_report.html'>next run →: final-p16-t1.24</a></div><pre class=src><span id=L1>0</span></pre></div><aside><div class=ctx><div><b>Run final-p16-t1.26</b> · log row 26 · F. Submission runs</div><div class=small>final design, bottom-up, <b>standalone <code>make synthesize</code></b></div><div class=small>RTL: s8: the valid bit joins the isolation condition · <a href='https://github.com/ryanmccormickdev/ee271-accelerator/blob/p3/optimize/docs/chip-course/08-making-it-better.md#7-step-5-the-valid-bit'>Lecture 08 section</a></div></div><div class='look skip'>Routine: skip</div><section><h3>Concept</h3><div>The result of <code>check_error</code>: 0 means no errors in this session. A 1 in batch-session runs was carried over from earlier jobs in the same session.</div></section><details><summary>What the log says about this run</summary><div class=note><p><b>Nov 30: the official VCS equivalence tests pass for the final design</b> (<code>make vcs-eq RTL=optimized_verilog MODE=all</code>, repo at 7101414 or later): INT8 16,442, INT16 8,250, INT32 4,154 cycles, the same counts as the local simulators.</p></div><div class=note><p><b>Final design chosen: s8_valid, 16 PEs, 1.24 ns</b> (now in part2/optimized_verilog, with the bottom-up script as dc_synth.tcl). 64 PEs scores better (27.0) but is not needed for full credit, takes longer, and does not run with the staff&#x27;s default PE count; it is reported as the sizing experiment.</p></div></details><div class=small style='margin-top:12px'>How to read every report: <a href='https://github.com/ryanmccormickdev/ee271-accelerator/blob/p3/optimize/docs/chip-course/07-what-synthesis-made.md'>Lecture 07</a></div></aside></div></main></body></html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a click-through browser of caddy-runs/ as plain HTML pages.
 
-Usage: python3 scripts/runs_browser.py      (then open build/runs-browser/index.html)
+Usage: python3 scripts/runs_browser.py      (then open docs/site/runs-browser/index.html)
 
 The top page is the run table from docs/experiments.md, in log order and grouped by phase. Every folder gets
 an index.html that lists its subfolders and files, and every file gets a page showing its text with line
@@ -21,7 +21,7 @@ import runs_explain as rx  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 RUNS = REPO / "caddy-runs"
 LOG = REPO / "docs" / "experiments.md"
-OUT = REPO / "build" / "runs-browser"
+OUT = REPO / "docs" / "site" / "runs-browser"   # committed, so both partners get it
 
 # Phases of the work: (first row, last row, title)
 PHASES = [
