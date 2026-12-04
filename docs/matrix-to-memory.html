@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix to Memory</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1f; --muted: #6b6b70; --line: #c9c7c0; --card: #ffffff;
+    --pe0: #3d7fd9; --pe0-soft: #dbe8fa; --pe1: #e08a1e; --pe1-soft: #fbe7cc;
+    --pe2: #2f9e5b; --pe2-soft: #d6f0de; --pe3: #8a5cd6; --pe3-soft: #e8defa;
+    --pad: #a3a3a3; --pad-soft: #eeeeec; --hi: #d6336c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17171a; --fg: #ececef; --muted: #9a9aa2; --line: #44444b; --card: #212126;
+      --pe0: #6ea4f0; --pe0-soft: #1f3350; --pe1: #f0a54a; --pe1-soft: #4a3418;
+      --pe2: #51cf66; --pe2-soft: #1c3d26; --pe3: #b197fc; --pe3-soft: #33284d;
+      --pad: #7a7a80; --pad-soft: #2a2a2f; --hi: #f06595;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .app { height: 100vh; display: grid; grid-template-rows: auto auto auto 1fr; gap: 6px; padding: 8px 12px 10px; }
+  .top { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+  .top h1 { font-size: 16px; margin: 0 6px 0 0; }
+  .ctl { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+  .ctl input[type=range] { width: 110px; accent-color: var(--hi); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 3px 10px; }
+  .seg button.on { background: var(--hi); color: #fff; }
+  button { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 7px; border: 1px solid var(--line);
+           background: var(--card); color: var(--fg); cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .derived { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 12.5px; color: var(--muted); }
+  .derived b { color: var(--hi); }
+  .stepbar { display: grid; grid-template-columns: auto auto 17em 1fr; gap: 8px; align-items: center; }
+  .stepbar .where { font-weight: 700; font-size: 13px; }
+  .stepbar input { width: 100%; accent-color: var(--hi); }
+  .cap { grid-column: 1 / -1; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+         padding: 6px 12px; font-size: 13.5px; }
+  .cap b { color: var(--hi); }
+  .main { display: grid; grid-template-columns: 0.78fr 1fr 1.25fr; gap: 8px; min-height: 0; justify-content: center; }
+  .cell { background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 0; min-width: 0;
+          display: flex; flex-direction: column; padding: 4px; overflow: hidden; }
+  .cell svg { flex: 1 1 0; min-height: 0; width: 100%; height: 100%; }
+  svg text { fill: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .prog { flex: none; border-top: 1px solid var(--line); padding: 4px 8px 2px; }
+  .prog h2 { font-size: 13px; margin: 0 0 2px; }
+  .prog .ins { font-family: ui-monospace, Menlo, monospace; font-size: 12px; padding: 1px 6px; border-radius: 5px; }
+  .prog .ins.on { background: var(--hi); color: #fff; }
+  .prog .ins .what { font-family: -apple-system, sans-serif; font-size: 11px; opacity: .75; margin-left: 8px; }
+  @media (max-width: 1000px) {
+    .app { height: auto; }
+    .main { grid-template-columns: 1fr; }
+    .cell svg { height: auto; flex: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1>Matrix to memory to PE wires</h1>
+    <div class="ctl">PE_COUNT <div class="seg" id="p-pe"></div></div>
+    <div class="ctl">Mode <div class="seg" id="p-mode"></div></div>
+    <div class="ctl">Rows <input type="range" id="p-rows" min="1" max="12"><span id="v-rows"></span></div>
+    <div class="ctl">Columns <input type="range" id="p-cols" min="1" max="5"><span id="v-cols"></span></div>
+    <button id="reset">Course example</button>
+  </div>
+  <div class="derived" id="derived"></div>
+  <div class="stepbar">
+    <button id="back">Back</button>
+    <button id="next">Next</button>
+    <span class="where" id="where"></span>
+    <input type="range" id="step" min="0" value="0" aria-label="step">
+    <div class="cap" id="cap"></div>
+  </div>
+  <div class="main">
+    <div class="cell"><svg id="math" preserveAspectRatio="xMidYMin meet" role="img" aria-label="matrix times vector equals answer, colored by PE"></svg>
+      <div class="prog"><h2 id="prog-h"></h2><div id="prog"></div></div></div>
+    <div class="cell"><svg id="mem" preserveAspectRatio="xMidYMin meet" role="img" aria-label="the three memories holding the same numbers"></svg></div>
+    <div class="cell">
+      <svg id="circ" preserveAspectRatio="xMidYMin meet" role="img" aria-label="each PE as a box with its buses and their values"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- data ----------
+// Top-left 6 x 3 is the course's example (lecture 00); the rest is filler in -4..4 so every mode fits.
+const BIG = [
+  [1, 2, -1, 3, -2], [3, 0, 2, -1, 1], [-2, 1, 4, 0, 2], [0, -3, 1, 2, -1], [2, 2, 2, -3, 0], [-1, 4, 0, 1, 3],
+  [4, -1, -2, 2, 1], [0, 3, 1, -4, 2], [-3, 0, 2, 1, -1], [1, -2, -1, 3, 4], [2, 1, -3, 0, -2], [-1, 0, 3, 2, 1]];
+const BIGV = [2, -1, 3, 1, -2];
+const MODES = { INT8: 8, INT16: 16, INT32: 32 };
+const P = { pe: 2, mode: 'INT16', rows: 6, cols: 3 };
+const f = n => String(n).replace('-', '−');
+const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + 's')}`;
+
+let D, steps, cur = 0;
+function derive() {
+  const e = MODES[P.mode], perPE = 32 / e, lanes = P.pe * perPE;
+  const tiles = Math.ceil(P.rows / lanes), padded = tiles * lanes;
+  const M = [...Array(padded)].map((_, r) => [...Array(P.cols)].map((_, j) => r < P.rows ? BIG[r][j] : 0));
+  const v = BIGV.slice(0, P.cols);
+  const acc = [...Array(tiles)].map((_, t) => {
+    const out = []; let s = Array(lanes).fill(0);
+    for (let j = 0; j < P.cols; j++) { s = s.map((x, l) => x + M[t * lanes + l][j] * v[j]); out.push(s.slice()); }
+    return out;
+  });
+  D = { e, perPE, lanes, tiles, padded, M, v, acc, W: P.pe * 32, perM1: 32 / e, m1words: Math.ceil(P.cols / (32 / e)) };
+  steps = [{ kind: 'overview' }];
+  for (let t = 0; t < tiles; t++) {
+    for (let j = 0; j < P.cols; j++) steps.push({ kind: 'mac', t, j });
+    steps.push({ kind: 'write', t });
+  }
+  cur = Math.min(cur, steps.length - 1);
+}
+const peOfLane = l => Math.floor(l / D.perPE);
+const isPad = r => r >= P.rows;
+const look = r => isPad(r) ? 'pad' : 'pe' + peOfLane(r % D.lanes);
+const yOf = r => D.acc[Math.floor(r / D.lanes)][P.cols - 1][r % D.lanes];
+const laneBits = l => [D.W - 1 - l * D.e, D.W - (l + 1) * D.e];       // lane 0 is the leftmost = highest bits
+const peBits = p => [D.W - 1 - 32 * p, D.W - 32 * (p + 1)];
+
+// ---------- svg helpers ----------
+const NS = 'http://www.w3.org/2000/svg';
+let svg;
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+const css = v => `var(--${v})`;
+function box(x, y, w, h, value, lk, opt = {}) {
+  const fill = lk === 'pad' ? css('pad-soft') : lk === 'none' ? css('card') : css(lk + '-soft');
+  const stroke = lk === 'pad' ? css('pad') : lk === 'none' ? css('line') : css(lk);
+  el('rect', { x, y, width: w, height: h, rx: 4, fill, stroke, 'stroke-width': 1.5,
+               'stroke-dasharray': lk === 'pad' ? '4 3' : 'none', opacity: opt.faded ? 0.3 : 1 });
+  if (opt.hi) el('rect', { x: x - 2, y: y - 2, width: w + 4, height: h + 4, rx: 6, fill: 'none', stroke: css('hi'), 'stroke-width': 3 });
+  if (value !== '' && value !== undefined)
+    el('text', { x: x + w / 2, y: y + h / 2 + (opt.fs || 15) * 0.36, 'text-anchor': 'middle', 'font-size': opt.fs || 15,
+                 'font-weight': opt.hi ? 700 : 500, opacity: opt.faded ? 0.4 : 1 }, typeof value === 'number' ? f(value) : value);
+}
+function T(x, y, s, o = {}) {
+  return el('text', { x, y, 'font-size': o.fs || 13, fill: o.c ? css(o.c) : css('fg'), 'text-anchor': o.a || 'start',
+                      'font-weight': o.b ? 700 : 400 }, s);
+}
+function size(id, w, h) { svg = document.getElementById(id); svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); }
+
+// ---------- 1. the math ----------
+function drawMath(s) {
+  const gapT = 10, avail = 500;
+  const ch = Math.max(20, Math.min(42, (avail - (D.tiles - 1) * gapT) / D.padded));
+  const cw = Math.max(36, Math.min(48, ch * 1.15)), fs = Math.max(12, Math.min(17, ch * 0.44));
+  const mx = 112, my = 60;
+  const ry = r => my + r * ch + Math.floor(r / D.lanes) * gapT;
+  const vx = mx + P.cols * cw + 34, yx = vx + cw + 62;
+  const W = yx + cw + 52, H = ry(D.padded - 1) + ch + 10;
+  size('math', W, Math.max(H, 240));
+  const inTile = r => s.kind !== 'overview' && Math.floor(r / D.lanes) === s.t;
+  const usedCol = j => s.kind === 'mac' && s.j === j;
+  T(10, 22, '1. The math: matrix × vector = answer', { fs: 15, b: true });
+  for (let j = 0; j < P.cols; j++)
+    T(mx + j * cw + cw / 2, my - 8, `col ${j}`, { a: 'middle', fs: 12, c: usedCol(j) ? 'hi' : 'muted', b: usedCol(j) });
+  for (let r = 0; r < D.padded; r++) {
+    T(mx - 6, ry(r) + ch / 2 + 4, isPad(r) ? 'padding' : `row ${r}`, { a: 'end', fs: 12, c: 'muted' });
+    for (let j = 0; j < P.cols; j++)
+      box(mx + j * cw + 2, ry(r) + 2, cw - 4, ch - 4, D.M[r][j], look(r),
+          { hi: s.kind === 'mac' && inTile(r) && usedCol(j), faded: s.kind !== 'overview' && !inTile(r), fs });
+  }
+  for (let t = 0; t < D.tiles; t++) {
+    const top = ry(t * D.lanes), bot = top + D.lanes * ch, on = s.kind !== 'overview' && s.t === t;
+    el('path', { d: `M 60 ${top + 3} L 54 ${top + 3} L 54 ${bot - 3} L 60 ${bot - 3}`, fill: 'none', stroke: on ? css('hi') : css('muted'), 'stroke-width': 2 });
+    T(48, (top + bot) / 2 + 4, `tile ${t}`, { a: 'end', fs: 13, b: true, c: on ? 'hi' : 'fg' });
+  }
+  const mid = my + Math.min(D.padded, 3) * ch / 2;
+  T(mx + P.cols * cw + 17, mid + 8, '×', { a: 'middle', fs: 24 });
+  T(vx + cw / 2, my - 8, 'v', { a: 'middle', fs: 12, c: 'muted' });
+  for (let j = 0; j < P.cols; j++) {
+    box(vx + 2, my + j * ch + 2, cw - 4, ch - 4, D.v[j], 'none', { hi: usedCol(j), fs });
+    T(vx + cw + 3, my + j * ch + ch / 2 + 4, `v[${j}]`, { fs: 11, c: 'muted' });
+  }
+  T(vx + cw + 44, mid + 8, '=', { a: 'middle', fs: 24 });
+  T(yx + cw / 2, my - 8, 'answer', { a: 'middle', fs: 12, c: 'muted' });
+  for (let r = 0; r < D.padded; r++) {
+    const t = Math.floor(r / D.lanes);
+    let val = '', faded = false, sofar = false;
+    if (s.kind === 'overview' || t < s.t || (t === s.t && s.kind === 'write')) { val = yOf(r); faded = s.kind !== 'overview' && t < s.t; }
+    else if (t === s.t) { val = D.acc[t][s.j][r % D.lanes]; sofar = true; }
+    box(yx + 2, ry(r) + 2, cw - 4, ch - 4, val, look(r), { faded, fs });
+    if (sofar && r % D.lanes === 0) T(yx + cw + 4, ry(r) + ch / 2 + 4, 'so far', { fs: 11, c: 'hi' });
+  }
+}
+
+// ---------- 2. the memories ----------
+function drawMem(s) {
+  const X = 56, lw = Math.max(24, Math.min(60, 300 / D.lanes)), ww = D.lanes * lw, wh = 26;
+  const fs = lw < 34 ? 11 : 14, W = Math.max(X + ww + 104, 430);
+  const curT = s.kind === 'overview' ? 0 : s.t;
+  const all0 = D.tiles * P.cols <= 10;
+  const m0tiles = all0 ? [...Array(D.tiles).keys()] : [curT];
+  const m2n = Math.min(D.tiles, 5), m2lo = Math.max(0, Math.min(curT - 2, D.tiles - m2n));
+  const m2tiles = [...Array(m2n).keys()].map(k => k + m2lo);
+  const H = 32 + 66 + m0tiles.length * (P.cols * (wh + 3) + 6) + (all0 ? 0 : 16)
+        + 46 + D.m1words * (wh + 3) + 22 + (s.kind === 'mac' ? 66 : 0) + 26 + m2tiles.length * (wh + 3) + 22;
+  size('mem', W, H);
+  let y = 22;
+  T(10, y, '2. Where the same numbers live', { fs: 15, b: true }); y += 22;
+
+  T(10, y, `MEM0, the matrix: word = PE_COUNT × 32 = ${D.W} bits`, { fs: 13, b: true }); y += 8;
+  for (let p = 0; p < P.pe; p++) {
+    const x0 = X + p * D.perPE * lw, w = D.perPE * lw, [hiB, loB] = peBits(p);
+    el('rect', { x: x0 + 1, y, width: w - 2, height: 18, rx: 4, fill: css('pe' + p), opacity: 0.9 });
+    T(x0 + w / 2, y + 13, w > 96 ? `PE ${p}: bits ${hiB}–${loB}` : `PE ${p}`, { a: 'middle', fs: 11, b: true, c: 'card' });
+  }
+  y += 40;
+  for (let l = 0; l < D.lanes; l++) {
+    const [h, lo] = laneBits(l);
+    T(X + l * lw + lw / 2, y - (lw >= 50 ? 15 : 4), lw >= 50 ? `lane ${l}` : `${l}`, { a: 'middle', fs: 10, c: 'muted' });
+    if (lw >= 50) T(X + l * lw + lw / 2, y - 4, `bits ${h}–${lo}`, { a: 'middle', fs: 9, c: 'muted' });
+  }
+  T(X + ww + 8, y - 4, `lane = ${D.e} bits`, { fs: 11, c: 'hi', b: true });
+  y += 4;
+  for (const t of m0tiles) {
+    for (let j = 0; j < P.cols; j++) {
+      const a = t * P.cols + j, used = s.kind === 'mac' && s.t === t && s.j === j;
+      T(X - 6, y + wh / 2 + 4, `addr ${a}`, { a: 'end', fs: 11, c: 'muted' });
+      for (let l = 0; l < D.lanes; l++)
+        box(X + l * lw + 1, y + 2, lw - 2, wh - 4, D.M[t * D.lanes + l][j], look(t * D.lanes + l),
+            { faded: s.kind !== 'overview' && !used, fs });
+      if (used) el('rect', { x: X - 1, y, width: ww + 2, height: wh, rx: 6, fill: 'none', stroke: css('hi'), 'stroke-width': 3 });
+      T(X + ww + 8, y + wh / 2 + 4, `tile ${t}, col ${j}`, { fs: 11, c: used ? 'hi' : 'muted', b: used });
+      y += wh + 3;
+    }
+    y += 6;
+  }
+  if (!all0) { T(X, y + 2, `(only tile ${curT}'s words shown; every tile has ${P.cols}, same layout)`, { fs: 11, c: 'muted' }); y += 16; }
+
+  y += 14;
+  T(10, y, `MEM1, the vector: ${plural(D.perM1, 'element')} per 32-bit word`, { fs: 13, b: true }); y += 14;
+  T(10, y, 'element 0 sits in the lowest (rightmost) bits', { fs: 11, c: 'muted' }); y += 6;
+  const m1w = 260, ew = m1w / D.perM1;
+  for (let a = 0; a < D.m1words; a++) {
+    T(X - 6, y + wh / 2 + 4, `addr ${a}`, { a: 'end', fs: 11, c: 'muted' });
+    for (let k = 0; k < D.perM1; k++) {
+      const b = a * D.perM1 + (D.perM1 - 1 - k);
+      const used = s.kind === 'mac' && s.j === b, real = b < P.cols;
+      el('rect', { x: X + k * ew + 1, y: y + 2, width: ew - 2, height: wh - 4, rx: 4, fill: css('card'),
+                   stroke: used ? css('hi') : css('line'), 'stroke-width': used ? 3 : 1.5 });
+      T(X + k * ew + ew / 2, y + wh / 2 + 5, real ? (ew > 90 ? `v[${b}] = ${f(D.v[b])}` : `v${b}=${f(D.v[b])}`) : '0',
+        { a: 'middle', fs: ew > 90 ? 13 : 11, b: used, c: real ? 'fg' : 'muted' });
+    }
+    y += wh + 3;
+  }
+  for (let k = 0; k < D.perM1; k++)
+    T(X + k * ew + ew / 2, y + 7, `bits ${31 - k * D.e}–${32 - (k + 1) * D.e}`, { a: 'middle', fs: 9, c: 'muted' });
+  y += 22;
+
+  if (s.kind === 'mac') {
+    T(10, y, `vector_data now: v[${s.j}] copied into every lane`, { fs: 12, b: true, c: 'hi' }); y += 13;
+    T(10, y, 'the same 32 wires go to every PE', { fs: 11, c: 'muted' }); y += 5;
+    const bw = 260, lw2 = bw / D.perPE;
+    for (let k = 0; k < D.perPE; k++) box(X + k * lw2 + 1, y + 2, lw2 - 2, wh - 4, D.v[s.j], 'none', { hi: true, fs: 13 });
+    T(X + bw + 8, y + wh / 2 + 4, `${D.perPE} × ${D.e} bits`, { fs: 11, c: 'muted' });
+    y += wh + 22;
+  }
+
+  y += 12;
+  T(10, y, `MEM2, the answer: one ${D.W}-bit word per tile`, { fs: 13, b: true }); y += 6;
+  for (const t of m2tiles) {
+    const written = s.kind === 'overview' || s.t > t || (s.t === t && s.kind === 'write');
+    const now = s.kind === 'write' && s.t === t;
+    T(X - 6, y + wh / 2 + 4, `addr ${t}`, { a: 'end', fs: 11, c: 'muted' });
+    for (let l = 0; l < D.lanes; l++)
+      box(X + l * lw + 1, y + 2, lw - 2, wh - 4, written ? yOf(t * D.lanes + l) : 0, look(t * D.lanes + l), { faded: !written, fs });
+    if (now) el('rect', { x: X - 1, y, width: ww + 2, height: wh, rx: 6, fill: 'none', stroke: css('hi'), 'stroke-width': 3 });
+    T(X + ww + 8, y + wh / 2 + 4, written ? `tile ${t}'s answers` : 'still zeros', { fs: 11, c: now ? 'hi' : 'muted', b: now });
+    y += wh + 3;
+  }
+  if (m2tiles.length < D.tiles) T(X, y + 12, `(${D.tiles} tiles; showing ${m2tiles[0]} to ${m2tiles[m2tiles.length - 1]})`, { fs: 11, c: 'muted' });
+}
+
+// ---------- 3. the circuit ----------
+const MODE_BITS = { INT8: '00', INT16: '01', INT32: '10' };
+const PE_VAL = { MAC: '00000', OUT: '00010' };
+function outAt(s, p) {      // what each PE's out register holds: its last OUT (zeros before the first)
+  const t = s.kind === 'write' ? s.t : s.t - 1;
+  return [...Array(D.perPE).keys()].map(m => t < 0 ? 0 : yOf(t * D.lanes + p * D.perPE + m));
+}
+function bus(x1, x2, y, width) {
+  el('line', { x1, y1: y, x2, y2: y, stroke: css('fg'), 'stroke-width': 2 });
+  const sx = x1 + 16;
+  el('line', { x1: sx - 5, y1: y + 7, x2: sx + 5, y2: y - 7, stroke: css('fg'), 'stroke-width': 1.5 });
+  T(sx + 8, y + 13, String(width), { a: 'middle', fs: 10 });
+}
+function contents(x, y, w, vals, lk, hi) {
+  const cw = w / vals.length;
+  vals.forEach((v, k) => box(x + k * cw + 1, y - 22, cw - 2, 18, v, lk, { fs: 11 }));
+  if (hi) el('rect', { x: x - 1, y: y - 24, width: w + 2, height: 22, rx: 5, fill: 'none', stroke: css('hi'), 'stroke-width': 2.5 });
+}
+function drawCircuit(s) {
+  // Per PE: three input buses at the top of the box, the lanes listed under them, the output bus at the bottom.
+  const NX = 126, L = 130, BX = 304, BW = 250, R = BX + BW, OUTX = R + 112, W = OUTX + 8;
+  const hb = 144 + D.perPE * 18, gapP = 24, top = 88;
+  size('circ', W, top + P.pe * (hb + gapP));
+  const mac = s.kind === 'mac', op = mac ? 'MAC' : 'OUT';
+  T(10, 22, "3. The circuit: what is on each PE's wires", { fs: 15, b: true });
+  if (s.kind === 'overview') {
+    T(10, 44, 'Press Next to put a step on the wires.', { fs: 13, b: true, c: 'hi' });
+  } else {
+    T(10, 44, mac ? `matrix_data = MEM0 address ${s.t * P.cols + s.j}; vector_data = v[${s.j}] × ${D.perPE}; pe_inst = MAC ${P.mode}`
+                  : `pe_inst = OUT ${P.mode}: each lane copies acc into out (vector_output)`, { fs: 13, b: true });
+    T(10, 61, mac ? 'Values in the cycle the PEs do this MAC: one cycle after the READ.'
+                  : 'Matrix and vector inputs unused. Next, WRITE stores output_data in MEM2.', { fs: 12, c: 'muted' });
+  }
+  for (let p = 0; p < P.pe; p++) {
+    const y0 = top + p * (hb + gapP), [hiB, loB] = peBits(p);
+    const yI = y0 + 20, yV = y0 + 46, yM = y0 + 72, yO = y0 + hb - 14;
+    el('rect', { x: BX, y: y0, width: BW, height: hb, rx: 6, fill: css('card'), stroke: css('pe' + p), 'stroke-width': 2.5 });
+    T(BX + BW / 2, y0 - 5, `g_pe[${p}].u_pe`, { a: 'middle', fs: 12, b: true, c: 'pe' + p });
+    T(BX + 6, yI + 4, 'pe_inst', { fs: 11, c: 'muted' });
+    T(BX + 6, yV + 4, 'vector_input', { fs: 11, c: 'muted' });
+    T(BX + 6, yM + 4, 'matrix_input', { fs: 11, c: 'muted' });
+    T(R - 6, yO + 4, 'vector_output', { a: 'end', fs: 11, c: 'muted' });
+    T(NX, yI + 4, 'pe_inst', { a: 'end', fs: 12 });
+    T(NX, yV + 4, 'vector_data', { a: 'end', fs: 12 });
+    T(NX, yM + 4, `matrix_data[${hiB}:${loB}]`, { a: 'end', fs: 12 });
+    bus(L, BX, yI, 9); bus(L, BX, yV, 32); bus(L, BX, yM, 32); bus(R, OUTX, yO, 32);
+    T(OUTX, yO + 27, `output_data[${hiB}:${loB}]`, { a: 'end', fs: 12 });
+    const cx = L + 36, cw = BX - L - 42;
+    if (s.kind !== 'overview') {
+      box(cx, yI - 20, cw, 17, `${op} ${P.mode} = 00 ${MODE_BITS[P.mode]} ${PE_VAL[op]}`, 'none', { fs: 10 });
+      if (mac) {
+        contents(cx, yV, cw, Array(D.perPE).fill(D.v[s.j]), 'none', true);
+        contents(cx, yM, cw, [...Array(D.perPE).keys()].map(m => D.M[s.t * D.lanes + p * D.perPE + m][s.j]), 'pe' + p, true);
+      } else {
+        T(cx + cw / 2, yV - 8, '(not used)', { a: 'middle', fs: 11, c: 'muted' });
+        T(cx + cw / 2, yM - 8, '(not used)', { a: 'middle', fs: 11, c: 'muted' });
+      }
+      contents(R + 26, yO, OUTX - R - 30, outAt(s, p), 'pe' + p, s.kind === 'write');
+    }
+    const lx = BX + 10, ly0 = yM + 20;
+    el('line', { x1: BX + 6, y1: ly0 - 8, x2: R - 6, y2: ly0 - 8, stroke: css('line'), 'stroke-width': 1 });
+    T(lx, ly0 + 4, `inside: ${plural(D.perPE, 'lane')} of ${D.e} bits, k counts from the right`, { fs: 11, c: 'muted' });
+    for (let m = 0; m < D.perPE; m++) {
+      const k = D.perPE - 1 - m, l = p * D.perPE + m, ly = ly0 + 18 + m * 18;
+      const lo = D.e * k, hi = lo + D.e - 1;
+      let txt = `k=${k} [${hi}:${lo}]`;
+      if (s.kind !== 'overview') {
+        const r = s.t * D.lanes + l, nm = isPad(r) ? 'pad' : `row ${r}`;
+        if (mac) {
+          const before = s.j === 0 ? 0 : D.acc[s.t][s.j - 1][l];
+          txt += `  ${nm}: ${f(D.M[r][s.j])} × ${f(D.v[s.j])} + ${f(before)} = ${f(D.acc[s.t][s.j][l])}`;
+        } else txt += `  ${nm}: out = acc = ${f(yOf(r))}`;
+      }
+      T(lx, ly + 4, txt, { fs: 12 });
+    }
+  }
+}
+
+// ---------- text ----------
+function drawText(s) {
+  const pad = D.padded - P.rows;
+  document.getElementById('derived').innerHTML = [
+    `${P.mode}: one number is <b>${D.e} bits</b>`,
+    `lanes per PE = 32 ÷ ${D.e} = <b>${D.perPE}</b>`,
+    `lanes = rows per tile = ${P.pe} × ${D.perPE} = <b>${D.lanes}</b>`,
+    `tiles = ${P.rows} ÷ ${D.lanes}, rounded up = <b>${D.tiles}</b> (${plural(pad, 'padding row')})`,
+    `MEM0 word = ${P.pe} × 32 = <b>${D.W} bits</b>, ${D.tiles} × ${P.cols} = <b>${D.tiles * P.cols}</b> words`,
+    `MEM1: <b>${D.perM1}</b> per 32-bit word, <b>${D.m1words}</b> words`,
+    `MEM2: <b>${D.tiles}</b> words`,
+    `real chip: 16 PEs, 512-bit words, 64 / 32 / 16 lanes`].map(x => `<span>${x}</span>`).join('');
+
+  const cap = document.getElementById('cap');
+  if (s.kind === 'overview') {
+    cap.innerHTML = `<b>Colors are rows</b>: each color is one PE. <b>The mode is the size of one number</b>: every PE always takes
+      32 matrix bits per step, and ${P.mode} cuts them into ${plural(D.perPE, 'number')}, so ${D.lanes} rows run at once and
+      ${P.rows} rows make ${plural(D.tiles, 'tile')}. In MEM0, <b>each address is one column of one tile, lying on its side</b>.`;
+  } else if (s.kind === 'mac') {
+    cap.innerHTML = `READ + MAC, time ${s.j + 1} of ${P.cols}: MEM0 address ${s.t * P.cols + s.j} is <b>column ${s.j} of tile ${s.t}</b>, and
+      every PE gets <b>v[${s.j}] = ${f(D.v[s.j])}</b>. Each lane does its number × v[${s.j}] + its running sum. As a shape: the whole
+      column, times one number, added onto the answer column.`;
+  } else {
+    cap.innerHTML = `OUT, then WRITE: tile ${s.t}'s ${D.lanes} sums are finished and go into <b>MEM2 address ${s.t}</b> as one word.
+      ${s.t < D.tiles - 1 ? `Then tile ${s.t + 1} starts again from zero.` : `That's the whole answer.${pad ? ' Padding lanes give 0.' : ''}`}`;
+  }
+
+  const t = s.kind === 'overview' ? 0 : s.t, m = P.mode;
+  const ins = [
+    ['CLR', `NOP | CLR ${m} | 1 0 0`, 'accumulators = 0'],
+    ['MAC', `READ ${m} ${t * P.cols} 0 | MAC ${m} | ${P.cols} 1 1`, `${plural(P.cols, 'time')}`],
+    ['OUT', `NOP | OUT ${m} | 1 0 0`, 'sums to outputs'],
+    ['WRITE', `WRITE ${t} | NOP ${m} | 1 0 0`, `to MEM2 address ${t}`]];
+  const on = s.kind === 'mac' ? [1] : s.kind === 'write' ? [2, 3] : [];
+  document.getElementById('prog-h').textContent = `The program for tile ${t} (of ${D.tiles})`;
+  document.getElementById('prog').innerHTML =
+    ins.map((x, k) => `<div class="ins ${on.includes(k) ? 'on' : ''}"><b>${x[0].padEnd(5, ' ')}</b> ${x[1]}<span class="what">${x[2]}</span></div>`).join('');
+}
+
+// ---------- wiring ----------
+const label = s => s.kind === 'overview' ? 'Overview' : s.kind === 'mac' ? `Tile ${s.t}: MAC, time ${s.j + 1} of ${P.cols}` : `Tile ${s.t}: OUT and WRITE`;
+function render() {
+  const s = steps[cur];
+  drawMath(s); drawMem(s); drawCircuit(s); drawText(s); fit();
+  const st = document.getElementById('step'); st.max = steps.length - 1; st.value = cur;
+  document.getElementById('where').textContent = `Step ${cur} of ${steps.length - 1}: ${label(s)}`;
+  document.getElementById('back').disabled = cur === 0;
+  document.getElementById('next').disabled = cur === steps.length - 1;
+  document.getElementById('v-rows').textContent = P.rows;
+  document.getElementById('v-cols').textContent = P.cols;
+  document.getElementById('p-rows').value = P.rows;
+  document.getElementById('p-cols').value = P.cols;
+  document.querySelectorAll('#p-pe button').forEach(b => b.classList.toggle('on', +b.dataset.v === P.pe));
+  document.querySelectorAll('#p-mode button').forEach(b => b.classList.toggle('on', b.dataset.v === P.mode));
+}
+// Size the three columns so all three figures get the same, largest possible scale.
+function fit() {
+  const main = document.querySelector('.main');
+  if (innerWidth <= 1000) { main.style.gridTemplateColumns = ''; return; }
+  const dims = ['math', 'mem', 'circ'].map(id => document.getElementById(id).viewBox.baseVal);
+  const pad = 10, gaps = 16;
+  const progH = document.querySelector('.prog').offsetHeight;
+  const availH = main.clientHeight - pad, availW = main.clientWidth - gaps - 3 * pad;
+  // Each figure's scale is capped by its own height; width left over by a capped figure goes to the others.
+  const cap = [(availH - progH) / dims[0].height, availH / dims[1].height, availH / dims[2].height].map(c => Math.min(c, 1.4));
+  const fixed = [false, false, false];
+  let sc = 0;
+  for (let it = 0; it < 3; it++) {
+    const left = availW - dims.reduce((a, d, k) => a + (fixed[k] ? d.width * cap[k] : 0), 0);
+    const free = dims.reduce((a, d, k) => a + (fixed[k] ? 0 : d.width), 0);
+    sc = free ? left / free : 0;
+    let changed = false;
+    cap.forEach((c, k) => { if (!fixed[k] && c < sc) { fixed[k] = true; changed = true; } });
+    if (!changed) break;
+  }
+  main.style.gridTemplateColumns = dims.map((d, k) => Math.max(d.width * (fixed[k] ? cap[k] : sc) + pad, k === 0 ? 330 : 0) + 'px').join(' ');
+}
+addEventListener('resize', fit);
+function seg(id, vals, key, num) {
+  const c = document.getElementById(id);
+  vals.forEach(v => {
+    const b = document.createElement('button'); b.textContent = v; b.dataset.v = v;
+    b.onclick = () => { P[key] = num ? +v : v; derive(); render(); };
+    c.appendChild(b);
+  });
+}
+seg('p-pe', [1, 2, 4], 'pe', true);
+seg('p-mode', ['INT8', 'INT16', 'INT32'], 'mode', false);
+document.getElementById('p-rows').oninput = e => { P.rows = +e.target.value; derive(); render(); };
+document.getElementById('p-cols').oninput = e => { P.cols = +e.target.value; derive(); render(); };
+document.getElementById('reset').onclick = () => { Object.assign(P, { pe: 2, mode: 'INT16', rows: 6, cols: 3 }); cur = 0; derive(); render(); };
+document.getElementById('step').oninput = e => { cur = +e.target.value; render(); };
+document.getElementById('back').onclick = () => { if (cur > 0) { cur--; render(); } };
+document.getElementById('next').onclick = () => { if (cur < steps.length - 1) { cur++; render(); } };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' && cur < steps.length - 1) { cur++; render(); }
+  if (e.key === 'ArrowLeft' && cur > 0) { cur--; render(); }
+});
+// Optional starting point from the address, e.g. ?pe=4&mode=INT8&rows=12&cols=5&step=3
+try {
+  const q = new URLSearchParams(location.search);
+  if ([1, 2, 4].includes(+q.get('pe'))) P.pe = +q.get('pe');
+  if (MODES[q.get('mode')]) P.mode = q.get('mode');
+  if (+q.get('rows') >= 1 && +q.get('rows') <= 12) P.rows = +q.get('rows');
+  if (+q.get('cols') >= 1 && +q.get('cols') <= 5) P.cols = +q.get('cols');
+  if (q.get('step')) cur = Math.max(0, +q.get('step') || 0);
+} catch (e) {}
+derive(); render();
+</script>
+</body>
+</html>

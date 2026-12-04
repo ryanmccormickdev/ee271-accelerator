@@ -20,7 +20,7 @@ split the work so that **both of us can defend every line in the oral exam**. Ed
 |---|---|---|
 | Part 2: RTL + equivalence + synthesis | **Thu Nov 19, 11:59 PM**: staff on Ed, and the revised handout (Nov 16) agrees | Late days allowed: **1 from each partner = 24 h**, i.e. Fri Nov 20. That spends both partners' days and eats a day of Part 3, which has no late days. |
 | Part 3: optimization **report** | **Tue Dec 1, 11:59 PM** (revised handout, Nov 15; matches Ed #207) | **No late days on Part 3.** **93% of the credit: FoM < 50 with area < 1,000,000 µm²**; the other 7% is relative to the class. Report = each optimization, its % FoM change, why, final FoM, plus a 1-page AI reflection. |
-| Oral exam ("Project Understanding Oral Exam") | **Thu Dec 3** | 15 minutes, **25% of the course grade**. Individual vs. pair format not announced yet (Ed #208). Assume individual. |
+| Oral exam ("Project Understanding Oral Exam") | **Thu Dec 3 or Fri Dec 4**, the slot each of us booked (Ed #319, #378) | 15 minutes over Zoom, **25% of the course grade**, **individual** (#378). Three questions, 10 points each; project files only, no notes (#389); Parts 1 to 3, no Part 4 (#384). Details and the staff's example questions: `docs/oral-prep/README.md`. |
 | Part 4 (HLS with Siemens Catapult) | **Tue Dec 1 11:59 PM** (handout) | Optional, **+5% of the project component** (Ed #243). Released Nov 16, starter in `part4/`. **No late days.** Runs on FarmShare, not caddy. See [Part 4 (optional)](#part-4-optional). |
 
 Course weights after Ed #217: midterm 35%, **project deliverables 25%, oral exam 25%**, homework 10%, participation 5%.
@@ -262,7 +262,7 @@ Answered staff questions also earn participation points if we answer others' pos
    black boxes)? Is a SAIF-annotated power report acceptable?
 4. Part 3 freedom: may we edit `dc_synth.tcl` (clock-gating commands, compile options), change
    `--controller_imem_depth`, and change the testbench Makefiles beyond `--pe_count`?
-5. Oral exam: individual? Which parts does it cover?
+5. ~~Oral exam: individual? Which parts does it cover?~~ Answered: individual (#378); Parts 1 to 3, mostly 3, no Part 4 (#343, #384).
 
 ## Where things live
 
