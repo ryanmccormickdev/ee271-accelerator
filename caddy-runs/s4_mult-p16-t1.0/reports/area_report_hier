@@ -1,0 +1,59 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sat Nov 28 20:57:49 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/s4_mult-p16-t1.0/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         2009
+Number of nets:                        127533
+Number of cells:                       114124
+Number of combinational cells:         106596
+Number of sequential cells:              7449
+Number of macros/black boxes:               0
+Number of buf/inv:                      13551
+Number of references:                      51
+
+Combinational area:             144495.190091
+Buf/Inv area:                     8134.280028
+Noncombinational area:           37644.852316
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                182140.042408
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  --------------------------
+top                               182140.0424    100.0     567.9100   1027.0260  0.0000  top
+g_pe[0].u_pe                       11277.3360      6.2    8983.6180   2293.7180  0.0000  processing_element_LAT2_15
+g_pe[10].u_pe                      11373.6280      6.2    9018.4640   2355.1640  0.0000  processing_element_LAT2_5
+g_pe[11].u_pe                      11350.2200      6.2    9069.2700   2280.9500  0.0000  processing_element_LAT2_4
+g_pe[12].u_pe                      11228.1260      6.2    8959.4120   2268.7140  0.0000  processing_element_LAT2_3
+g_pe[13].u_pe                      11285.5820      6.2    9024.5820   2261.0000  0.0000  processing_element_LAT2_2
+g_pe[14].u_pe                      11196.7380      6.1    8970.3180   2226.4200  0.0000  processing_element_LAT2_1
+g_pe[15].u_pe                      11316.4380      6.2    8934.9400   2381.4980  0.0000  processing_element_LAT2_0
+g_pe[1].u_pe                       11200.1960      6.1    8918.4480   2281.7480  0.0000  processing_element_LAT2_14
+g_pe[2].u_pe                       11274.9420      6.2    8984.4160   2290.5260  0.0000  processing_element_LAT2_13
+g_pe[3].u_pe                       11252.0660      6.2    9029.9020   2222.1640  0.0000  processing_element_LAT2_12
+g_pe[4].u_pe                       11256.8540      6.2    9021.3900   2235.4640  0.0000  processing_element_LAT2_11
+g_pe[5].u_pe                       11250.4700      6.2    8969.2540   2281.2160  0.0000  processing_element_LAT2_10
+g_pe[6].u_pe                       11348.6240      6.2    9023.2520   2325.3720  0.0000  processing_element_LAT2_9
+g_pe[7].u_pe                       11319.3640      6.2    9029.9020   2289.4620  0.0000  processing_element_LAT2_8
+g_pe[8].u_pe                       11342.2400      6.2    8980.4260   2361.8140  0.0000  processing_element_LAT2_7
+g_pe[9].u_pe                       11272.2820      6.2    9009.6860   2262.5960  0.0000  processing_element_LAT2_6
+--------------------------------  -----------  -------  -----------  ----------  ------  --------------------------
+Total                                                   144495.1901  37644.8523  0.0000
+
+1

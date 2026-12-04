@@ -1,0 +1,43 @@
+ 
+****************************************
+Report : area
+Design : processing_element
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 21:01:52 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/pe-s6_isolate-l3-t1.2/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                          117
+Number of nets:                          8413
+Number of cells:                         7800
+Number of combinational cells:           7320
+Number of sequential cells:               480
+Number of macros/black boxes:               0
+Number of buf/inv:                       1009
+Number of references:                      54
+
+Combinational area:               9288.453988
+Buf/Inv area:                      634.942001
+Noncombinational area:            2390.010009
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                 11678.463997
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area           Local cell area
+                                  -------------------  ---------------------------- 
+Hierarchical cell                 Absolute    Percent  Combi-     Noncombi-  Black-
+                                  Total       Total    national   national   boxes   Design
+--------------------------------  ----------  -------  ---------  ---------  ------  ---------
+processing_element                11678.4640    100.0  9288.4540  2390.0100  0.0000  processing_element
+--------------------------------  ----------  -------  ---------  ---------  ------  ---------
+Total                                                  9288.4540  2390.0100  0.0000
+
+1

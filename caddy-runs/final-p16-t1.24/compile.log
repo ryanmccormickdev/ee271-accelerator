@@ -1,0 +1,1391 @@
+Information: License queuing is enabled. (DCSH-18)
+
+                           Design Compiler Graphical 
+                                 DC Ultra (TM)
+                                  DFTMAX (TM)
+                              Power Compiler (TM)
+                                 DesignWare (R)
+                                 DC Expert (TM)
+                               Design Vision (TM)
+                               HDL Compiler (TM)
+                               VHDL Compiler (TM)
+                                  DFT Compiler
+                               Design Compiler(R)
+
+              Version S-2021.06-SP5-4 for linux64 - Aug 05, 2022 
+
+                    Copyright (c) 1988 - 2022 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+Initializing...
+# Simple synthesis script to use FreePDK/45nm libraries
+# BOTTOM-UP VARIANT of the staff script: see "Synthesize Design" below. The rest is the staff script, plus
+# extra report files at the end. The staff script as given (one flat compile) is kept as dc_synth_flat.tcl.
+file mkdir reports
+file mkdir netlist
+remove_design -all
+1
+define_design_lib FreePDK_45nm -path "FreePDK_45nm"
+1
+set_host_options -max_cores 8
+1
+#####################
+# Config Variables
+#####################
+#####################
+# Path Variables
+#####################
+set SYN  /cad/synopsys/syn/M-2016.12-SP2/libraries/syn/
+/cad/synopsys/syn/M-2016.12-SP2/libraries/syn/
+set OPENCELL_45 ./lib/
+./lib/
+#####################
+# Set Design Library
+#####################
+set link_library [list NangateOpenCellLibrary.db dw_foundation.sldb]
+NangateOpenCellLibrary.db dw_foundation.sldb
+set target_library [list NangateOpenCellLibrary.db]
+NangateOpenCellLibrary.db
+set synthetic_library [list  dw_foundation.sldb]
+dw_foundation.sldb
+set dw_lib     $SYN
+/cad/synopsys/syn/M-2016.12-SP2/libraries/syn/
+set sym_lib    $OPENCELL_45
+./lib/
+set target_lib $OPENCELL_45
+./lib/
+set search_path [list ./ ../rtl/  $dw_lib $target_lib $sym_lib ../params/ ]
+./ ../rtl/ /cad/synopsys/syn/M-2016.12-SP2/libraries/syn/ ./lib/ ./lib/ ../params/
+###################
+# Read Design
+###################
+set file_list [list \
+    ./defines.sv \
+    ../logical/buffer.sv \
+    ../logical/controller.sv \
+    ../logical/instruction_memory.sv \
+    ../logical/processing_element.sv \
+    ../logical/top.sv \
+    ./macros/array.sv \
+]
+./defines.sv ../logical/buffer.sv ../logical/controller.sv ../logical/instruction_memory.sv ../logical/processing_element.sv ../logical/top.sv ./macros/array.sv
+analyze -library FreePDK_45nm -format sverilog $file_list
+Running PRESTO HDLC
+Compiling source file ./defines.sv
+Compiling source file ../logical/buffer.sv
+Opening include file defines.sv
+Compiling source file ../logical/controller.sv
+Opening include file defines.sv
+Warning:  ../logical/controller.sv:28: Using default enum base size of 32. (VER-533)
+Compiling source file ../logical/instruction_memory.sv
+Compiling source file ../logical/processing_element.sv
+Opening include file defines.sv
+Compiling source file ../logical/top.sv
+Opening include file defines.sv
+Compiling source file ./macros/array.sv
+Presto compilation completed successfully.
+Loading db file '/home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db'
+Information: Using CCS timing libraries. (TIM-024)
+Loading db file '/cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/dw_foundation.sldb'
+1
+elaborate ${DESIGN_TARGET} -architecture verilog -library FreePDK_45nm
+Loading db file '/cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/gtech.db'
+Loading db file '/cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully. (top)
+Elaborated 1 design.
+Current design is now 'top'.
+Information: Building the design 'instruction_memory'. (HDL-193)
+
+Inferred memory devices in process
+	in routine instruction_memory line 39 in file
+		'../logical/instruction_memory.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+| program_counter_reg | Flip-flop |   7   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (instruction_memory)
+Information: Building the design 'controller' instantiated from design 'top' with
+	the parameters "LAT=3". (HDL-193)
+
+Inferred memory devices in process
+	in routine controller_LAT3 line 41 in file
+		'../logical/controller.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|       cur_reg       | Flip-flop |  63   |  Y  | N  | Y  | N  | N  | N  | N  |
+|      state_reg      | Flip-flop |  32   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine controller_LAT3 line 70 in file
+		'../logical/controller.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|   pe_vld_pipe_reg   | Flip-flop |   3   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     pe_pipe_reg     | Flip-flop |  27   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (controller_LAT3)
+Information: Building the design 'buffer' instantiated from design 'top' with
+	the parameters "LAT=3". (HDL-193)
+
+Statistics for case statements in always block at line 79 in file
+	'../logical/buffer.sv'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            80            |    auto/auto     |
+===============================================
+
+Statistics for case statements in always block at line 87 in file
+	'../logical/buffer.sv'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            88            |    auto/auto     |
+|            90            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine buffer_LAT3 line 27 in file
+		'../logical/buffer.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     mode_q_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     memb_q_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine buffer_LAT3 line 46 in file
+		'../logical/buffer.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|  wr_addr_pipe_reg   | Flip-flop |  64   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     wr_pipe_reg     | Flip-flop |   4   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (buffer_LAT3)
+Information: Building the design 'processing_element' instantiated from design 'top' with
+	the parameters "LAT=3". (HDL-193)
+Warning:  ../logical/processing_element.sv:86: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:87: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:88: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:89: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:90: unsigned to signed assignment occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:91: unsigned to signed assignment occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:92: unsigned to signed assignment occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:93: unsigned to signed assignment occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:100: signed to unsigned part selection occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:170: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:171: signed to unsigned conversion occurs. (VER-318)
+
+Statistics for case statements in always block at line 209 in file
+	'../logical/processing_element.sv'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|           217            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine processing_element_LAT3 line 54 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|       m_q_reg       | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+|       v_q_reg       | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+|      mul8_reg       | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+|      mul16_reg      | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+|     is_pass_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element_LAT3 line 113 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|    prod_pipe_reg    | Flip-flop |  128  |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element_LAT3 line 188 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     c_shift_reg     | Flip-flop |   5   |  Y  | N  | Y  | N  | N  | N  | N  |
+|      c_clr_reg      | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|      c_rnd_reg      | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|      c_mac_reg      | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|      c_out_reg      | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|     c_pass_reg      | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|     c_mode_reg      | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element_LAT3 line 237 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|       out_reg       | Flip-flop |  32   |  Y  | N  | Y  | N  | N  | N  | N  |
+|       acc_reg       | Flip-flop |  64   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (processing_element_LAT3)
+Information: Building the design 'array' instantiated from design 'instruction_memory' with
+	the parameters "DW=63,NW=128,AW=7". (HDL-193)
+Presto compilation completed successfully. (array_DW63_NW128_AW7)
+Information: Building the design 'array' instantiated from design 'buffer_LAT3' with
+	the parameters "DW=512,NW=65536,AW=16". (HDL-193)
+Presto compilation completed successfully. (array_DW512_NW65536_AW16)
+Information: Building the design 'array' instantiated from design 'buffer_LAT3' with
+	the parameters "DW=32,NW=16384,AW=14". (HDL-193)
+Presto compilation completed successfully. (array_DW32_NW16384_AW14)
+Information: Building the design 'array' instantiated from design 'buffer_LAT3' with
+	the parameters "DW=512,NW=65536,AW=16,INITIALIZE_MEMORY=1". (HDL-193)
+Presto compilation completed successfully. (array_DW512_NW65536_AW16_INITIALIZE_MEMORY1)
+1
+link
+
+  Linking design 'top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  NangateOpenCellLibrary (library) /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db
+  dw_foundation.sldb (library) /cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/dw_foundation.sldb
+
+1
+##################################
+# Constraints File
+##################################
+set CLK  "clk"
+clk
+set RST  "rst_n"
+rst_n
+create_clock $CLK -period $CLK_PERIOD
+1
+set_wire_load_model -name 1K_hvratio_1_4
+1
+set_wire_load_mode top
+1
+set_max_fanout 4.0 [get_ports "*" -filter {@port_direction != out} ]
+1
+set all_inputs_wo_rst_clk [remove_from_collection [remove_from_collection [all_inputs] [get_port $CLK]] [get_port $RST]]
+{instruction_count[6] instruction_count[5] instruction_count[4] instruction_count[3] instruction_count[2] instruction_count[1] instruction_count[0]}
+set_input_delay -clock $CLK [ expr $CLK_PERIOD*3/4 ] $all_inputs_wo_rst_clk
+1
+set_driving_cell -lib_cell "INV_X1" -pin "ZN" [ get_ports "*" -filter {@port_direction == in} ]
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[6]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'clk'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'rst_n'. (UID-401)
+1
+set_input_delay -clock $CLK 0 instruction_count
+1
+set_max_area $TARGET_AREA
+1
+remove_driving_cell $RST
+1
+set_drive 0 $RST
+1
+set_dont_touch_network $RST
+1
+##########################################
+# Synthesize Design (Optimize for Timing)
+##########################################
+# BOTTOM-UP FLOW (allowed if explained: staff, Ed #309, #336). The chip is N copies of one processing
+# element plus a little control logic. Instead of optimizing N separate copies at once, this script
+#   stage 1: synthesizes the processing element once, by itself, with the same clock, wire-load model
+#            and input-delay rule (3/4 of the period on every input) that the staff script uses for top;
+#   stage 2: synthesizes top with that result frozen (set_dont_touch), so all N instances are the same
+#            netlist, and then writes the staff reports for the whole of top as usual.
+# Everything measured (timing, area, power) is measured on top by the staff's own report commands.
+#
+# PE_GUARD: stage 1 aims at a clock this much shorter than CLK_PERIOD, so that small differences
+#           between the PE alone and the PE inside top cannot leave a tiny violation inside the PE.
+# GATE:     1 adds -gate_clock (automatic clock gating) to both compiles.
+if {![info exists PE_GUARD]} { set PE_GUARD 0.03 }
+0.03
+if {![info exists GATE]}     { set GATE 0 }
+0
+set CU_OPTS "-retime -timing_high_effort_script"
+-retime -timing_high_effort_script
+if {$GATE} { append CU_OPTS " -gate_clock" }
+# MEM2 is an empty box in synthesis, so nothing reads its inputs. Without this line the tool deletes
+# it, and with it everything that only feeds it: the PEs' OUT logic and the write path (staff, Ed #297).
+set_dont_touch [get_cells u_buffer/u_output_mem]
+1
+# ---- stage 1: the processing element by itself
+set PE_DESIGN [get_object_name [get_designs processing_element*]]
+processing_element_LAT3
+current_design $PE_DESIGN
+Current design is 'processing_element_LAT3'.
+{processing_element_LAT3}
+set PE_PERIOD [expr $CLK_PERIOD - $PE_GUARD]
+1.21
+create_clock $CLK -period $PE_PERIOD
+1
+set_wire_load_model -name 1K_hvratio_1_4
+1
+set_wire_load_mode top
+1
+set_max_fanout 4.0 [get_ports "*" -filter {@port_direction != out} ]
+1
+set pe_inputs_wo_rst_clk [remove_from_collection [remove_from_collection [all_inputs] [get_port $CLK]] [get_port $RST]]
+{opd_inst[opcode][1] opd_inst[opcode][0] opd_inst[mode][1] opd_inst[mode][0] opd_inst[value][4] opd_inst[value][3] opd_inst[value][2] opd_inst[value][1] opd_inst[value][0] opd_valid pe_inst[opcode][1] pe_inst[opcode][0] pe_inst[mode][1] pe_inst[mode][0] pe_inst[value][4] pe_inst[value][3] pe_inst[value][2] pe_inst[value][1] pe_inst[value][0] pe_inst_valid vector_input[31] vector_input[30] vector_input[29] vector_input[28] vector_input[27] vector_input[26] vector_input[25] vector_input[24] vector_input[23] vector_input[22] vector_input[21] vector_input[20] vector_input[19] vector_input[18] vector_input[17] vector_input[16] vector_input[15] vector_input[14] vector_input[13] vector_input[12] vector_input[11] vector_input[10] vector_input[9] vector_input[8] vector_input[7] vector_input[6] vector_input[5] vector_input[4] vector_input[3] vector_input[2] vector_input[1] vector_input[0] matrix_input[31] matrix_input[30] matrix_input[29] matrix_input[28] matrix_input[27] matrix_input[26] matrix_input[25] matrix_input[24] matrix_input[23] matrix_input[22] matrix_input[21] matrix_input[20] matrix_input[19] matrix_input[18] matrix_input[17] matrix_input[16] matrix_input[15] matrix_input[14] matrix_input[13] matrix_input[12] matrix_input[11] matrix_input[10] matrix_input[9] matrix_input[8] matrix_input[7] matrix_input[6] matrix_input[5] matrix_input[4] matrix_input[3] matrix_input[2] matrix_input[1] matrix_input[0]}
+set_input_delay -clock $CLK [ expr $PE_PERIOD*3/4 ] $pe_inputs_wo_rst_clk
+1
+set_driving_cell -lib_cell "INV_X1" -pin "ZN" [ get_ports "*" -filter {@port_direction == in} ]
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[opcode][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[opcode][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[mode][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[mode][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[value][4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[value][3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[value][2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[value][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_inst[value][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[opcode][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[opcode][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[mode][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[mode][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[31]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[30]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[29]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[28]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[27]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[26]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[25]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[24]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[23]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[22]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[21]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[20]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[19]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[18]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[17]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[16]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[15]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[14]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[13]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[12]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[11]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[10]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[9]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[8]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[7]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[6]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[31]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[30]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[29]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[28]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[27]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[26]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[25]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[24]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[23]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[22]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[21]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[20]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[19]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[18]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[17]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[16]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[15]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[14]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[13]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[12]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[11]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[10]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[9]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[8]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[7]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[6]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'clk'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'rst_n'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'opd_valid'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst_valid'. (UID-401)
+1
+set_max_area $TARGET_AREA
+1
+remove_driving_cell $RST
+1
+set_drive 0 $RST
+1
+set_dont_touch_network $RST
+1
+set_optimize_registers true -design $PE_DESIGN
+1
+eval compile_ultra $CU_OPTS
+Warning: The -timing_high_effort_script option is ignored.  (OPT-1342)
+Information: Performing power optimization. (PWR-850)
+Analyzing: "/home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db"
+Library analysis succeeded.
+Information: Started queuing for feature 'DC-Expert'. Mon Nov 30 13:41:07 2026. (DCSH-15)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:42:37 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:44:07 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:45:37 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:47:07 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:48:17 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:49:47 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:51:17 2026. (DCSH-16)
+Information: Still waiting for feature 'DC-Expert'. Mon Nov 30 13:52:47 2026. (DCSH-16)
+Information: Successfully checked out feature 'DC-Expert'. (DCSH-14)
+Information: Running optimization using a maximum of 8 cores. (OPT-1500)
+Information: Evaluating DesignWare library utilization. (UISN-27)
+
+============================================================================
+| DesignWare Building Block Library  |         Version         | Available |
+============================================================================
+| Basic DW Building Blocks           | S-2021.06-DWBB_202106.5 |     *     |
+| Licensed DW Building Blocks        | S-2021.06-DWBB_202106.5 |     *     |
+============================================================================
+
+============================================================================
+| Flow Information                                                         |
+----------------------------------------------------------------------------
+| Flow         | Design Compiler WLM                                       |
+============================================================================
+| Design Information                                      | Value          |
+============================================================================
+| Number of Scenarios                                     | 0              |
+| Leaf Cell Count                                         | 2297           |
+| Number of User Hierarchies                              | 0              |
+| Sequential Cell Count                                   | 303            |
+| Macro Count                                             | 0              |
+| Number of Power Domains                                 | 0              |
+| Design with UPF Data                                    | false          |
+============================================================================
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+Information: Retiming is enabled. SVF file must be used for formal verification. (OPT-1210)
+
+Information: There are 9 potential problems in your design. Please run 'check_design' for more information. (LINT-99)
+
+  Simplifying Design 'processing_element_LAT3'
+
+Loaded alib file './alib-52/NangateOpenCellLibrary.db.alib'
+  Building model 'DW01_NAND2'
+Information: Ungrouping 0 of 1 hierarchies before Pass 1 (OPT-775)
+Information: State dependent leakage is now switched from on to off.
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'processing_element_LAT3'
+Information: Added key list 'DesignWare' to design 'processing_element_LAT3'. (DDB-72)
+ Implement Synthetic for 'processing_element_LAT3'.
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+Information: Checking pipeline property of design processing_element_LAT3. (RTDC-137)
+Information: Pipeline detection aborted. Reason: cell acc_reg[63] is on a feedback loop. (RTDC-138)
+Information: Aborted pipeline detection on design processing_element_LAT3. (RTDC-140)
+  Mapping Optimization (Phase 1)
+Information: Checkpoint guidance is generated in the .svf file. (INFO-122)
+  Retiming processing_element_LAT3 (top)
+  Preferred flip-flop is DFFS_X1 with setup = 0.04
+
+Warning: The following cells only drive
+	asynchronous pins of sequential cells which have no
+	timing constraint. Therefore retiming will not optimize
+	delay through them:
+	U205 (INV_X1)
+
+ (RTDC-115)
+
+  Retiming base-clock clk, rising edge.
+  Beginning minimum period retiming ...
+  ... minimum period retiming done.
+  Beginning minimum area retiming step 1 ...
+  ... minimum area retiming step 1 done.
+  Beginning minimum area retiming step 2 ...
+  5% 10% 15% 20% 25% 30% 35% 40% 45% 50% 55% 60% 65% 70% 75% 80% 85% 90% 95% 100% 
+  ... minimum area retiming step 2 done.
+  Beginning minimum area retiming step 3 ...
+  10% 20% 30% 40% 50% 60% 70% ... 100% 
+  ... minimum area retiming step 3 done.
+  Beginning final register move ...
+  ... final register move done.
+  Lower bound estimate = 1.51
+  Critical path length = 1.51
+  Clock correction = 0.13 (clock-to-Q delay = 0.09, setup = 0.04, uncertainty = 0.00)
+  Mapping Optimization (Phase 2)
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:50   15789.2      0.24      30.6      10.9 DP_OP_1032_125_9252/clk_r_REG49_S5/D 414237.0312
+    0:00:50   15789.2      0.24      30.6      10.9 DP_OP_1032_125_9252/clk_r_REG49_S5/D 414237.0312
+    0:00:52   15563.7      0.19      25.2       8.1 DP_OP_1032_125_9252/clk_r_REG49_S5/D 403417.4062
+    0:00:54   15533.3      0.18      24.6       8.1                           402089.8125
+    0:00:54   15523.2      0.34      33.4      72.8                           401764.5000
+
+  Beginning Constant Register Removal
+  -----------------------------------
+    0:00:54   15887.4      0.75      73.0      24.6                           420998.3438
+    0:00:55   15887.4      0.75      73.0      24.6                           420998.3438
+
+  Beginning Global Optimizations
+  ------------------------------
+  Numerical Synthesis (Phase 1)
+  Numerical Synthesis (Phase 2)
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+
+  Beginning Isolate Ports
+  -----------------------
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:00:59   12429.1      0.20      14.8      49.9                           256610.3125
+    0:01:02   12674.1      0.07       4.2      20.6                           266075.9688
+    0:01:02   12674.1      0.07       4.2      20.6                           266075.9688
+    0:01:02   12675.2      0.07       4.3      20.6                           266147.9375
+    0:01:04   12663.5      0.07       4.2      20.6                           265850.2812
+    0:01:04   12663.5      0.07       4.2      20.6                           265850.2812
+
+  Beginning WLM Backend Optimization
+  --------------------------------------
+    0:01:07   12499.3      0.07       3.8      17.8                           260099.8906
+    0:01:07   12501.5      0.07       3.7      17.8                           260253.3594
+    0:01:07   12501.5      0.07       3.7      17.8                           260253.3594
+    0:01:08   12502.5      0.07       3.6      17.8                           260174.8281
+    0:01:08   12502.5      0.07       3.6      17.8                           260174.8281
+    0:01:09   12609.2      0.07       3.5      17.8                           263519.5312
+    0:01:09   12609.2      0.07       3.5      17.8                           263519.5312
+    0:01:09   12609.2      0.07       3.5      17.8                           263519.5312
+    0:01:09   12609.2      0.07       3.5      17.8                           263519.5312
+    0:01:09   12609.2      0.07       3.5      17.8                           263519.5312
+    0:01:09   12609.2      0.07       3.5      17.8                           263519.5312
+    0:01:10   12709.5      0.04       2.2      17.8                           267403.2500
+    0:01:10   12709.5      0.04       2.2      17.8                           267403.2500
+    0:01:11   12743.0      0.04       1.8      17.8                           268583.7188
+    0:01:11   12743.0      0.04       1.8      17.8                           268583.7188
+    0:01:12   12802.6      0.03       1.4      17.8                           270748.5312
+    0:01:12   12802.6      0.03       1.4      17.8                           270748.5312
+    0:01:13   12852.1      0.03       1.2      17.8                           272187.5000
+    0:01:13   12852.1      0.03       1.2      17.8                           272187.5000
+    0:01:13   12868.3      0.03       1.2      17.8                           272654.6875
+    0:01:13   12868.3      0.03       1.2      17.8                           272654.6875
+    0:01:14   12868.3      0.03       1.2      17.8                           272654.6875
+
+
+  Beginning Design Rule Fixing  (max_capacitance)
+  ----------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:01:14   12868.3      0.03       1.2      17.8                           272654.6875
+  Global Optimization (Phase 32)
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+    0:01:15   12896.7      0.02       0.5       0.0 mult_x_8/clk_r_REG264_S3/D 273437.6875
+    0:01:16   12908.4      0.02       0.4       0.0                           273688.2500
+    0:01:16   12916.4      0.02       0.4       0.0                           273957.4375
+
+
+  Beginning Leakage Power Optimization  (max_leakage_power 0)
+  ------------------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:01:16   12916.4      0.02       0.4       0.0                           273957.4375
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+  Global Optimization (Phase 50)
+    0:01:20   12594.3      0.02       0.3      26.3 mult_x_8/clk_r_REG266_S3/D 262102.8594
+    0:01:21   12631.8      0.01       0.1      26.3 clk_r_REG570_S1/D         263305.5000
+    0:01:22   12632.1      0.01       0.1      26.3                           263312.6250
+    0:01:22   12655.5      0.01       0.1      26.3                           264126.6562
+    0:01:22   12655.5      0.01       0.1      26.3                           264126.6562
+    0:01:23   12644.6      0.01       0.1      26.3                           263526.5938
+    0:01:23   12644.6      0.01       0.1      26.3                           263526.5938
+    0:01:24   12688.5      0.00       0.0      31.3                           265345.9062
+    0:01:24   12688.5      0.00       0.0      31.3                           265345.9062
+    0:01:24   12688.5      0.00       0.0      31.3                           265345.9062
+    0:01:24   12688.5      0.00       0.0      31.3                           265345.9062
+    0:01:24   12688.5      0.00       0.0      31.3                           265345.9062
+    0:01:24   12688.5      0.00       0.0      31.3                           265345.9062
+    0:01:24   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:24   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:01:25   12701.2      0.00       0.0      34.4                           265901.2812
+    0:01:26   12572.2      0.01       0.1      26.3                           259252.7656
+    0:01:27   12555.2      0.01       0.1      26.3                           259009.8750
+    0:01:27   12555.2      0.01       0.1      26.3                           259009.8750
+    0:01:28   12559.7      0.01       0.1      26.3                           259369.3125
+    0:01:30   12544.0      0.00       0.0       0.0 DP_OP_1032_125_9252/clk_r_REG49_S5/D 258829.0312
+    0:01:30   12545.4      0.00       0.0       0.0                           258897.5781
+    0:01:30   12545.4      0.00       0.0       0.0                           258897.5781
+    0:01:30   12545.4      0.00       0.0       0.0                           258897.5781
+    0:01:30   12545.4      0.00       0.0       0.0                           258897.5781
+    0:01:30   12545.4      0.00       0.0       0.0                           258897.5781
+    0:01:30   12545.4      0.00       0.0       0.0                           258897.5781
+    0:01:31   12523.3      0.00       0.0       0.0                           257454.7500
+Loading db file '/home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db'
+
+
+Note: Symbol # after min delay cost means estimated hold TNS across all active scenarios 
+
+
+  Optimization Complete
+  ---------------------
+Information: State dependent leakage is now switched from off to on.
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+1
+redirect "reports/pe_alone_timing" { report_timing -max_paths 20 -nworst 1 -significant_digits 4 }
+redirect "reports/pe_alone_area"   { report_area }
+redirect "reports/pe_alone_power"  { report_power -analysis_effort hi }
+catch { redirect "reports/pe_alone_power_nets" { report_power -net -nworst 300 -sort_mode net_switching_power -nosplit } }
+0
+if {$GATE} { catch { redirect "reports/pe_alone_clock_gating" { report_clock_gating } } }
+# ---- stage 2: top, with the processing element frozen
+current_design ${DESIGN_TARGET}
+Current design is 'top'.
+{top}
+link
+
+  Linking design 'top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  NangateOpenCellLibrary (library) /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db
+  dw_foundation.sldb (library) /cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/dw_foundation.sldb
+
+1
+set_dont_touch [get_designs $PE_DESIGN]
+1
+# No -retime here: the PEs are frozen, and what is left (controller, buffer) has no pipeline to rebalance.
+# With -retime the tool still walks all N frozen PEs, which takes over an hour at 64 PEs.
+set TOP_OPTS "-timing_high_effort_script"
+-timing_high_effort_script
+if {$GATE} { append TOP_OPTS " -gate_clock" }
+eval compile_ultra $TOP_OPTS
+Warning: The -timing_high_effort_script option is ignored.  (OPT-1342)
+Information: Performing power optimization. (PWR-850)
+Alib files are up-to-date.
+Information: Running optimization using a maximum of 8 cores. (OPT-1500)
+============================================================================
+| Flow Information                                                         |
+----------------------------------------------------------------------------
+| Flow         | Design Compiler WLM                                       |
+============================================================================
+| Design Information                                      | Value          |
+============================================================================
+| Number of Scenarios                                     | 0              |
+| Leaf Cell Count                                         | 120190         |
+| Number of User Hierarchies                              | 19             |
+| Sequential Cell Count                                   | 10700          |
+| Macro Count                                             | 0              |
+| Number of Power Domains                                 | 0              |
+| Design with UPF Data                                    | false          |
+============================================================================
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Information: There are 549 potential problems in your design. Please run 'check_design' for more information. (LINT-99)
+
+  Simplifying Design 'top'
+
+Warning: The derived toggle-rate value (1.612903) for the clock net 'clk' conflicts with the annotated value (1.652892). Using the set_switching_activity value. (PWR-12)
+Information: Ungrouping hierarchy u_instruction_memory before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy u_controller before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy u_buffer before Pass 1 (OPT-776)
+Information: Ungrouping 3 of 20 hierarchies before Pass 1 (OPT-775)
+Information: State dependent leakage is now switched from on to off.
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'top'
+Information: The register 'u_controller/state_reg[1]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[2]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[3]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[4]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[5]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[6]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[7]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[8]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[9]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[10]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[11]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[12]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[13]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[14]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[15]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[16]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[17]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[18]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[19]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[20]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[21]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[22]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[23]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[24]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[25]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[26]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[27]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[28]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[29]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[30]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[31]' is a constant and will be removed. (OPT-1206)
+ Implement Synthetic for 'top'.
+Information: Added key list 'DesignWare' to design 'top'. (DDB-72)
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+  Mapping Optimization (Phase 1)
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:01:07  202183.4      0.35      13.2     343.4                           4167141.5000
+    0:01:14  202182.6      0.37      13.9     343.4                           4167124.2500
+
+  Beginning Constant Register Removal
+  -----------------------------------
+    0:01:18  202182.6      0.37      13.9     343.4                           4167124.2500
+    0:01:24  202182.6      0.37      13.9     343.4                           4167124.2500
+
+  Beginning Global Optimizations
+  ------------------------------
+  Numerical Synthesis (Phase 1)
+  Numerical Synthesis (Phase 2)
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+
+  Beginning Isolate Ports
+  -----------------------
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:01:38  201741.6      0.06       1.8     310.0                           4144728.5000
+    0:01:38  201741.8      0.00       0.0     331.3                           4144785.5000
+    0:01:38  201741.8      0.00       0.0     331.3                           4144785.5000
+    0:01:38  201740.8      0.00       0.0     331.3                           4144756.7500
+    0:01:40  201740.8      0.00       0.0     331.3                           4144756.7500
+    0:01:47  201740.3      0.00       0.0     331.3                           4144748.5000
+
+  Beginning WLM Backend Optimization
+  --------------------------------------
+    0:01:56  201734.1      0.00       0.0     331.3                           4144546.0000
+    0:01:56  201734.1      0.00       0.0     331.3                           4144546.0000
+    0:01:57  201734.1      0.00       0.0     331.3                           4144546.0000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:03  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+
+
+  Beginning Design Rule Fixing  (max_transition)  (max_fanout)  (max_capacitance)
+  ----------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:02:04  201733.6      0.00       0.0     331.3                           4144518.5000
+  Global Optimization (Phase 32)
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+    0:02:06  201736.8      0.00       0.0     238.5                           4144720.0000
+    0:02:06  201736.8      0.00       0.0     238.5                           4144720.0000
+
+
+  Beginning Leakage Power Optimization  (max_leakage_power 0)
+  ------------------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:02:06  201736.8      0.00       0.0     238.5                           4144720.0000
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+    0:02:10  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:10  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:11  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:16  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:17  201734.1      0.00       0.0     238.5                           4144625.7500
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:02:22  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:29  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:29  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:30  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:36  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:39  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:39  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:39  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:39  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:39  201734.1      0.00       0.0     238.5                           4144625.7500
+    0:02:39  201734.1      0.00       0.0     238.5                           4144625.7500
+Loading db file '/home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db'
+
+
+Note: Symbol # after min delay cost means estimated hold TNS across all active scenarios 
+
+
+  Optimization Complete
+  ---------------------
+Warning: Design 'top' contains 2 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+     Net 'u_instruction_memory/*Logic0*': 1123 load(s), 1 driver(s)
+     Net 'g_pe[15].u_pe/clk': 10673 load(s), 1 driver(s)
+Information: State dependent leakage is now switched from off to on.
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated black box outputs. (PWR-428)
+1
+##########################
+# Generate Reports 
+##########################
+redirect "reports/design_report" { report_design }
+check_design
+ 
+****************************************
+check_design summary:
+Version:     S-2021.06-SP5-4
+Date:        Mon Nov 30 13:59:28 2026
+****************************************
+
+                   Name                                            Total
+--------------------------------------------------------------------------------
+Cells                                                               1
+    Cells do not drive (LINT-1)                                     1
+
+Designs                                                             5
+    Design has no outputs ports (LINT-25)                           1
+    Black box (LINT-55)                                             4
+--------------------------------------------------------------------------------
+
+Warning: In design 'top', cell 'u_buffer/u_output_mem' does not drive any nets. (LINT-1)
+Warning: Design 'top' does not have any output ports. (LINT-25)
+Information: Design 'array_DW512_NW65536_AW16' does not contain any cells or nets. (LINT-55)
+Information: Design 'array_DW32_NW16384_AW14' does not contain any cells or nets. (LINT-55)
+Information: Design 'array_DW512_NW65536_AW16_INITIALIZE_MEMORY1' does not contain any cells or nets. (LINT-55)
+Information: Design 'array_DW63_NW128_AW7' does not contain any cells or nets. (LINT-55)
+1
+redirect "reports/design_check" {check_design }
+report_area 
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 13:59:28 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         1897
+Number of nets:                        134127
+Number of cells:                       120340
+Number of combinational cells:         109649
+Number of sequential cells:             10673
+Number of macros/black boxes:               0
+Number of buf/inv:                      11914
+Number of references:                      30
+
+Combinational area:             149570.470022
+Buf/Inv area:                     7509.978008
+Noncombinational area:           52163.663803
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                201734.133825
+Total area:                 undefined
+1
+redirect "reports/area_report" { report_area }
+report_area -hierarchy
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 13:59:29 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         1897
+Number of nets:                        134127
+Number of cells:                       120340
+Number of combinational cells:         109649
+Number of sequential cells:             10673
+Number of macros/black boxes:               0
+Number of buf/inv:                      11914
+Number of references:                      30
+
+Combinational area:             149570.470022
+Buf/Inv area:                     7509.978008
+Noncombinational area:           52163.663803
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                201734.133825
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  -----------------------
+top                               201734.1338    100.0     435.9740    925.6800  0.0000  top
+g_pe[0].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[10].u_pe                      12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[11].u_pe                      12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[12].u_pe                      12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[13].u_pe                      12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[14].u_pe                      12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[15].u_pe                      12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[1].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[2].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[3].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[4].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[5].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[6].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[7].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[8].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+g_pe[9].u_pe                       12523.2800      6.2    9320.9060   3202.3740  0.0000  processing_element_LAT3
+--------------------------------  -----------  -------  -----------  ----------  ------  -----------------------
+Total                                                   149570.4700  52163.6638  0.0000
+
+1
+redirect "reports/area_report_hier" { report_area -hierarchy }
+report_power
+ 
+****************************************
+Report : power
+        -analysis_effort low
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 13:59:31 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  =  59.2103 mW   (96%)
+  Net Switching Power  =   2.1820 mW    (4%)
+                         ---------
+Total Dynamic Power    =  61.3923 mW  (100%)
+
+Cell Leakage Power     =   4.3056 mW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000           55.2377            0.0000           55.2377  (   0.08%)
+clock_network     37.5989          104.4873        5.7234e+03          147.8096  (   0.22%)
+register       5.8392e+04          447.9669        8.6401e+05        5.9704e+04  (  90.88%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational    780.8707        1.5744e+03        3.4359e+06        5.7911e+03  (   8.81%)
+--------------------------------------------------------------------------------------------------
+Total          5.9210e+04 uW     2.1820e+03 uW     4.3056e+06 nW     6.5698e+04 uW
+1
+redirect "reports/power_report" { report_power -analysis_effort hi }
+report_timing
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 14:00:40 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG116_S6
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG49_S5
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG116_S6/CK (DFFS_X1)
+                                                          0.00 #     0.00 r
+  g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG116_S6/Q (DFFS_X1)
+                                                          0.09       0.09 f
+  g_pe[0].u_pe/U3633/ZN (AOI21_X1)                        0.05       0.14 r
+  g_pe[0].u_pe/U3634/ZN (OAI21_X1)                        0.04       0.18 f
+  g_pe[0].u_pe/U3635/ZN (AOI21_X1)                        0.05       0.23 r
+  g_pe[0].u_pe/U3636/ZN (OAI21_X1)                        0.04       0.27 f
+  g_pe[0].u_pe/U2454/ZN (AOI21_X1)                        0.05       0.32 r
+  g_pe[0].u_pe/U2453/ZN (XNOR2_X1)                        0.06       0.38 r
+  g_pe[0].u_pe/U3645/ZN (OAI21_X1)                        0.05       0.42 f
+  g_pe[0].u_pe/U3646/ZN (NAND2_X1)                        0.04       0.46 r
+  g_pe[0].u_pe/U3650/ZN (NAND4_X1)                        0.05       0.51 f
+  g_pe[0].u_pe/U3651/ZN (OR2_X1)                          0.06       0.57 f
+  g_pe[0].u_pe/U1540/ZN (AND2_X1)                         0.04       0.61 f
+  g_pe[0].u_pe/U2234/ZN (NAND2_X1)                        0.03       0.64 r
+  g_pe[0].u_pe/U2233/ZN (NAND3_X1)                        0.03       0.67 f
+  g_pe[0].u_pe/U5424/ZN (OAI21_X1)                        0.05       0.72 r
+  g_pe[0].u_pe/U5426/ZN (NAND2_X1)                        0.03       0.75 f
+  g_pe[0].u_pe/U5483/Z (BUF_X1)                           0.04       0.78 f
+  g_pe[0].u_pe/U5484/ZN (NAND2_X1)                        0.03       0.81 r
+  g_pe[0].u_pe/U5582/ZN (OAI21_X1)                        0.04       0.85 f
+  g_pe[0].u_pe/U5606/ZN (AOI21_X1)                        0.04       0.89 r
+  g_pe[0].u_pe/U5607/ZN (OAI21_X1)                        0.03       0.93 f
+  g_pe[0].u_pe/U2211/ZN (AOI21_X1)                        0.05       0.98 r
+  g_pe[0].u_pe/U5608/ZN (OAI21_X1)                        0.04       1.02 f
+  g_pe[0].u_pe/U5615/ZN (AOI21_X1)                        0.04       1.06 r
+  g_pe[0].u_pe/U2431/ZN (OAI21_X1)                        0.04       1.09 f
+  g_pe[0].u_pe/U2430/Z (MUX2_X1)                          0.07       1.16 f
+  g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG49_S5/D (DFFR_X1)
+                                                          0.01       1.17 f
+  data arrival time                                                  1.17
+
+  clock clk (rise edge)                                   1.24       1.24
+  clock network delay (ideal)                             0.00       1.24
+  g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG49_S5/CK (DFFR_X1)
+                                                          0.00       1.24 r
+  library setup time                                     -0.04       1.20
+  data required time                                                 1.20
+  --------------------------------------------------------------------------
+  data required time                                                 1.20
+  data arrival time                                                 -1.17
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.03
+
+
+1
+redirect "reports/timing_report_maxsm" { report_timing -significant_digits 4 }
+report_qor
+ 
+****************************************
+Report : qor
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 14:00:40 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:              25.00
+  Critical Path Length:          1.17
+  Critical Path Slack:           0.03
+  Critical Path Clk Period:      1.24
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:         16
+  Hierarchical Port Count:       1888
+  Leaf Cell Count:             120322
+  Buf/Inv Cell Count:           11914
+  Buf Cell Count:                2674
+  Inv Cell Count:                9240
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:    109653
+  Sequential Cell Count:        10669
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:   149570.470022
+  Noncombinational Area: 52163.663803
+  Buf/Inv Area:           7509.978008
+  Total Buffer Area:          2457.57
+  Total Inverter Area:        5052.40
+  Macro/Black Box Area:      0.000000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:            201734.133825
+  Design Area:          201734.133825
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:        139427
+  Nets With Violations:             3
+  Max Trans Violations:             0
+  Max Cap Violations:               2
+  Max Fanout Violations:            1
+  -----------------------------------
+
+
+  Hostname: caddy05.stanford.edu
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                    1.97
+  Logic Optimization:                 45.47
+  Mapping Optimization:               94.34
+  -----------------------------------------
+  Overall Compile Time:              314.86
+  Overall Compile Wall Clock Time:   190.77
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+
+  Design (Hold)  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+  --------------------------------------------------------------------
+
+
+1
+redirect "reports/qor_report" { report_qor }
+check_error
+0
+redirect "reports/error_checking_report" { check_error }
+###################################
+# Save the Design DataBase
+###################################
+write -format verilog -hierarchy -output "netlist/top.mapped.v"
+Writing verilog file '/home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/netlist/top.mapped.v'.
+1
+#Concise Results in a singular file
+echo $CLK_PERIOD >> results.txt
+sh cat reports/error_checking_report >> results.txt
+sh grep -i slack reports/timing_report_maxsm >> results.txt
+sh cat reports/power_report | grep Total >> results.txt
+sh cat reports/power_report | grep Cell | grep Leakage >> results.txt
+sh cat reports/area_report | grep Total | grep cell >> results.txt
+# Extra reports for us; results.txt above does not use them. The 20 worst paths, each to a different
+# endpoint (the staff report shows only the single worst one), and the area of each PE's insides.
+catch { redirect "reports/timing_top20" { report_timing -max_paths 20 -nworst 1 -significant_digits 4 } }
+0
+catch { redirect "reports/power_report_hier" { report_power -analysis_effort hi -hierarchy -levels 1 -nosplit } }
+0
+catch { redirect "reports/power_nets" { report_power -net -nworst 300 -sort_mode net_switching_power -nosplit } }
+0
+exit 
+
+Memory usage for this session 491 Mbytes.
+Memory usage for this session including child processes 820 Mbytes.
+CPU usage for this session 814 seconds ( 0.23 hours ).
+Elapsed time for this session 1412 seconds ( 0.39 hours ).
+
+Thank you...

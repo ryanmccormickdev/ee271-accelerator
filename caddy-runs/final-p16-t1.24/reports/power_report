@@ -1,0 +1,57 @@
+Information: Propagating switching activity (high effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+Warning: Design has unannotated black box outputs. (PWR-428)
+ 
+****************************************
+Report : power
+        -analysis_effort high
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 14:00:36 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.24/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  =  59.8295 mW   (96%)
+  Net Switching Power  =   2.4086 mW    (4%)
+                         ---------
+Total Dynamic Power    =  62.2381 mW  (100%)
+
+Cell Leakage Power     =   4.3032 mW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000           55.2377            0.0000           55.2377  (   0.08%)
+clock_network     54.5086          149.2554        5.7317e+03          209.4957  (   0.31%)
+register       5.8732e+04          440.9983        8.6426e+05        6.0037e+04  (  90.22%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational  1.0435e+03        1.7630e+03        3.4332e+06        6.2398e+03  (   9.38%)
+--------------------------------------------------------------------------------------------------
+Total          5.9830e+04 uW     2.4085e+03 uW     4.3032e+06 nW     6.6541e+04 uW
+1

@@ -1,0 +1,57 @@
+Information: Propagating switching activity (high effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+Warning: Design has unannotated black box outputs. (PWR-428)
+ 
+****************************************
+Report : power
+        -analysis_effort high
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 00:56:30 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/s4_mult-p16-t0.8/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  = 107.8897 mW   (58%)
+  Net Switching Power  =  78.1552 mW   (42%)
+                         ---------
+Total Dynamic Power    = 186.0449 mW  (100%)
+
+Cell Leakage Power     =   3.6712 mW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000           86.4112            0.0000           86.4112  (   0.05%)
+clock_network    106.3954           59.8648        7.0224e+03          173.2827  (   0.09%)
+register       3.7326e+04        3.7830e+03        3.8502e+05        4.1494e+04  (  21.87%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational  7.0455e+04        7.4222e+04        3.2792e+06        1.4795e+05  (  77.99%)
+--------------------------------------------------------------------------------------------------
+Total          1.0789e+05 uW     7.8152e+04 uW     3.6712e+06 nW     1.8971e+05 uW
+1

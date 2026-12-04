@@ -1,0 +1,8 @@
+1.0
+0
+  slack (VIOLATED)                                 -0.3604
+Total Dynamic Power    = 210.3772 mW  (100%)
+                 Internal         Switching           Leakage            Total
+Total          1.0837e+05 uW     1.0201e+05 uW     3.8939e+06 nW     2.1427e+05 uW
+Cell Leakage Power     =   3.8939 mW
+Total cell area:                182733.222471

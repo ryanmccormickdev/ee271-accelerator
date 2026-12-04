@@ -1,0 +1,30 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 22:23:23 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/pe-s6_isolate-l3-t1.2/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         2033
+Number of nets:                        127480
+Number of cells:                       113740
+Number of combinational cells:         103237
+Number of sequential cells:             10435
+Number of macros/black boxes:               0
+Number of buf/inv:                      12356
+Number of references:                      31
+
+Combinational area:             140707.350098
+Buf/Inv area:                     7493.220011
+Noncombinational area:           51018.267826
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                191725.617924
+Total area:                 undefined
+1

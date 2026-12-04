@@ -1,0 +1,59 @@
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort high
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 03:51:50 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/final-p16-t1.26/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+top                                    2.00e+03 5.32e+04 4.20e+06 5.94e+04 100.0
+  u_buffer/u_matrix_mem (array_DW512_NW65536_AW16)   37.854    0.000    0.000   37.854   0.1
+  u_buffer/u_vector_mem (array_DW32_NW16384_AW14)   10.386    0.000    0.000   10.386   0.0
+  u_buffer/u_output_mem (array_DW512_NW65536_AW16_INITIALIZE_MEMORY1)    0.000    0.000    0.000    0.000   0.0
+  u_instruction_memory/u_instruction_memory (array_DW63_NW128_AW7)    6.121    0.000    0.000    6.121   0.0
+  g_pe[15].u_pe (processing_element_LAT3)  105.209 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[14].u_pe (processing_element_LAT3)  105.655 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[13].u_pe (processing_element_LAT3)  104.921 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[12].u_pe (processing_element_LAT3)  105.129 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[11].u_pe (processing_element_LAT3)  105.067 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[10].u_pe (processing_element_LAT3)  105.260 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[9].u_pe (processing_element_LAT3)  105.528 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[8].u_pe (processing_element_LAT3)  106.154 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[7].u_pe (processing_element_LAT3)  104.705 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[6].u_pe (processing_element_LAT3)  105.562 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[5].u_pe (processing_element_LAT3)  105.222 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[4].u_pe (processing_element_LAT3)  105.468 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[3].u_pe (processing_element_LAT3)  104.993 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[2].u_pe (processing_element_LAT3)  105.313 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[1].u_pe (processing_element_LAT3)  105.521 3.26e+03 2.61e+05 3.63e+03   6.1
+  g_pe[0].u_pe (processing_element_LAT3)  104.074 3.26e+03 2.61e+05 3.63e+03   6.1
+1

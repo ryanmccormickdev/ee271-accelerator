@@ -1,0 +1,95 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 22:23:25 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/pe-s6_isolate-l3-t1.2/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         2033
+Number of nets:                        127480
+Number of cells:                       113740
+Number of combinational cells:         103237
+Number of sequential cells:             10435
+Number of macros/black boxes:               0
+Number of buf/inv:                      12356
+Number of references:                      31
+
+Combinational area:             140707.350098
+Buf/Inv area:                     7493.220011
+Noncombinational area:           51018.267826
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                191725.617924
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  ----------------------------------------------
+top                               191725.6179    100.0     387.0300    925.6800  0.0000  top
+g_pe[0].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[0].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[0].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[10].u_pe                      11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[10].u_pe/clk_gate_acc_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[10].u_pe/clk_gate_out_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[11].u_pe                      11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[11].u_pe/clk_gate_acc_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[11].u_pe/clk_gate_out_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[12].u_pe                      11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[12].u_pe/clk_gate_acc_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[12].u_pe/clk_gate_out_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[13].u_pe                      11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[13].u_pe/clk_gate_acc_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[13].u_pe/clk_gate_out_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[14].u_pe                      11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[14].u_pe/clk_gate_acc_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[14].u_pe/clk_gate_out_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[15].u_pe                      11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[15].u_pe/clk_gate_acc_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[15].u_pe/clk_gate_out_reg         3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[1].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[1].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[1].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[2].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[2].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[2].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[3].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[3].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[3].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[4].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[4].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[4].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[5].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[5].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[5].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[6].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[6].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[6].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[7].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[7].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[7].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[8].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[8].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[8].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+g_pe[9].u_pe                       11900.3080      6.2    8770.0200   3122.3080  0.0000  processing_element_LAT3
+g_pe[9].u_pe/clk_gate_acc_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_1
+g_pe[9].u_pe/clk_gate_out_reg          3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_LAT3_0
+u_controller/clk_gate_cur_reg[buf_instruction][mema_offset]
+                                       3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_controller_LAT3_1
+u_controller/clk_gate_cur_reg[buf_instruction][opcode]
+                                       3.9900      0.0       0.0000      3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_controller_LAT3_0
+--------------------------------  -----------  -------  -----------  ----------  ------  ----------------------------------------------
+Total                                                   140707.3501  51018.2678  0.0000
+
+1

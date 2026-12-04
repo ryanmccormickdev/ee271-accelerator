@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Part 3, step by step: 708 to 40.2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1c1a; --ink2: #5d5c57; --ink3: #9a988f; --line: #dcdad2;
+  --accent: #257de0; --hl: #fff3bf; --hlbar: #e8a400; --ins: #dff5e1; --insbar: #2e9e4a; --del: #fde2e0; --delbar: #d2463c;
+  --m0: #ffd08a; --m1: #a9d4ff; --m2: #c9b6ff; --m3: #a8e6b8; --good: #1c7c3a; --bad: #c0352b; --warn: #9a6a00;
+  --kw: #7a3fb5; --cm: #8a887f; --num: #b4521c; --mac: #0f7480; --str: #2f7d32;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151514; --panel: #1e1e1c; --ink: #ecebe6; --ink2: #b1afa6; --ink3: #77756d; --line: #3a3935;
+    --accent: #5da2f0; --hl: #4a4010; --hlbar: #e8a400; --ins: #173a22; --insbar: #4cc26a; --del: #47201d; --delbar: #e0685e;
+    --m0: #8a5a10; --m1: #1d4f86; --m2: #4b3a8c; --m3: #1f6a38; --good: #5fd083; --bad: #ff8a80; --warn: #e3b341;
+    --kw: #c79bf2; --cm: #85837a; --num: #f0a070; --mac: #6fd0dc; --str: #9ad29c; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); display: flex; flex-direction: column; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* header */
+header { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); flex: none; }
+.nav { width: 46px; height: 38px; border-radius: 19px; border: 1.5px solid var(--ink2); background: none; font-size: 20px; line-height: 1; }
+.nav:hover { background: var(--bg); } .nav:disabled { opacity: .3; cursor: default; }
+#title { flex: 1 1 auto; min-width: 0; text-align: center; }
+#title h1 { margin: 0; font-size: 19px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title .sub { color: var(--ink2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#jump { font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); max-width: 210px; }
+#score { flex: none; width: 330px; font-size: 12px; color: var(--ink2); }
+#score .top { display: flex; align-items: baseline; gap: 8px; }
+#score .fom { font-size: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+#score .tag { font-family: var(--mono); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#score .bar { position: relative; height: 8px; background: var(--bg); border-radius: 4px; margin: 3px 0; }
+#score .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; transition: width .6s ease; }
+#score .bar.bad i { background: repeating-linear-gradient(135deg, var(--ink3) 0 4px, transparent 4px 8px); }
+#score .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+#score .nums { display: flex; gap: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#score .ok { color: var(--good); font-weight: 600; } #score .no { color: var(--bad); font-weight: 600; }
+#progress { display: flex; gap: 3px; height: 7px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); flex: none; }
+#progress .seg { position: relative; background: var(--line); border-radius: 3px; cursor: pointer; height: 5px; margin-top: 1px; overflow: hidden; }
+#progress .seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); transition: width .3s; }
+
+/* main */
+main { flex: 1 1 auto; display: flex; min-height: 0; }
+#left { flex: 1.65 1 0; display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); }
+#right { flex: 1 1 0; min-width: 340px; max-width: 620px; overflow-y: auto; padding: 18px 22px 45vh; scroll-behavior: smooth; }
+.pane { display: flex; flex-direction: column; min-height: 0; background: var(--panel); transition: flex-grow .45s ease; flex: 1 1 0; }
+#codePane { border-bottom: 3px solid var(--line); }
+.bar2 { display: flex; align-items: center; gap: 2px; padding: 4px 8px 0; border-bottom: 1px solid var(--line); flex: none; font-size: 12.5px; overflow-x: auto; }
+.tab { padding: 5px 10px; border: 1px solid transparent; border-bottom: none; border-radius: 7px 7px 0 0; background: none; color: var(--ink2); font-family: var(--mono); font-size: 12px; white-space: nowrap; position: relative; top: 1px; }
+.tab.on { background: var(--panel); border-color: var(--line); color: var(--ink); font-weight: 600; box-shadow: 0 -2px 0 var(--accent) inset; }
+.tab.chg::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--insbar); margin-left: 6px; }
+.bar2 .sp { flex: 1; } .bar2 .lbl { color: var(--ink3); padding: 0 8px; white-space: nowrap; }
+.tog { font-size: 11.5px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink2); margin-bottom: 3px; white-space: nowrap; }
+.tog.on { background: var(--ins); color: var(--ink); border-color: var(--insbar); }
+.view { flex: 1 1 auto; overflow: auto; font: 12.5px/1.5 var(--mono); padding: 6px 0 40px; position: relative; }
+.ln { display: flex; white-space: pre; border-left: 4px solid transparent; min-height: 1.5em; max-height: 1.5em; }
+.ln .no { flex: none; width: 46px; text-align: right; padding-right: 12px; color: var(--ink3); user-select: none; }
+.ln .tx { flex: 1 0 auto; padding-right: 20px; }
+.ln.chg { border-left-color: var(--insbar); }
+.ln.hl { background: var(--hl); border-left-color: var(--hlbar); }
+.ln.hl.flash { animation: flash .9s ease; }
+@keyframes flash { 0% { background: var(--hlbar); } 100% { background: var(--hl); } }
+.ln.ins { background: var(--ins); border-left-color: var(--insbar); }
+.ln.del { background: var(--del); border-left-color: var(--delbar); } .ln.del .tx { text-decoration: line-through; text-decoration-color: var(--delbar); opacity: .8; }
+.anim .ln.ins { max-height: 0; min-height: 0; opacity: 0; overflow: hidden; }
+.anim.go .ln.ins { max-height: 1.5em; opacity: 1; transition: max-height .5s ease .45s, opacity .5s ease .5s; }
+.anim.go .ln.del { max-height: 0; min-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s ease .35s, opacity .4s ease .1s; }
+mark { color: inherit; border-radius: 3px; padding: 1px 0; box-shadow: 0 0 0 1.5px var(--ink2); }
+.m0 { background: var(--m0); } .m1 { background: var(--m1); } .m2 { background: var(--m2); } .m3 { background: var(--m3); }
+.k { color: var(--kw); } .c { color: var(--cm); font-style: italic; } .n { color: var(--num); } .q { color: var(--mac); } .s { color: var(--str); }
+.rg { color: var(--good); font-weight: 600; } .rb { color: var(--bad); font-weight: 600; } .rw { color: var(--warn); }
+
+/* reports */
+#repBody { flex: 1 1 auto; display: flex; min-height: 0; }
+#tree { flex: none; width: 250px; overflow: auto; border-right: 1px solid var(--line); font-size: 12px; padding: 6px 0 30px; }
+#tree h4 { margin: 8px 10px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); }
+#tree details > summary { cursor: pointer; padding: 2px 8px; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tree details > summary:hover, #tree .f:hover { background: var(--bg); }
+#tree summary small { color: var(--ink3); font-family: var(--sans); }
+#tree .f { display: block; padding: 1px 8px 1px 30px; font-family: var(--mono); font-size: 11.5px; cursor: pointer; white-space: nowrap; color: var(--ink2); }
+#tree .f.on { background: var(--hl); color: var(--ink); font-weight: 600; }
+#tree details.cur > summary { font-weight: 700; color: var(--accent); }
+#repPath { font-family: var(--mono); font-size: 12px; padding: 4px 8px 6px; color: var(--ink); white-space: nowrap; }
+
+/* narration */
+#right h2 { font-size: 22px; margin: 0 0 2px; line-height: 1.25; }
+#right .vsub { color: var(--ink2); margin: 0 0 18px; font-size: 14px; }
+.beat { border-left: 3px solid transparent; padding: 2px 0 2px 14px; margin: 0 0 14px -17px; font-size: 16px; line-height: 1.55; cursor: pointer; transition: opacity .6s, color .6s, border-color .4s; }
+.beat.future { display: none; }
+.beat.past { color: var(--ink2); }
+.beat.cur { border-left-color: var(--accent); animation: fadein .9s ease; }
+@keyframes fadein { 0% { opacity: .15; color: var(--ink3); } 100% { opacity: 1; } }
+.beat p { margin: 0 0 9px; } .beat ul { margin: 0 0 9px; padding-left: 20px; } .beat li { margin-bottom: 4px; }
+.beat code { font: 13px var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.beat code.m0 { background: var(--m0); } .beat code.m1 { background: var(--m1); } .beat code.m2 { background: var(--m2); } .beat code.m3 { background: var(--m3); }
+.beat pre { font: 12.5px/1.55 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 9px; overflow-x: auto; }
+.beat figure { margin: 4px 0 10px; } .beat figure img { width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.beat figcaption { font-size: 12.5px; color: var(--ink2); }
+.where { font: 11.5px var(--mono); color: var(--ink3); margin-top: -3px; }
+.where b { color: var(--accent); font-weight: 600; }
+#hint { color: var(--ink3); font-size: 13px; margin-top: 18px; }
+kbd { font: 11.5px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--panel); }
+
+/* chart */
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px 8px; margin: 0 0 9px; font-size: 12.5px; position: relative; }
+.chart .row { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 8px; height: 22px; }
+.chart .row .lab { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.chart .trk { position: relative; height: 12px; }
+.chart .trk i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); border-radius: 0 4px 4px 0; transition: width .8s ease; }
+.chart .row.bad .trk i { background: none; border: 1.5px dashed var(--ink3); border-left: none; }
+.chart .trk span { position: absolute; top: -4px; padding-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); transition: left .8s ease; left: 0; }
+.chart .row:hover { background: var(--bg); }
+.chart .ref { position: absolute; top: 8px; bottom: 22px; width: 0; border-left: 1.5px dashed var(--ink2); pointer-events: none; }
+.chart .reflab { color: var(--ink2); font-size: 11.5px; margin-top: 2px; padding-left: 158px; }
+</style>
+</head>
+<body>
+<header>
+  <button class="nav" id="prev" title="Back (left arrow)">&#8249;</button>
+  <div id="title"><h1></h1><div class="sub"></div></div>
+  <select id="jump" title="Jump to a version"></select>
+  <div id="score"></div>
+  <button class="nav" id="next" title="Next (right arrow or space)">&#8250;</button>
+</header>
+<div id="progress"></div>
+<main>
+  <div id="left">
+    <section class="pane" id="codePane">
+      <div class="bar2" id="tabs"></div>
+      <div class="view" id="code"></div>
+    </section>
+    <section class="pane" id="repPane">
+      <div class="bar2"><span class="lbl">caddy-runs/</span><span id="repPath"></span><span class="sp"></span><button class="tog" id="follow" title="When on, the narration opens reports for you. Click any file in the tree to browse freely.">following narration</button></div>
+      <div id="repBody"><nav id="tree"></nav><div class="view" id="rep"></div></div>
+    </section>
+  </div>
+  <aside id="right"></aside>
+</main>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.DATA, $ = s => document.querySelector(s);
+const runs = Object.fromEntries(D.runs.map(r => [r.tag, r]));
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+let pos = { v: 0, b: 0 }, shown = { file: null, blob: null }, userTab = null, showDiff = false, freeRep = null, lastScore = null;
+
+/* ---------- syntax colouring ---------- */
+const KW = new Set("module endmodule input output inout wire logic reg assign always always_ff always_comb always_latch begin end if else case endcase default for generate endgenerate genvar parameter localparam function endfunction automatic signed unsigned typedef enum struct packed posedge negedge int return".split(" "));
+function svLine(t) {
+  let out = "", m;
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(`[A-Za-z_]\w*)|(\$[A-Za-z_]\w*)|(\b\d+'s?[bdhoBDHO][0-9a-fA-F_xzXZ]+|'[01]\b|\b\d+\b)|([A-Za-z_]\w*)/g;
+  let last = 0;
+  while ((m = re.exec(t))) {
+    out += esc(t.slice(last, m.index)); last = re.lastIndex;
+    const s = esc(m[0]);
+    if (m[1]) out += `<span class="c">${s}</span>`; else if (m[2]) out += `<span class="s">${s}</span>`;
+    else if (m[3] || m[4]) out += `<span class="q">${s}</span>`; else if (m[5]) out += `<span class="n">${s}</span>`;
+    else out += KW.has(m[0]) ? `<span class="k">${s}</span>` : s;
+  }
+  return out + esc(t.slice(last));
+}
+function tclLine(t) {
+  if (/^\s*#/.test(t)) return `<span class="c">${esc(t)}</span>`;
+  return esc(t).replace(/(\$\{?\w+\}?)/g, '<span class="q">$1</span>').replace(/^(\s*)(set_\w+|create_clock|compile_ultra|current_design|redirect|report_\w+|analyze|elaborate|link|set|eval)\b/, '$1<span class="k">$2</span>');
+}
+function repLine(t) {
+  const s = esc(t);
+  if (/slack \(MET\)/.test(t)) return `<span class="rg">${s}</span>`;
+  if (/VIOLATED|^Error/.test(t)) return `<span class="rb">${s}</span>`;
+  if (/^Warning/.test(t)) return `<span class="rw">${s}</span>`;
+  return s;
+}
+function paint(t, kind, marks) {
+  const f = kind === "sv" ? svLine : kind === "tcl" ? tclLine : repLine;
+  if (!marks || !marks.length) return f(t);
+  let out = "", i = 0;
+  while (i < t.length) {
+    let best = -1, bk = -1;
+    marks.forEach((m, k) => { const p = t.indexOf(m, i); if (p >= 0 && (best < 0 || p < best)) { best = p; bk = k; } });
+    if (best < 0) break;
+    out += f(t.slice(i, best)) + `<mark class="m${bk % 4}">${esc(marks[bk])}</mark>`;
+    i = best + marks[bk].length;
+  }
+  return out + f(t.slice(i));
+}
+const kindOf = name => name.endsWith(".sv") ? "sv" : name.endsWith(".tcl") ? "tcl" : "rep";
+const inHl = (hl, i) => hl.some(r => i >= r[0] && i <= r[1]);
+
+/* ---------- state ---------- */
+const ver = () => D.versions[pos.v], beat = () => ver().beats[pos.b];
+const fstate = () => ver().fstates[beat().fs];
+function changedLines(prev, cur) {
+  const set = new Set(), ops = D.diffs[prev + ">" + cur];
+  if (ops) for (const o of ops) if (o[0] !== "equal") for (let j = o[3]; j < o[4]; j++) set.add(j);
+  return set;
+}
+
+/* ---------- code pane ---------- */
+function renderTabs(file) {
+  const fs = fstate();
+  $("#tabs").innerHTML = Object.keys(fs.files).map(f => {
+    const chg = fs.prev[f] && fs.prev[f] !== fs.files[f];
+    return `<button class="tab${f === file ? " on" : ""}${chg ? " chg" : ""}" data-f="${f}" title="${chg ? "changed in this version" : ""}">${f}</button>`;
+  }).join("") + `<span class="sp"></span><span class="lbl">${ver().rtl}</span><button class="tog${showDiff ? " on" : ""}" id="difft" title="Show removed lines (red) and added lines (green) against the previous version">diff vs previous</button>`;
+}
+function lineHtml(cls, no, text, kind, marks) {
+  return `<div class="ln ${cls}"><span class="no">${no}</span><span class="tx">${paint(text, kind, marks)}</span></div>`;
+}
+function renderCode(animate) {
+  const fs = fstate(), bc = beat().code;
+  let file = userTab || (bc && bc.file) || Object.keys(fs.files)[0];
+  if (!(file in fs.files)) file = Object.keys(fs.files)[0];
+  const cur = fs.files[file], prev = fs.prev[file], kind = kindOf(file);
+  const hl = (!userTab && bc && bc.file === file) ? bc.hl : [], marks = beat().marks;
+  const lines = D.blobs[cur].split("\n"), chg = prev ? changedLines(prev, cur) : new Set();
+  const ops = prev && prev !== cur ? D.diffs[prev + ">" + cur] : null;
+  const merged = ops && (showDiff || animate);
+  const view = $("#code");
+  let h = "";
+  if (merged) {
+    const old = D.blobs[prev].split("\n");
+    for (const o of ops) {
+      if (o[0] === "equal") for (let j = o[3]; j < o[4]; j++) h += lineHtml(inHl(hl, j) ? "hl" : "", j + 1, lines[j], kind, inHl(hl, j) ? marks : null);
+      else {
+        for (let i = o[1]; i < o[2]; i++) h += lineHtml("del", "", old[i], kind);
+        for (let j = o[3]; j < o[4]; j++) h += lineHtml("ins" + (inHl(hl, j) ? " hl" : ""), j + 1, lines[j], kind, inHl(hl, j) ? marks : null);
+      }
+    }
+  } else {
+    lines.forEach((t, j) => { const on = inHl(hl, j); h += lineHtml((on ? "hl flash " : "") + (chg.has(j) ? "chg" : ""), j + 1, t, kind, on ? marks : null); });
+  }
+  const sameFile = shown.file === file;
+  view.className = "view" + (merged && !showDiff ? " anim" : "");
+  const keep = sameFile ? view.scrollTop : 0;
+  view.innerHTML = h;
+  view.scrollTop = keep;
+  renderTabs(file);
+  shown = { file, blob: cur };
+  const target = view.querySelector(merged && !showDiff && !hl.length ? ".ins, .del" : ".hl") || (merged ? view.querySelector(".ins, .del") : null);
+  if (merged && !showDiff) {
+    const first = view.querySelector(".hl") || view.querySelector(".ins, .del");
+    if (first) view.scrollTop = Math.max(0, first.offsetTop - view.clientHeight * 0.3);
+    setTimeout(() => view.classList.add("go"), 40);
+    const stamp = shown.blob;
+    setTimeout(() => { if (shown.blob === stamp && !showDiff && view.classList.contains("anim")) { shown.file = null; renderCode(false); shown = { file, blob: cur }; } }, 1700);
+  } else if (target) scrollTo(view, target, sameFile);
+}
+function scrollTo(view, el, smooth) {
+  const top = Math.max(0, el.offsetTop - view.clientHeight * 0.28);
+  view.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+}
+
+/* ---------- report pane ---------- */
+function buildTree() {
+  const grp = pe => D.runs.filter(r => r.pe === pe).map(r => {
+    const info = r.fom ? ` <small>FoM ${r.fom < 100 ? r.fom.toFixed(1) : Math.round(r.fom)}${r.met ? "" : " ✗"}</small>` : r.slack !== undefined ? ` <small>${r.met ? "met" : "✗ " + r.slack.toFixed(2)}</small>` : "";
+    return `<details data-run="${r.tag}"><summary title="${r.tag}">${r.tag}${info}</summary>${Object.keys(r.files).map(f => `<a class="f" data-run="${r.tag}" data-file="${f}">${f}</a>`).join("")}</details>`;
+  }).join("");
+  $("#tree").innerHTML = `<h4>Whole-chip runs</h4>${grp(false)}<h4>One PE by itself (pe/)</h4>${grp(true)}`;
+}
+let repShown = null;
+function renderReport() {
+  const r = freeRep || beat().report;
+  if (!r) { $("#rep").innerHTML = '<div style="padding:14px;color:var(--ink3);font-family:var(--sans)">No report open yet. The narration opens them as it goes; you can also click any file on the left.</div>'; $("#repPath").textContent = ""; return; }
+  const key = r.run + "/" + r.file, hl = freeRep ? [] : r.hl, marks = freeRep ? null : beat().marks;
+  const lines = D.blobs[runs[r.run].files[r.file]].split("\n"), view = $("#rep");
+  const kind = kindOf(r.file) === "tcl" ? "tcl" : "rep";
+  const keep = repShown === key ? view.scrollTop : 0;
+  let h = "";
+  lines.forEach((t, j) => { const on = inHl(hl, j); h += lineHtml(on ? "hl flash" : "", j + 1, t, kind, on ? marks : null); });
+  view.innerHTML = h; view.scrollTop = keep;
+  $("#repPath").textContent = key;
+  document.querySelectorAll("#tree .f.on, #tree details.cur").forEach(e => e.classList.remove("on", "cur"));
+  const det = document.querySelector(`#tree details[data-run="${CSS.escape(r.run)}"]`);
+  if (det) { det.open = true; det.classList.add("cur");
+    const a = det.querySelector(`.f[data-file="${CSS.escape(r.file)}"]`); if (a) { a.classList.add("on"); if (repShown !== key) a.scrollIntoView({ block: "nearest" }); } }
+  const target = view.querySelector(".hl");
+  if (target) scrollTo(view, target, repShown === key);
+  repShown = key;
+  $("#follow").classList.toggle("on", !freeRep);
+  $("#follow").textContent = freeRep ? "browsing freely · click to follow narration" : "following narration";
+}
+
+/* ---------- header ---------- */
+const fmt = (x, d) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+function renderScore() {
+  const tag = beat().score, el = $("#score");
+  if (!tag) { el.innerHTML = '<div class="top"><span class="fom">FoM —</span><span class="tag">no run yet</span></div><div class="bar"><u style="left:11.76%"></u></div><div class="nums">full credit: 100 or less (the black tick)</div>'; lastScore = null; return; }
+  const r = runs[tag], pw = r.switching + r.leakage;
+  const slack = `<span class="${r.met ? "ok" : "no"}">slack ${r.slack >= 0 ? "+" : "−"}${Math.abs(r.slack).toFixed(4)}${r.met ? "" : " fails"}</span>`;
+  if (r.fom === undefined) {
+    el.innerHTML = `<div class="top"><span class="fom" style="font-size:17px">one PE alone</span><span class="tag">${tag}</span></div><div class="bar"><u style="left:11.76%"></u></div><div class="nums"><span>${r.period} ns</span><span>${fmt(r.area, 0)} µm²</span><span>${r.switching.toFixed(3)} + ${r.leakage.toFixed(3)} mW</span>${slack}</div>`;
+    lastScore = null; return;
+  }
+  const f = r.fom < 100 ? r.fom.toFixed(1) : Math.round(r.fom);
+  el.innerHTML = `<div class="top"><span class="fom">FoM ${r.met ? f : "(" + f + ")"}</span><span class="tag" title="${tag}">${tag}</span></div>
+    <div class="bar${r.met ? "" : " bad"}" title="bar: FoM on a scale of 0 to 850; tick: 100, full credit"><i style="width:${lastScore === null ? 0 : Math.min(100, lastScore / 8.5)}%"></i><u style="left:11.76%"></u></div>
+    <div class="nums"><span>${r.period} ns</span><span>${fmt(r.area, 0)} µm²</span><span>${pw.toFixed(2)} mW</span>${slack}</div>`;
+  setTimeout(() => { const i = el.querySelector(".bar i"); if (i) i.style.width = Math.min(100, r.fom / 8.5) + "%"; }, 40);
+  lastScore = r.fom;
+}
+function renderHeader() {
+  $("#title h1").textContent = ver().title; $("#title .sub").textContent = ver().sub;
+  $("#jump").value = pos.v;
+  $("#prev").disabled = pos.v === 0 && pos.b === 0;
+  $("#next").disabled = pos.v === D.versions.length - 1 && pos.b === ver().beats.length - 1;
+  document.querySelectorAll("#progress .seg").forEach((s, i) => { s.firstChild.style.width = (i < pos.v ? 100 : i > pos.v ? 0 : 100 * (pos.b + 1) / ver().beats.length) + "%"; });
+}
+
+/* ---------- narration ---------- */
+let narrV = -1, lastFsKey = null;
+function chartHtml(spec) {
+  const max = Math.max(...spec.map(s => runs[s.run].fom), 100) * 1.22;
+  return `<div class="chart">${spec.map(s => { const r = runs[s.run], f = r.fom < 100 ? r.fom.toFixed(1) : Math.round(r.fom);
+    return `<div class="row${r.met ? "" : " bad"}" title="${s.run}: ${r.period} ns, ${fmt(r.area, 0)} µm², ${(r.switching + r.leakage).toFixed(2)} mW, slack ${r.slack}"><span class="lab">${esc(s.label)}</span><span class="trk"><i data-w="${100 * r.fom / max}"></i><span>${r.met ? f : "(" + f + ") fails timing"}</span></span></div>`; }).join("")}
+    <div class="ref" style="left:calc(170px + (100% - 182px) * ${100 / max})"></div><div class="reflab">dashed line: 100, full credit at or below it</div></div>`;
+}
+function renderNarration() {
+  const el = $("#right");
+  if (narrV !== pos.v) {
+    el.innerHTML = `<h2>${esc(ver().title)}</h2><p class="vsub">${esc(ver().sub)}</p>` + ver().beats.map((b, i) => {
+      let h = b.html; if (b.chart) h = h.replace(/<pre>\u0000chart<\/pre>/, chartHtml(b.chart));
+      const figs = (b.figs || []).map(f => `<figure><img src="${f.src}" alt=""><figcaption>${esc(f.cap)}</figcaption></figure>`).join("");
+      const w = [];
+      if (b.code && b.code.fresh && b.code.hl.length) w.push(`<b>code</b> ${b.code.file}:${b.code.hl[0][0] + 1}`);
+      if (b.report && b.report.fresh) w.push(`<b>report</b> ${b.report.run}/${b.report.file}${b.report.hl.length ? ":" + (b.report.hl[0][0] + 1) : ""}`);
+      return `<div class="beat future" data-i="${i}">${h}${figs}${w.length ? `<div class="where">${w.join(" · ")}</div>` : ""}</div>`;
+    }).join("") + `<div id="hint"></div>`;
+    el.scrollTop = 0; narrV = pos.v;
+  }
+  el.querySelectorAll(".beat").forEach((d, i) => {
+    const was = d.className; d.className = "beat " + (i < pos.b ? "past" : i === pos.b ? "cur" : "future");
+    if (i === pos.b && was !== d.className) d.querySelectorAll(".chart i").forEach(b => { b.style.width = 0; b.nextElementSibling.style.left = 0;
+      setTimeout(() => { b.style.width = b.dataset.w + "%"; b.nextElementSibling.style.left = b.dataset.w + "%"; }, 40); });
+  });
+  const last = pos.b === ver().beats.length - 1, end = last && pos.v === D.versions.length - 1;
+  $("#hint").innerHTML = end ? "End. <kbd>←</kbd> to go back, or pick a version at the top." : last ? `<kbd>→</kbd> next: <b>${esc(D.versions[pos.v + 1].title)}</b>` : "<kbd>→</kbd> or <kbd>space</kbd> for the next step · <kbd>←</kbd> back";
+  const cur = el.querySelector(".beat.cur");
+  if (cur) el.scrollTo({ top: Math.max(0, cur.offsetTop - el.clientHeight * 0.25), behavior: "smooth" });
+}
+
+/* ---------- navigation ---------- */
+function layout() {
+  const b = beat(), c = b.code && b.code.fresh, r = b.report && b.report.fresh;
+  const g = c && r ? [1, 1] : r ? [0.7, 1.5] : c ? [1.6, 0.75] : null;
+  if (g) { $("#codePane").style.flexGrow = g[0]; $("#repPane").style.flexGrow = g[1]; }
+}
+function render(animate) {
+  const fsKey = pos.v + ":" + beat().fs;
+  layout(); renderHeader(); renderScore(); renderNarration(); renderCode(animate && fsKey !== lastFsKey); renderReport();
+  lastFsKey = fsKey;
+  try { history.replaceState(null, "", "#" + ver().id + "." + (pos.b + 1)); } catch (e) {}
+}
+function go(v, b, animate) {
+  v = Math.max(0, Math.min(D.versions.length - 1, v));
+  b = Math.max(0, Math.min(D.versions[v].beats.length - 1, b));
+  pos = { v, b }; userTab = null; freeRep = null; render(animate);
+}
+function next() { if (pos.b < ver().beats.length - 1) go(pos.v, pos.b + 1, true); else if (pos.v < D.versions.length - 1) go(pos.v + 1, 0, true); }
+function back() { if (pos.b > 0) go(pos.v, pos.b - 1, false); else if (pos.v > 0) go(pos.v - 1, D.versions[pos.v - 1].beats.length - 1, false); }
+
+$("#next").onclick = next; $("#prev").onclick = back;
+$("#jump").innerHTML = D.versions.map((v, i) => `<option value="${i}">${esc(v.title)}</option>`).join("");
+$("#jump").onchange = e => { go(+e.target.value, 0, false); e.target.blur(); };
+$("#progress").innerHTML = D.versions.map((v, i) => `<div class="seg" data-v="${i}" style="flex:${v.beats.length}" title="${esc(v.title)}"><i></i></div>`).join("");
+$("#progress").onclick = e => { const s = e.target.closest(".seg"); if (s) go(+s.dataset.v, 0, false); };
+$("#tabs").onclick = e => {
+  const t = e.target.closest(".tab");
+  if (t) { userTab = t.dataset.f === (beat().code && beat().code.file) ? null : t.dataset.f; renderCode(false); }
+  else if (e.target.id === "difft") { showDiff = !showDiff; shown.file = null; renderCode(false); }
+};
+$("#tree").onclick = e => { const a = e.target.closest(".f"); if (a) { freeRep = { run: a.dataset.run, file: a.dataset.file }; renderReport(); } };
+$("#follow").onclick = () => { freeRep = null; renderReport(); };
+$("#right").onclick = e => { const b = e.target.closest(".beat"); if (b && !window.getSelection().toString()) go(pos.v, +b.dataset.i, false); };
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); back(); }
+  else if (e.key === "Home") go(0, 0, false);
+  else if (e.key === "End") go(D.versions.length - 1, 1e9, false);
+});
+buildTree();
+(function start() {
+  const m = /^#([\w-]+)\.(\d+)$/.exec(location.hash), v = m ? D.versions.findIndex(x => x.id === m[1]) : -1;
+  go(v >= 0 ? v : 0, m && v >= 0 ? +m[2] - 1 : 0, false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sat Nov 28 03:37:15 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/part2/unoptimized_verilog/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         1761
+Number of nets:                        143944
+Number of cells:                       127141
+Number of combinational cells:         125072
+Number of sequential cells:              2051
+Number of macros/black boxes:               0
+Number of buf/inv:                      17726
+Number of references:                      51
+
+Combinational area:             176717.632493
+Buf/Inv area:                    10003.196051
+Noncombinational area:           10815.294340
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                187532.926834
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  ---------------------
+top                               187532.9268    100.0     567.1120    539.7140  0.0000  top
+g_pe[0].u_pe                       12166.3081      6.5   11143.0060   1023.3020  0.0000  processing_element_15
+g_pe[10].u_pe                      11618.8800      6.2   10994.5780    624.3020  0.0000  processing_element_5
+g_pe[11].u_pe                      11675.8040      6.2   11034.7440    641.0600  0.0000  processing_element_4
+g_pe[12].u_pe                      11641.7561      6.2   10989.7900    651.9660  0.0000  processing_element_3
+g_pe[13].u_pe                      11623.4021      6.2   11020.3800    603.0220  0.0000  processing_element_2
+g_pe[14].u_pe                      11644.1501      6.2   10993.2480    650.9020  0.0000  processing_element_1
+g_pe[15].u_pe                      11660.1101      6.2   11072.2500    587.8600  0.0000  processing_element_0
+g_pe[1].u_pe                       11560.8921      6.2   10994.0460    566.8460  0.0000  processing_element_14
+g_pe[2].u_pe                       11534.8241      6.2   10953.6140    581.2100  0.0000  processing_element_13
+g_pe[3].u_pe                       11619.6780      6.2   11010.8040    608.8740  0.0000  processing_element_12
+g_pe[4].u_pe                       11617.2840      6.2   11007.6120    609.6720  0.0000  processing_element_11
+g_pe[5].u_pe                       11539.0801      6.2   10934.9940    604.0860  0.0000  processing_element_10
+g_pe[6].u_pe                       11587.7580      6.2   10940.3140    647.4440  0.0000  processing_element_9
+g_pe[7].u_pe                       11673.4101      6.2   11017.7200    655.6900  0.0000  processing_element_8
+g_pe[8].u_pe                       11658.2481      6.2   11042.9900    615.2580  0.0000  processing_element_7
+g_pe[9].u_pe                       11604.5161      6.2   11000.4300    604.0860  0.0000  processing_element_6
+--------------------------------  -----------  -------  -----------  ----------  ------  ---------------------
+Total                                                   176717.6325  10815.2943  0.0000
+
+1

@@ -1,0 +1,60 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 22:24:29 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: u_controller/cur_reg[count][1]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_controller/state_reg[0]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  u_controller/cur_reg[count][1]/CK (DFFR_X1)           0.0000     0.0000 r
+  u_controller/cur_reg[count][1]/QN (DFFR_X1)           0.0642     0.0642 r
+  U385/ZN (AND3_X1)                                     0.0695     0.1337 r
+  U387/ZN (AND2_X1)                                     0.0635     0.1972 r
+  U392/ZN (NAND2_X1)                                    0.0570     0.2541 f
+  U399/ZN (NOR2_X1)                                     0.0838     0.3380 r
+  U405/ZN (NAND3_X1)                                    0.0518     0.3897 f
+  U406/ZN (NAND2_X1)                                    0.0416     0.4313 r
+  U27/ZN (OAI211_X1)                                    0.0476     0.4789 f
+  U28/ZN (AOI21_X2)                                     0.4578     0.9367 r
+  U365/ZN (INV_X1)                                      0.1289     1.0656 f
+  U356/ZN (NAND2_X1)                                    0.0647     1.1303 r
+  U627/Z (MUX2_X1)                                      0.0733     1.2035 f
+  u_controller/state_reg[0]/D (DFFR_X1)                 0.0069     1.2104 f
+  data arrival time                                                1.2104
+
+  clock clk (rise edge)                                 1.2600     1.2600
+  clock network delay (ideal)                           0.0000     1.2600
+  u_controller/state_reg[0]/CK (DFFR_X1)                0.0000     1.2600 r
+  library setup time                                   -0.0421     1.2179
+  data required time                                               1.2179
+  --------------------------------------------------------------------------
+  data required time                                               1.2179
+  data arrival time                                               -1.2104
+  --------------------------------------------------------------------------
+  slack (MET)                                                      0.0075
+
+
+1

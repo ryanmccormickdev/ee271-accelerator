@@ -1,0 +1,1131 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 20
+Design : processing_element
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 20:26:12 2026
+****************************************
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG129_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2393/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U4116/Z (BUF_X2)                       0.0488     1.3093 f
+  U7796/ZN (OAI21_X1)                    0.0485     1.3578 r
+  U7798/ZN (XNOR2_X1)                    0.0581     1.4159 r
+  U7799/ZN (NAND2_X1)                    0.0266     1.4425 f
+  U7808/ZN (NAND2_X1)                    0.0247     1.4673 r
+  clk_r_REG129_S3/D (DFF_X1)             0.0073     1.4745 r
+  data arrival time                                 1.4745
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG129_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0316     1.1684
+  data required time                                1.1684
+  -----------------------------------------------------------
+  data required time                                1.1684
+  data arrival time                                -1.4745
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3061
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG117_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5256/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2339/ZN (XNOR2_X1)                    0.0577     1.4223 r
+  U5266/ZN (OAI211_X1)                   0.0341     1.4564 f
+  clk_r_REG117_S3/D (DFF_X1)             0.0069     1.4634 f
+  data arrival time                                 1.4634
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG117_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0425     1.1575
+  data required time                                1.1575
+  -----------------------------------------------------------
+  data required time                                1.1575
+  data arrival time                                -1.4634
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3059
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG127_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5245/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2341/ZN (XNOR2_X1)                    0.0577     1.4223 r
+  U5253/ZN (OAI211_X1)                   0.0341     1.4564 f
+  clk_r_REG127_S3/D (DFF_X1)             0.0069     1.4634 f
+  data arrival time                                 1.4634
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG127_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0425     1.1575
+  data required time                                1.1575
+  -----------------------------------------------------------
+  data required time                                1.1575
+  data arrival time                                -1.4634
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3059
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG115_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5292/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2345/ZN (XNOR2_X1)                    0.0577     1.4223 r
+  U5299/ZN (OAI211_X1)                   0.0341     1.4564 f
+  clk_r_REG115_S3/D (DFF_X1)             0.0069     1.4634 f
+  data arrival time                                 1.4634
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG115_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0425     1.1575
+  data required time                                1.1575
+  -----------------------------------------------------------
+  data required time                                1.1575
+  data arrival time                                -1.4634
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3059
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG114_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5277/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2343/ZN (XNOR2_X1)                    0.0577     1.4223 r
+  U5285/ZN (OAI211_X1)                   0.0341     1.4564 f
+  clk_r_REG114_S3/D (DFF_X1)             0.0069     1.4634 f
+  data arrival time                                 1.4634
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG114_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0425     1.1575
+  data required time                                1.1575
+  -----------------------------------------------------------
+  data required time                                1.1575
+  data arrival time                                -1.4634
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3059
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG118_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5269/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2337/ZN (XNOR2_X1)                    0.0577     1.4223 r
+  U5274/ZN (OAI211_X1)                   0.0341     1.4564 f
+  clk_r_REG118_S3/D (DFF_X1)             0.0069     1.4634 f
+  data arrival time                                 1.4634
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG118_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0425     1.1575
+  data required time                                1.1575
+  -----------------------------------------------------------
+  data required time                                1.1575
+  data arrival time                                -1.4634
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3059
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG124_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5234/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2333/ZN (XNOR2_X1)                    0.0577     1.4223 r
+  U5242/ZN (OAI211_X1)                   0.0341     1.4564 f
+  clk_r_REG124_S3/D (DFF_X1)             0.0069     1.4633 f
+  data arrival time                                 1.4633
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG124_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0425     1.1575
+  data required time                                1.1575
+  -----------------------------------------------------------
+  data required time                                1.1575
+  data arrival time                                -1.4633
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3059
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG119_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1698/Z (BUF_X2)                       0.0470     0.2477 r
+  U3065/Z (BUF_X4)                       0.0633     0.3110 r
+  U3152/ZN (XNOR2_X1)                    0.0763     0.3873 r
+  U3760/ZN (OAI22_X1)                    0.0411     0.4283 f
+  U3781/S (FA_X1)                        0.1353     0.5636 r
+  U3783/S (FA_X1)                        0.1169     0.6805 f
+  U3809/CO (FA_X1)                       0.0881     0.7687 f
+  U3815/S (FA_X1)                        0.1315     0.9002 r
+  U3844/S (FA_X1)                        0.1106     1.0107 f
+  U3811/ZN (OR2_X2)                      0.0558     1.0665 f
+  U4117/ZN (NAND2_X1)                    0.0375     1.1040 r
+  U4300/ZN (OAI21_X1)                    0.0331     1.1371 f
+  U2289/ZN (NAND2_X1)                    0.0317     1.1688 r
+  U2288/ZN (AND2_X2)                     0.0611     1.2299 r
+  U5121/ZN (INV_X1)                      0.0431     1.2730 f
+  U5122/ZN (AOI21_X1)                    0.0440     1.3170 r
+  U5123/ZN (OAI21_X1)                    0.0355     1.3525 f
+  U5125/ZN (XNOR2_X1)                    0.0524     1.4049 f
+  U5126/ZN (NAND2_X1)                    0.0261     1.4310 r
+  U5131/ZN (NAND3_X1)                    0.0266     1.4576 f
+  clk_r_REG119_S3/D (DFF_X1)             0.0069     1.4646 f
+  data arrival time                                 1.4646
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG119_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0409     1.1591
+  data required time                                1.1591
+  -----------------------------------------------------------
+  data required time                                1.1591
+  data arrival time                                -1.4646
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3054
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG113_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2393/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U4116/Z (BUF_X2)                       0.0488     1.3093 f
+  U4314/ZN (OAI21_X1)                    0.0485     1.3578 r
+  U4337/ZN (XNOR2_X1)                    0.0581     1.4159 r
+  U4338/ZN (NAND2_X1)                    0.0266     1.4425 f
+  U1999/ZN (NAND2_X1)                    0.0240     1.4666 r
+  clk_r_REG113_S3/D (DFF_X1)             0.0073     1.4738 r
+  data arrival time                                 1.4738
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG113_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0316     1.1684
+  data required time                                1.1684
+  -----------------------------------------------------------
+  data required time                                1.1684
+  data arrival time                                -1.4738
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3054
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG128_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5160/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2349/ZN (XNOR2_X1)                    0.0582     1.4228 r
+  U5179/ZN (OAI211_X1)                   0.0315     1.4544 f
+  clk_r_REG128_S3/D (DFF_X1)             0.0069     1.4613 f
+  data arrival time                                 1.4613
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG128_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0429     1.1571
+  data required time                                1.1571
+  -----------------------------------------------------------
+  data required time                                1.1571
+  data arrival time                                -1.4613
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3042
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG123_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1748/Z (BUF_X2)                       0.0573     0.2579 r
+  U2681/ZN (XNOR2_X1)                    0.0733     0.3312 r
+  U2775/ZN (OAI22_X1)                    0.0408     0.3720 f
+  U2823/S (FA_X1)                        0.1351     0.5070 r
+  U2863/S (FA_X1)                        0.1221     0.6291 f
+  U2788/ZN (NAND2_X1)                    0.0340     0.6631 r
+  U1626/ZN (NAND3_X1)                    0.0356     0.6987 f
+  U2998/CO (FA_X1)                       0.0872     0.7859 f
+  U2908/S (FA_X1)                        0.1315     0.9174 r
+  U2952/S (FA_X1)                        0.1166     1.0340 f
+  U2316/ZN (NOR2_X1)                     0.0425     1.0765 r
+  U3734/ZN (OAI21_X1)                    0.0309     1.1074 f
+  U3737/ZN (AOI21_X1)                    0.0473     1.1547 r
+  U3745/ZN (OAI21_X1)                    0.0379     1.1926 f
+  U2394/ZN (AOI21_X1)                    0.0709     1.2635 r
+  U1934/Z (BUF_X2)                       0.0490     1.3125 r
+  U5074/ZN (OAI21_X1)                    0.0336     1.3461 f
+  U5076/ZN (XNOR2_X1)                    0.0557     1.4019 f
+  U5077/ZN (NAND2_X1)                    0.0262     1.4280 r
+  U5084/ZN (NAND3_X1)                    0.0282     1.4562 f
+  clk_r_REG123_S3/D (DFF_X1)             0.0069     1.4631 f
+  data arrival time                                 1.4631
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG123_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0410     1.1590
+  data required time                                1.1590
+  -----------------------------------------------------------
+  data required time                                1.1590
+  data arrival time                                -1.4631
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3041
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG131_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1748/Z (BUF_X2)                       0.0573     0.2579 r
+  U2681/ZN (XNOR2_X1)                    0.0733     0.3312 r
+  U2775/ZN (OAI22_X1)                    0.0408     0.3720 f
+  U2823/S (FA_X1)                        0.1351     0.5070 r
+  U2863/S (FA_X1)                        0.1221     0.6291 f
+  U2788/ZN (NAND2_X1)                    0.0340     0.6631 r
+  U1626/ZN (NAND3_X1)                    0.0356     0.6987 f
+  U2998/CO (FA_X1)                       0.0872     0.7859 f
+  U2908/S (FA_X1)                        0.1315     0.9174 r
+  U2952/S (FA_X1)                        0.1166     1.0340 f
+  U2316/ZN (NOR2_X1)                     0.0425     1.0765 r
+  U3734/ZN (OAI21_X1)                    0.0309     1.1074 f
+  U3737/ZN (AOI21_X1)                    0.0473     1.1547 r
+  U3745/ZN (OAI21_X1)                    0.0379     1.1926 f
+  U2393/ZN (AOI21_X1)                    0.0709     1.2635 r
+  U4867/Z (BUF_X2)                       0.0551     1.3185 r
+  U5053/ZN (OAI21_X1)                    0.0365     1.3550 f
+  U5055/ZN (XNOR2_X1)                    0.0521     1.4071 f
+  U5056/ZN (NAND2_X1)                    0.0263     1.4334 r
+  U1995/ZN (NAND2_X1)                    0.0223     1.4557 f
+  clk_r_REG131_S3/D (DFF_X2)             0.0069     1.4625 f
+  data arrival time                                 1.4625
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG131_S3/CK (DFF_X2)            0.0000     1.2000 r
+  library setup time                    -0.0416     1.1584
+  data required time                                1.1584
+  -----------------------------------------------------------
+  data required time                                1.1584
+  data arrival time                                -1.4625
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3041
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG116_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U5118/Z (BUF_X2)                       0.0515     1.3120 f
+  U5304/ZN (OAI21_X1)                    0.0525     1.3646 r
+  U2347/ZN (XNOR2_X1)                    0.0581     1.4227 r
+  U5310/ZN (OAI211_X1)                   0.0315     1.4543 f
+  clk_r_REG116_S3/D (DFF_X1)             0.0069     1.4612 f
+  data arrival time                                 1.4612
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG116_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0429     1.1571
+  data required time                                1.1571
+  -----------------------------------------------------------
+  data required time                                1.1571
+  data arrival time                                -1.4612
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3041
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG133_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1748/Z (BUF_X2)                       0.0573     0.2579 r
+  U2681/ZN (XNOR2_X1)                    0.0733     0.3312 r
+  U2775/ZN (OAI22_X1)                    0.0408     0.3720 f
+  U2823/S (FA_X1)                        0.1351     0.5070 r
+  U2863/S (FA_X1)                        0.1221     0.6291 f
+  U2788/ZN (NAND2_X1)                    0.0340     0.6631 r
+  U1626/ZN (NAND3_X1)                    0.0356     0.6987 f
+  U2998/CO (FA_X1)                       0.0872     0.7859 f
+  U2908/S (FA_X1)                        0.1315     0.9174 r
+  U2952/S (FA_X1)                        0.1166     1.0340 f
+  U2316/ZN (NOR2_X1)                     0.0425     1.0765 r
+  U3734/ZN (OAI21_X1)                    0.0309     1.1074 f
+  U3737/ZN (AOI21_X1)                    0.0473     1.1547 r
+  U3745/ZN (OAI21_X1)                    0.0379     1.1926 f
+  U2393/ZN (AOI21_X1)                    0.0709     1.2635 r
+  U4116/Z (BUF_X2)                       0.0560     1.3195 r
+  U5198/ZN (OAI21_X1)                    0.0367     1.3562 f
+  U5200/Z (XOR2_X1)                      0.0642     1.4204 f
+  U5212/ZN (OAI21_X1)                    0.0421     1.4625 r
+  clk_r_REG133_S3/D (DFF_X1)             0.0073     1.4698 r
+  data arrival time                                 1.4698
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG133_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0340     1.1660
+  data required time                                1.1660
+  -----------------------------------------------------------
+  data required time                                1.1660
+  data arrival time                                -1.4698
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3038
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG122_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1748/Z (BUF_X2)                       0.0573     0.2579 r
+  U2681/ZN (XNOR2_X1)                    0.0733     0.3312 r
+  U2775/ZN (OAI22_X1)                    0.0408     0.3720 f
+  U2823/S (FA_X1)                        0.1351     0.5070 r
+  U2863/S (FA_X1)                        0.1221     0.6291 f
+  U2788/ZN (NAND2_X1)                    0.0340     0.6631 r
+  U1626/ZN (NAND3_X1)                    0.0356     0.6987 f
+  U2998/CO (FA_X1)                       0.0872     0.7859 f
+  U2908/S (FA_X1)                        0.1315     0.9174 r
+  U2952/S (FA_X1)                        0.1166     1.0340 f
+  U2316/ZN (NOR2_X1)                     0.0425     1.0765 r
+  U3734/ZN (OAI21_X1)                    0.0309     1.1074 f
+  U3737/ZN (AOI21_X1)                    0.0473     1.1547 r
+  U3745/ZN (OAI21_X1)                    0.0379     1.1926 f
+  U2393/ZN (AOI21_X1)                    0.0709     1.2635 r
+  U4116/Z (BUF_X2)                       0.0560     1.3195 r
+  U5141/ZN (OAI21_X1)                    0.0367     1.3562 f
+  U5143/Z (XOR2_X1)                      0.0642     1.4204 f
+  U5154/ZN (OAI21_X1)                    0.0421     1.4625 r
+  clk_r_REG122_S3/D (DFF_X1)             0.0073     1.4698 r
+  data arrival time                                 1.4698
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG122_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0340     1.1660
+  data required time                                1.1660
+  -----------------------------------------------------------
+  data required time                                1.1660
+  data arrival time                                -1.4698
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3038
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG134_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1748/Z (BUF_X2)                       0.0573     0.2579 r
+  U2681/ZN (XNOR2_X1)                    0.0733     0.3312 r
+  U2775/ZN (OAI22_X1)                    0.0408     0.3720 f
+  U2823/S (FA_X1)                        0.1351     0.5070 r
+  U2863/S (FA_X1)                        0.1221     0.6291 f
+  U2788/ZN (NAND2_X1)                    0.0340     0.6631 r
+  U1626/ZN (NAND3_X1)                    0.0356     0.6987 f
+  U2998/CO (FA_X1)                       0.0872     0.7859 f
+  U2908/S (FA_X1)                        0.1315     0.9174 r
+  U2952/S (FA_X1)                        0.1166     1.0340 f
+  U2316/ZN (NOR2_X1)                     0.0425     1.0765 r
+  U3734/ZN (OAI21_X1)                    0.0309     1.1074 f
+  U3737/ZN (AOI21_X1)                    0.0473     1.1547 r
+  U3745/ZN (OAI21_X1)                    0.0379     1.1926 f
+  U2393/ZN (AOI21_X1)                    0.0709     1.2635 r
+  U4867/Z (BUF_X2)                       0.0551     1.3185 r
+  U5216/ZN (OAI21_X1)                    0.0365     1.3551 f
+  U5219/Z (XOR2_X1)                      0.0645     1.4196 f
+  U5225/ZN (OAI21_X1)                    0.0421     1.4617 r
+  clk_r_REG134_S3/D (DFF_X1)             0.0073     1.4690 r
+  data arrival time                                 1.4690
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG134_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0340     1.1660
+  data required time                                1.1660
+  -----------------------------------------------------------
+  data required time                                1.1660
+  data arrival time                                -1.4690
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3030
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG111_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2420/Z (BUF_X1)                       0.0447     0.1381 r
+  U2606/ZN (NAND2_X1)                    0.0305     0.1686 f
+  U2607/ZN (NAND2_X1)                    0.0320     0.2006 r
+  U1748/Z (BUF_X2)                       0.0573     0.2579 r
+  U2681/ZN (XNOR2_X1)                    0.0733     0.3312 r
+  U2775/ZN (OAI22_X1)                    0.0408     0.3720 f
+  U2823/S (FA_X1)                        0.1351     0.5070 r
+  U2863/S (FA_X1)                        0.1221     0.6291 f
+  U2788/ZN (NAND2_X1)                    0.0340     0.6631 r
+  U1626/ZN (NAND3_X1)                    0.0356     0.6987 f
+  U2998/CO (FA_X1)                       0.0872     0.7859 f
+  U2908/S (FA_X1)                        0.1315     0.9174 r
+  U2952/S (FA_X1)                        0.1166     1.0340 f
+  U2316/ZN (NOR2_X1)                     0.0425     1.0765 r
+  U3734/ZN (OAI21_X1)                    0.0309     1.1074 f
+  U3737/ZN (AOI21_X1)                    0.0473     1.1547 r
+  U3745/ZN (OAI21_X1)                    0.0379     1.1926 f
+  U2393/ZN (AOI21_X1)                    0.0709     1.2635 r
+  U4867/Z (BUF_X2)                       0.0551     1.3185 r
+  U5184/ZN (OAI21_X1)                    0.0365     1.3551 f
+  U5186/Z (XOR2_X1)                      0.0645     1.4196 f
+  U5195/ZN (OAI21_X1)                    0.0421     1.4617 r
+  clk_r_REG111_S3/D (DFF_X1)             0.0073     1.4690 r
+  data arrival time                                 1.4690
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG111_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0340     1.1660
+  data required time                                1.1660
+  -----------------------------------------------------------
+  data required time                                1.1660
+  data arrival time                                -1.4690
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3030
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG126_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U1934/Z (BUF_X2)                       0.0451     1.3056 f
+  U3814/ZN (OAI21_X1)                    0.0465     1.3522 r
+  U3846/ZN (XNOR2_X1)                    0.0581     1.4102 r
+  U3847/ZN (NAND2_X1)                    0.0267     1.4369 f
+  U4115/ZN (NAND3_X1)                    0.0263     1.4632 r
+  clk_r_REG126_S3/D (DFF_X1)             0.0073     1.4705 r
+  data arrival time                                 1.4705
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG126_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0323     1.1677
+  data required time                                1.1677
+  -----------------------------------------------------------
+  data required time                                1.1677
+  data arrival time                                -1.4705
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3028
+
+
+  Startpoint: clk_r_REG337_S2
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG125_S3
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG337_S2/CK (DFF_X1)            0.0000     0.0000 r
+  clk_r_REG337_S2/Q (DFF_X1)             0.0934     0.0934 r
+  U2330/Z (BUF_X1)                       0.0423     0.1356 r
+  U2669/ZN (NAND2_X1)                    0.0284     0.1641 f
+  U2168/ZN (NAND2_X1)                    0.0380     0.2021 r
+  U2165/Z (BUF_X2)                       0.0646     0.2667 r
+  U2852/ZN (XNOR2_X1)                    0.0771     0.3437 r
+  U1623/ZN (OAI21_X1)                    0.0354     0.3791 f
+  U2902/CO (FA_X1)                       0.0873     0.4664 f
+  U2879/CO (FA_X1)                       0.0905     0.5568 f
+  U2877/S (FA_X1)                        0.1493     0.7061 r
+  U2878/ZN (INV_X1)                      0.0246     0.7307 f
+  U2904/ZN (NAND2_X1)                    0.0247     0.7554 r
+  U2905/ZN (NAND2_X1)                    0.0254     0.7808 f
+  U2907/ZN (NAND2_X1)                    0.0283     0.8091 r
+  U2999/S (FA_X1)                        0.1097     0.9188 f
+  U3000/S (FA_X1)                        0.1348     1.0535 r
+  U3732/ZN (NAND2_X1)                    0.0310     1.0845 f
+  U3734/ZN (OAI21_X1)                    0.0543     1.1388 r
+  U3737/ZN (AOI21_X1)                    0.0346     1.1734 f
+  U3745/ZN (OAI21_X1)                    0.0525     1.2259 r
+  U2394/ZN (AOI21_X1)                    0.0347     1.2606 f
+  U1934/Z (BUF_X2)                       0.0451     1.3056 f
+  U5089/ZN (OAI21_X1)                    0.0465     1.3522 r
+  U5091/ZN (XNOR2_X1)                    0.0581     1.4102 r
+  U5092/ZN (NAND2_X1)                    0.0267     1.4369 f
+  U5117/ZN (NAND3_X1)                    0.0263     1.4632 r
+  clk_r_REG125_S3/D (DFF_X1)             0.0073     1.4705 r
+  data arrival time                                 1.4705
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG125_S3/CK (DFF_X1)            0.0000     1.2000 r
+  library setup time                    -0.0323     1.1677
+  data required time                                1.1677
+  -----------------------------------------------------------
+  data required time                                1.1677
+  data arrival time                                -1.4705
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3028
+
+
+  Startpoint: clk_r_REG349_S1
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_r_REG91_S10
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  processing_element 1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (rise edge)                  0.0000     0.0000
+  clock network delay (ideal)            0.0000     0.0000
+  clk_r_REG349_S1/CK (DFFR_X1)           0.0000     0.0000 r
+  clk_r_REG349_S1/Q (DFFR_X1)            0.1100     0.1100 r
+  U5619/ZN (OR2_X2)                      0.0654     0.1754 r
+  U5639/ZN (INV_X1)                      0.0676     0.2430 f
+  U1603/ZN (AND2_X2)                     0.0704     0.3133 f
+  U5879/ZN (INV_X1)                      0.0359     0.3493 r
+  U5881/ZN (AOI21_X1)                    0.0278     0.3770 f
+  U5882/ZN (OR3_X2)                      0.0934     0.4704 f
+  U6471/ZN (AND2_X1)                     0.0394     0.5098 f
+  U1604/ZN (OR3_X2)                      0.0658     0.5757 f
+  U6472/ZN (OR4_X2)                      0.1199     0.6956 f
+  U6491/ZN (NAND2_X1)                    0.0364     0.7320 r
+  U6492/ZN (INV_X1)                      0.0220     0.7540 f
+  U6493/ZN (AOI21_X1)                    0.0512     0.8052 r
+  U6494/ZN (OAI21_X1)                    0.0387     0.8439 f
+  U6502/ZN (AOI21_X1)                    0.0419     0.8858 r
+  U6503/ZN (OAI21_X1)                    0.0413     0.9271 f
+  U2352/ZN (AOI21_X1)                    0.0480     0.9751 r
+  U7471/ZN (INV_X1)                      0.0392     1.0142 f
+  U7576/ZN (AOI21_X1)                    0.0581     1.0723 r
+  U7577/ZN (INV_X1)                      0.0369     1.1092 f
+  U2368/ZN (AOI21_X2)                    0.0587     1.1679 r
+  U7644/ZN (OAI21_X1)                    0.0329     1.2009 f
+  U2367/ZN (AOI21_X1)                    0.0502     1.2511 r
+  U7659/ZN (OAI21_X1)                    0.0344     1.2855 f
+  U7662/ZN (XNOR2_X1)                    0.0548     1.3403 f
+  U7663/ZN (NAND2_X1)                    0.0263     1.3666 r
+  U7665/ZN (NAND2_X1)                    0.0242     1.3908 f
+  U7666/Z (MUX2_X1)                      0.0634     1.4542 f
+  clk_r_REG91_S10/D (DFFR_X1)            0.0069     1.4611 f
+  data arrival time                                 1.4611
+
+  clock clk (rise edge)                  1.2000     1.2000
+  clock network delay (ideal)            0.0000     1.2000
+  clk_r_REG91_S10/CK (DFFR_X1)           0.0000     1.2000 r
+  library setup time                    -0.0412     1.1588
+  data required time                                1.1588
+  -----------------------------------------------------------
+  data required time                                1.1588
+  data arrival time                                -1.4611
+  -----------------------------------------------------------
+  slack (VIOLATED)                                 -0.3023
+
+
+1

@@ -1,0 +1,351 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+Warning: Design has unannotated black box outputs. (PWR-428)
+ 
+****************************************
+Report : power
+        -net
+        -analysis_effort low
+        -nworst 300
+        -sort_mode net_switching_power
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 22:24:59 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/pe-s6_isolate-l3-t1.2/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+
+  Attributes
+  ----------
+      a  -  Switching activity information annotated on net
+      d  -  Default switching activity information on net
+
+                             Total      Static   Toggle   Switching
+Net                          Net Load   Prob.    Rate     Power      Attrs
+--------------------------------------------------------------------------------
+u_controller/net6708236       95.310    0.242    0.7695     44.3729  
+inst_exec_begins             158.330    0.057    0.0766      7.3383  d
+pe_inst_valid                118.558    0.427    0.0669      4.7966  d
+n451                          91.813    0.550    0.0706      3.9191  d
+vector_data[25]               31.411    0.487    0.1899      3.6095  
+vector_data[9]                31.411    0.493    0.1856      3.5266  
+vector_data[24]               31.411    0.502    0.1855      3.5257  
+vector_data[26]               31.411    0.496    0.1855      3.5252  
+vector_data[29]               31.411    0.499    0.1847      3.5091  
+vector_data[13]               31.411    0.495    0.1843      3.5031  
+vector_data[31]               31.411    0.506    0.1840      3.4958  
+vector_data[27]               31.411    0.493    0.1832      3.4820  
+vector_data[17]               31.411    0.491    0.1830      3.4774  
+vector_data[10]               31.411    0.495    0.1828      3.4732  
+vector_data[28]               31.411    0.502    0.1825      3.4681  
+vector_data[12]               31.411    0.500    0.1819      3.4576  
+vector_data[8]                31.411    0.502    0.1816      3.4516  
+vector_data[15]               31.411    0.500    0.1810      3.4401  
+vector_data[11]               31.411    0.490    0.1807      3.4345  
+vector_data[30]               31.411    0.507    0.1807      3.4332  
+vector_data[14]               31.411    0.504    0.1794      3.4083  
+vector_data[16]               31.411    0.505    0.1788      3.3973  
+vector_data[22]               31.411    0.508    0.1783      3.3881  
+vector_data[1]                31.411    0.491    0.1776      3.3752  
+vector_data[23]               31.411    0.505    0.1773      3.3701  
+vector_data[18]               31.411    0.497    0.1772      3.3673  
+vector_data[21]               31.411    0.498    0.1771      3.3655  
+vector_data[20]               31.411    0.498    0.1759      3.3420  
+vector_data[19]               31.411    0.500    0.1757      3.3397  
+vector_data[0]                31.411    0.509    0.1734      3.2955  
+vector_data[7]                31.411    0.509    0.1734      3.2946  
+vector_data[6]                31.411    0.512    0.1724      3.2762  
+vector_data[2]                31.411    0.494    0.1721      3.2707  
+vector_data[4]                31.411    0.497    0.1710      3.2491  
+vector_data[5]                31.411    0.497    0.1706      3.2426  
+vector_data[3]                31.411    0.507    0.1703      3.2357  
+n299                          18.177    0.630    0.2048      2.2523  
+u_controller/net6708230       41.696    0.027    0.0863      2.1763  
+pe_inst[value][1]            117.729    0.193    0.0304      2.1650  d
+pe_inst[value][0]            122.410    0.177    0.0289      2.1399  d
+n452                          44.777    0.450    0.0706      1.9113  d
+n353                           8.283    0.461    0.3693      1.8505  
+opd_valid                     44.996    0.427    0.0669      1.8205  d
+n315                          41.794    0.312    0.0685      1.7325  
+n300                          19.591    0.158    0.1423      1.6868  
+pe_inst[opcode][0]            87.772    0.196    0.0314      1.6668  d
+opd_inst[value][1]            77.844    0.214    0.0331      1.5582  d
+u_controller/cur[count][0]     6.703    0.233    0.3667      1.4871  d
+opd_inst[mode][1]             77.242    0.206    0.0318      1.4839  d
+n342                          42.675    0.229    0.0565      1.4595  
+opd_inst[value][0]            76.673    0.196    0.0310      1.4381  d
+opd_inst[mode][0]             77.512    0.183    0.0296      1.3891  d
+pe_inst[value][4]             74.982    0.175    0.0283      1.2822  d
+n305                          18.834    0.169    0.1121      1.2778  
+pe_inst[value][3]             74.982    0.181    0.0280      1.2712  d
+n357                           8.203    0.273    0.2521      1.2514  
+n343                          42.675    0.113    0.0450      1.1625  
+n361                          14.439    0.876    0.1315      1.1491  
+n354                           5.483    0.643    0.3128      1.0374  
+n367                          33.390    0.324    0.0508      1.0255  d
+n249                          21.719    0.943    0.0766      1.0066  d
+buf_inst[memb_offset][0]       8.549    0.226    0.1853      0.9584  d
+n453                          50.699    0.193    0.0304      0.9323  d
+opd_inst[opcode][0]           45.467    0.196    0.0314      0.8635  d
+n330                           9.378    0.679    0.1520      0.8621  
+n328                           9.378    0.667    0.1491      0.8459  
+n344                           9.378    0.670    0.1483      0.8417  
+opd_inst[opcode][1]           45.467    0.194    0.0306      0.8408  d
+opd_inst[value][4]            45.467    0.194    0.0305      0.8381  d
+n332                           9.378    0.670    0.1474      0.8364  
+n338                           9.378    0.674    0.1474      0.8362  
+n340                           9.378    0.665    0.1466      0.8318  
+n334                           9.378    0.671    0.1464      0.8308  
+n336                           9.378    0.672    0.1458      0.8271  
+n355                           5.483    0.753    0.2349      0.7791  
+n316                          43.556    0.030    0.0288      0.7582  
+n406                          36.543    0.778    0.0340      0.7513  d
+pe_inst[value][2]             43.284    0.181    0.0284      0.7440  d
+buf_inst[mema_offset][0]       6.528    0.219    0.1875      0.7406  d
+pe_inst[opcode][1]            43.284    0.176    0.0277      0.7243  d
+u_buffer/memb_q[0]             6.891    0.205    0.1671      0.6967  d
+n366                          36.178    0.844    0.0311      0.6807  
+n360                           5.874    0.187    0.1872      0.6653  
+u_controller/N8                2.307    0.646    0.4665      0.6511  
+n407                           9.387    0.765    0.1115      0.6331  d
+n429                           5.971    0.795    0.1671      0.6036  d
+n358                           5.483    0.826    0.1763      0.5848  
+n303                          19.393    0.957    0.0497      0.5837  
+opd_inst[value][2]            31.021    0.200    0.0309      0.5796  d
+u_controller/N10               2.307    0.479    0.4095      0.5715  
+n304                          19.332    0.658    0.0487      0.5697  
+opd_inst[value][3]            30.559    0.200    0.0304      0.5620  d
+u_controller/cur[count][1]     4.559    0.233    0.2016      0.5560  d
+n269                           2.211    0.406    0.4087      0.5467  
+u_buffer/memb_q[1]             8.587    0.207    0.0998      0.5184  d
+n277                           4.459    0.408    0.1845      0.4976  
+n281                           4.459    0.409    0.1845      0.4976  
+n306                           4.459    0.417    0.1844      0.4975  
+n297                           4.459    0.423    0.1838      0.4958  
+n273                           4.459    0.416    0.1836      0.4952  
+pe_inst[mode][1]              28.029    0.187    0.0292      0.4945  d
+n293                           4.459    0.411    0.1825      0.4923  
+n289                           4.459    0.414    0.1812      0.4889  
+n285                           4.459    0.420    0.1811      0.4886  
+u_controller/N11               2.307    0.429    0.3452      0.4817  
+pe_inst[mode][0]              28.029    0.165    0.0272      0.4604  d
+u_controller/state[0]          9.832    0.472    0.0744      0.4427  d
+n352                           9.221    0.543    0.0709      0.3958  d
+u_controller/N12               2.307    0.313    0.2700      0.3768  
+u_controller/N13               2.307    0.364    0.2637      0.3680  
+u_buffer/mem1_word[8]          7.021    0.500    0.0794      0.3371  d
+n347                           5.483    0.908    0.1007      0.3340  
+u_buffer/mem1_word[9]          6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[10]         6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[11]         6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[12]         6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[13]         6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[14]         6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[15]         6.844    0.500    0.0794      0.3286  d
+u_buffer/mem1_word[16]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[17]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[18]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[19]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[20]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[21]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[22]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[23]         6.833    0.500    0.0794      0.3281  d
+u_buffer/mem1_word[25]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[26]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[27]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[28]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[29]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[30]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[31]         6.819    0.500    0.0794      0.3274  d
+u_buffer/mem1_word[24]         6.642    0.500    0.0794      0.3189  d
+u_buffer/mem1_word[0]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[1]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[2]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[3]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[4]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[5]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[6]          6.541    0.500    0.0794      0.3141  d
+u_buffer/mem1_word[7]          6.541    0.500    0.0794      0.3141  d
+n419                           4.637    0.775    0.1117      0.3133  d
+n148                           2.282    0.746    0.2231      0.3080  d
+buf_inst[mema_offset][2]       6.515    0.226    0.0745      0.2935  d
+buf_inst[memb_offset][2]       6.610    0.236    0.0733      0.2932  d
+n443                           1.316    0.767    0.3667      0.2919  d
+u_controller/N15               2.307    0.325    0.2059      0.2873  
+u_controller/N14               2.307    0.247    0.2050      0.2861  
+n132                           2.230    0.658    0.2119      0.2859  
+u_instruction_memory/program_counter[0]   6.800 0.449 0.0694    0.2856 d
+n85                            2.230    0.670    0.2110      0.2847  
+n346                           4.402    0.097    0.1052      0.2801  
+n413                           6.168    0.551    0.0694      0.2590  d
+n275                           2.274    0.612    0.1684      0.2317  
+n301                           2.274    0.606    0.1672      0.2301  
+n271                           2.274    0.607    0.1663      0.2288  
+n279                           2.274    0.614    0.1657      0.2280  
+n295                           2.274    0.599    0.1657      0.2280  
+n291                           2.274    0.610    0.1656      0.2279  
+n287                           2.274    0.609    0.1651      0.2272  
+n283                           2.274    0.600    0.1644      0.2262  
+u_controller/N17               2.307    0.294    0.1613      0.2251  
+u_controller/N16               2.307    0.203    0.1564      0.2183  
+n411                          11.526    0.901    0.0305      0.2128  
+n434                           4.388    0.766    0.0792      0.2103  d
+u_controller/N58               1.530    0.369    0.2263      0.2095  
+u_controller/N59               1.530    0.254    0.2231      0.2066  d
+u_buffer/mode_q[1]            11.027    0.195    0.0305      0.2038  d
+n319                           6.518    0.859    0.0512      0.2020  
+u_controller/N55               2.700    0.238    0.1197      0.1955  
+n348                           5.162    0.449    0.0626      0.1955  
+n30                            4.649    0.556    0.0690      0.1939  d
+n18                            4.031    0.253    0.0795      0.1938  
+n16                            4.029    0.731    0.0791      0.1928  
+n437                           4.340    0.764    0.0733      0.1925  d
+n250                           4.488    0.550    0.0706      0.1916  d
+n368                           6.988    0.952    0.0440      0.1862  
+n362                           2.230    0.131    0.1376      0.1857  
+u_controller/N19               2.307    0.269    0.1315      0.1836  
+n410                           6.612    0.762    0.0455      0.1821  d
+buf_inst[mema_offset][4]       6.515    0.232    0.0460      0.1813  d
+n146                           2.282    0.746    0.1311      0.1810  d
+n383                           6.988    0.955    0.0428      0.1809  
+n425                          11.526    0.898    0.0259      0.1807  
+u_controller/cur[count][4]     5.291    0.228    0.0563      0.1803  d
+n349                           4.546    0.946    0.0648      0.1782  
+n254                          11.526    0.902    0.0255      0.1779  
+n408                          11.526    0.898    0.0253      0.1765  
+n248                           4.538    0.807    0.0640      0.1757  
+u_controller/N18               2.307    0.179    0.1255      0.1751  
+n82                            2.282    0.754    0.1250      0.1725  d
+n129                           2.282    0.743    0.1248      0.1723  d
+n253                          11.526    0.904    0.0247      0.1721  
+n444                           1.380    0.767    0.2016      0.1683  d
+u_controller/N9                2.307    0.769    0.1189      0.1659  d
+n270                           2.282    0.231    0.1189      0.1641  d
+u_controller/cur[count][2]     2.290    0.233    0.1183      0.1640  d
+u_controller/N20               2.307    0.280    0.1165      0.1625  
+u_buffer/wr_addr_pipe[0]       1.530    0.199    0.1691      0.1566  d
+n416                           6.612    0.764    0.0383      0.1533  d
+n421                           4.637    0.771    0.0545      0.1529  d
+n409                          11.526    0.908    0.0218      0.1520  
+n435                           6.612    0.764    0.0366      0.1466  d
+u_controller/cur[count][10]    6.922    0.217    0.0349      0.1463  d
+buf_inst[mema_offset][10]      6.515    0.237    0.0371      0.1462  d
+buf_inst[mema_offset][6]       6.515    0.228    0.0371      0.1461  d
+n417                           6.612    0.768    0.0365      0.1458  d
+u_controller/N22               2.307    0.509    0.1029      0.1436  
+buf_inst[mema_offset][8]       6.515    0.223    0.0364      0.1433  d
+buf_inst[mema_offset][14]      6.515    0.230    0.0361      0.1422  d
+u_buffer/wr_addr_pipe[16]      1.530    0.179    0.1529      0.1415  d
+buf_inst[mema_offset][12]      6.515    0.224    0.0355      0.1400  d
+n364                           4.523    0.676    0.0508      0.1389  d
+n436                           6.612    0.783    0.0342      0.1369  d
+u_controller/N74               1.530    0.178    0.1461      0.1353  
+n318                           6.518    0.963    0.0338      0.1333  
+u_controller/N90               1.530    0.168    0.1405      0.1301  
+buf_inst[mode][1]              6.241    0.222    0.0340      0.1283  d
+u_buffer/wr_addr_pipe[32]      1.530    0.162    0.1376      0.1274  d
+n365                           2.274    0.802    0.0925      0.1273  
+buf_inst[mema_offset][1]       1.825    0.225    0.1117      0.1233  d
+buf_inst[mode][0]              6.183    0.206    0.0326      0.1218  d
+u_controller/N60               1.530    0.254    0.1311      0.1214  d
+buf_inst[memb_offset][4]       4.388    0.238    0.0455      0.1208  d
+n145                           2.282    0.744    0.0863      0.1191  d
+n78                            2.230    0.772    0.0882      0.1189  
+u_buffer/mode_q[0]             6.764    0.186    0.0289      0.1182  d
+n424                           4.637    0.756    0.0415      0.1165  d
+n126                           2.230    0.756    0.0863      0.1165  
+u_controller/N91               1.530    0.246    0.1250      0.1157  d
+u_controller/N75               1.530    0.257    0.1248      0.1156  d
+n454                           1.530    0.314    0.1243      0.1151  
+n128                           2.191    0.125    0.0855      0.1134  
+u_controller/cur[count][3]     2.337    0.234    0.0792      0.1120  d
+n402                           2.274    0.495    0.0793      0.1091  
+n350                           2.230    0.070    0.0806      0.1087  
+inst[buf_instruction][mema_offset][0]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][2]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][4]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][6]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][8]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][10]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][12]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][14]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][15]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][0]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][2]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][4]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][6]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][8]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][10]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][12]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][14]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][memb_offset][15]   2.239 0.500 0.0794    0.1075 d
+inst[buf_instruction][mema_offset][1]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][mema_offset][3]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][mema_offset][5]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][mema_offset][7]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][mema_offset][9]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][mema_offset][11]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][mema_offset][13]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][1]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][3]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][5]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][7]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][9]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][11]   2.211 0.500 0.0794    0.1062 d
+inst[buf_instruction][memb_offset][13]   2.211 0.500 0.0794    0.1062 d
+n399                           2.290    0.732    0.0766      0.1061  
+n427                           4.637    0.759    0.0378      0.1061  d
+n81                            2.191    0.111    0.0796      0.1056  
+n400                           2.211    0.249    0.0785      0.1050  
+buf_inst[mema_offset][15]      4.975    0.224    0.0349      0.1049  d
+inst[count][1]                 2.181    0.500    0.0794      0.1047  d
+inst[count][2]                 2.181    0.500    0.0794      0.1047  d
+inst[count][3]                 2.181    0.500    0.0794      0.1047  d
+inst[count][4]                 2.181    0.500    0.0794      0.1047  d
+inst[count][5]                 2.181    0.500    0.0794      0.1047  d
+inst[count][6]                 2.181    0.500    0.0794      0.1047  d
+inst[count][7]                 2.181    0.500    0.0794      0.1047  d
+inst[count][8]                 2.181    0.500    0.0794      0.1047  d
+inst[count][9]                 2.181    0.500    0.0794      0.1047  d
+inst[count][10]                2.181    0.500    0.0794      0.1047  d
+inst[count][11]                2.181    0.500    0.0794      0.1047  d
+inst[count][12]                2.181    0.500    0.0794      0.1047  d
+inst[count][13]                2.181    0.500    0.0794      0.1047  d
+inst[count][14]                2.181    0.500    0.0794      0.1047  d
+inst[count][15]                2.181    0.500    0.0794      0.1047  d
+buf_inst[memb_offset][1]       1.530    0.235    0.1115      0.1032  d
+n433                           4.637    0.767    0.0365      0.1023  d
+buf_inst[memb_offset][6]       4.388    0.236    0.0383      0.1017  d
+inst[count][0]                 2.111    0.500    0.0794      0.1014  d
+n263                           2.239    0.470    0.0748      0.1013  
+n272                           2.089    0.500    0.0794      0.1003  d
+n276                           2.089    0.500    0.0794      0.1003  d
+n280                           2.089    0.500    0.0794      0.1003  d
+n284                           2.089    0.500    0.0794      0.1003  d
+n288                           2.089    0.500    0.0794      0.1003  d
+--------------------------------------------------------------------------------
+Total (300 nets)                                           274.1961 uW
+1

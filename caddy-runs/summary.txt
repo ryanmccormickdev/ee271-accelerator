@@ -1,0 +1,19 @@
+s1_base-p16-t1.5 | 56 min | slack (MET) 0.0000 | area 187730.298826 | dynamic 120.9234 mW | leakage 3.9828 mW
+s4_mult-p16-t1.5 | 53 min | slack (VIOLATED) -0.2373 | area 170989.056340 | dynamic 96.0124 mW | leakage 3.7293 mW | FoM 341 (switching 39.62 + leakage 3.73 mW)
+s2_pipeline-p16-t1.5 | 138 min | slack (VIOLATED) -0.1732 | area 235404.413752 | dynamic 155.2165 mW | leakage 5.3044 mW | FoM 820 (switching 70.37 + leakage 5.30 mW)
+s4_mult-p16-t1.0 | 55 min | slack (VIOLATED) -0.5418 | area 182140.042408 | dynamic 161.8080 mW | leakage 3.8878 mW | FoM 209 (switching 59.50 + leakage 3.89 mW)
+s3_rnd-p16-t1.5 | 87 min | slack (VIOLATED) -0.0640 | area 230508.949524 | dynamic 172.3132 mW | leakage 4.9720 mW | FoM 788 (switching 69.22 + leakage 4.97 mW)
+s4_mult-p16-t0.8 | 140 min | slack (VIOLATED) -1.0623 | area 168093.114380 | dynamic 186.0449 mW | leakage 3.6712 mW | FoM 149 (switching 78.15 + leakage 3.67 mW)
+s5_local-p16-t1.0-l3 | 42 min | slack (VIOLATED) -0.6590 | area 170008.845899 | dynamic 152.2967 mW | leakage 3.6687 mW | FoM 196 (switching 59.86 + leakage 3.67 mW)
+s6_isolate-p16-t1.25-l3-bu | 0 min | FAILED: Error:  Unable to open /home/users/ryanmdev/ee271-p2/build/caddy/chip-s6_isolate-p16-t1.25-l3-bu/synth/FreePDK_45nm/vector_decoder-verilog.pvl for writing: No such file or directory (VER-196) Error: C
+s6_isolate-p64-t1.25-l3-bu | 0 min | FAILED: Error:  Unable to open /home/users/ryanmdev/ee271-p2/build/caddy/chip-s6_isolate-p64-t1.25-l3-bu/synth/FreePDK_45nm/vector_decoder-verilog.pvl for writing: No such file or directory (VER-196) Error: C
+s6_isolate-p16-t1.25-l3-bu | 18 min | slack (MET) 0.0112 | area 201130.845909 | switching 23.427 + leakage 4.238 mW | FoM 168
+s6_isolate-p64-t1.25-l3-bu | 77 min | slack (MET) 0.0112 | area 800030.377542 | switching 94.714 + leakage 16.863 mW | FoM 112
+s8_valid-p16-t1.24-l3-bu | 14 min | slack (MET) 0.0099 | area 200594.589973 | switching 1.984 + leakage 4.307 mW | FoM 38
+s8_valid-p64-t1.24-l3-bu | 34 min | slack (MET) 0.0099 | area 798372.665790 | switching 10.190 + leakage 17.166 mW | FoM 27
+s5_local-p16-t1.3-l3-bu | 10 min | slack (MET) 0.0045 | area 194796.853830 | switching 44.927 + leakage 4.085 mW | FoM 316
+s8_valid-p16-t1.26-l3-bu-gate | 9 min | slack (MET) 0.0075 | area 191725.617924 | switching 6.873 + leakage 4.096 mW | FoM 65
+s4_mult-p16-t2.2-l2-bu | 9 min | slack (MET) 0.0125 | area 194161.912892 | switching 28.830 + leakage 4.074 mW | FoM 710
+final-p16-t1.26 | 70 min | slack (VIOLATED) -0.0183 | area 195015.771872 | dynamic 55.1577 mW | leakage 4.2001 mW | FoM 37 (switching 2.00 + leakage 4.20 mW)
+final-p16-t1.24 | 23 min | slack (MET) 0.0301 | area 201734.133825 | dynamic 62.2381 mW | leakage 4.3032 mW | FoM 40 (switching 2.41 + leakage 4.30 mW)
+final-p16-t1.25-g0.04 | 9 min | slack (MET) 0.0066 | area 201735.995825 | dynamic 61.7802 mW | leakage 4.3052 mW | FoM 45 (switching 3.02 + leakage 4.31 mW)

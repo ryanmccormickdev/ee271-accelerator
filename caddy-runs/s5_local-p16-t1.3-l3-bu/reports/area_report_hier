@@ -1,0 +1,59 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 22:13:29 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/pe-s6_isolate-l3-t1.2/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         1881
+Number of nets:                        133074
+Number of cells:                       119191
+Number of combinational cells:         110052
+Number of sequential cells:              9121
+Number of macros/black boxes:               0
+Number of buf/inv:                      12029
+Number of references:                      31
+
+Combinational area:             150397.198066
+Buf/Inv area:                     7240.254012
+Noncombinational area:           44399.655764
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                194796.853830
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  -----------------------
+top                               194796.8538    100.0     445.5500    924.6160  0.0000  top
+g_pe[0].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[10].u_pe                      12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[11].u_pe                      12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[12].u_pe                      12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[13].u_pe                      12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[14].u_pe                      12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[15].u_pe                      12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[1].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[2].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[3].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[4].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[5].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[6].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[7].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[8].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+g_pe[9].u_pe                       12089.1680      6.2    9371.9780   2717.1900  0.0000  processing_element_LAT3
+--------------------------------  -----------  -------  -----------  ----------  ------  -----------------------
+Total                                                   150397.1981  44399.6558  0.0000
+
+1

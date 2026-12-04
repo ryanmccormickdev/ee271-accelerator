@@ -1,0 +1,18 @@
+ 
+****************************************
+check_design summary:
+Version:     S-2021.06-SP5-4
+Date:        Sun Nov 29 20:38:21 2026
+****************************************
+
+                   Name                                            Total
+--------------------------------------------------------------------------------
+Cells                                                               2
+    Connected to power or ground (LINT-32)                          2
+--------------------------------------------------------------------------------
+
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_out_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_acc_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+1

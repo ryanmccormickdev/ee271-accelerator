@@ -1,0 +1,107 @@
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort high
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 20:16:40 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/pe-s6_isolate-l3-t1.2/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+top                                    9.48e+04 2.88e+05 1.69e+07 4.00e+05 100.0
+  u_buffer/u_matrix_mem (array_DW2048_NW65536_AW16)  152.626    0.000    0.000  152.626   0.0
+  u_buffer/u_vector_mem (array_DW32_NW16384_AW14)   10.469    0.000    0.000   10.469   0.0
+  u_buffer/u_output_mem (array_DW2048_NW65536_AW16_INITIALIZE_MEMORY1)    0.000    0.000    0.000    0.000   0.0
+  u_instruction_memory/u_instruction_memory (array_DW63_NW128_AW7)    6.103    0.000    0.000    6.103   0.0
+  g_pe[63].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[62].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[61].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[60].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[59].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[58].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[57].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.20e+03   1.6
+  g_pe[56].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[55].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[54].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[53].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[52].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[51].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[50].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[49].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[48].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[47].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[46].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.20e+03   1.6
+  g_pe[45].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[44].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[43].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.21e+03   1.6
+  g_pe[42].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[41].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[40].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[39].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[38].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[37].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[36].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[35].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[34].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[33].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[32].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[31].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.22e+03   1.6
+  g_pe[30].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.21e+03   1.6
+  g_pe[29].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.22e+03   1.6
+  g_pe[28].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[27].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[26].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[25].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[24].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.20e+03   1.6
+  g_pe[23].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[22].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.22e+03   1.6
+  g_pe[21].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.22e+03   1.6
+  g_pe[20].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[19].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.21e+03   1.6
+  g_pe[18].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[17].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[16].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.20e+03   1.6
+  g_pe[15].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[14].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[13].u_pe (processing_element_LAT3) 1.48e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[12].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[11].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.22e+03   1.6
+  g_pe[10].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[9].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[8].u_pe (processing_element_LAT3) 1.47e+03 4.50e+03 2.63e+05 6.23e+03   1.6
+  g_pe[7].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[6].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[5].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.22e+03   1.6
+  g_pe[4].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[3].u_pe (processing_element_LAT3) 1.47e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[2].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+  g_pe[1].u_pe (processing_element_LAT3) 1.46e+03 4.48e+03 2.63e+05 6.21e+03   1.6
+  g_pe[0].u_pe (processing_element_LAT3) 1.47e+03 4.49e+03 2.63e+05 6.23e+03   1.6
+1

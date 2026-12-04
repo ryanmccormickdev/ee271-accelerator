@@ -1,0 +1,30 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Sun Nov 29 00:55:30 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/ryanmdev/ee271-p2/build/caddy/s4_mult-p16-t0.8/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         1966
+Number of nets:                        124257
+Number of cells:                       110908
+Number of combinational cells:         106181
+Number of sequential cells:              4697
+Number of macros/black boxes:               0
+Number of buf/inv:                      14415
+Number of references:                      55
+
+Combinational area:             144425.764164
+Buf/Inv area:                     8959.944014
+Noncombinational area:           23667.350216
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                168093.114380
+Total area:                 undefined
+1
