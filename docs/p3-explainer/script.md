@@ -65,6 +65,23 @@ Two rules. A run counts only if it **meets timing** (worst slack is 0 or more) a
 
 Notice the exponent. Area and power enter once. Time enters to the power 2.3. Making the time 10% shorter is worth 0.9^2.3 = 0.785, a 21.5% better score. So the clock period is the first thing to pull on.
 ---
+@code controller.sv "always_ff @(posedge clk, negedge rst_n) begin" #2 +8
+@mark "cur"
+**Where do the cycle counts come from?** Not from synthesis. Synthesis only builds the chip; it never runs it, so no synthesis file has a cycle count in it. The cycles come from **simulation**: the staff's three equivalence tests run your RTL on a real program, one instruction after another through this controller, and count clock cycles until the program is used up and the chip has gone quiet.
+
+The three tests multiply a matrix by a vector: INT8 a 1024 × 1024 matrix, INT16 512 × 512, INT32 256 × 256.
+
+You can count the cycles by hand (Lecture 00, section 6). The PEs work through the matrix one **tile** of rows at a time. A PE holds 4 rows in INT8, 2 in INT16 and 1 in INT32, so with 16 PEs a tile is 64, 32 or 16 rows, and each test has 16 tiles (1024 ÷ 64 = 512 ÷ 32 = 256 ÷ 16 = 16). A tile costs one MAC per column plus 3 more steps (CLR, OUT, WRITE). Starting up and finishing add 8 cycles:
+
+    INT8    16 tiles × (1024 + 3) + 8   = 16,440
+    INT16   16 tiles × (512 + 3)  + 8   =  8,248
+    INT32   16 tiles × (256 + 3)  + 8   =  4,152
+    total                                 28,840
+
+The simulator reports exactly these numbers (`make eq` writes them to `build/eq/results.tsv`, and the official VCS run on caddy agrees). Because `results.txt` doesn't have them, the log writes them next to each run, in its "Cycles 8/16/32" column.
+
+Two things follow for Part 3. Changing the clock period changes T but not the cycles. And an RTL change only changes the cycles if it changes how many steps the program takes: the pipeline registers added later cost 2 cycles per test (16,440 → 16,442), and 64 PEs would cut each test to 4 tiles.
+---
 @code dc_synth.tcl "create_clock $CLK -period $CLK_PERIOD"
 @code dc_synth.tcl "compile_ultra -retime -timing_high_effort_script"
 Where do area, power and "meets timing" come from? From **synthesis**: a program (Design Compiler) reads the RTL and replaces it with small ready-made circuits called **cells** (a NAND, a full adder, a flip-flop) from a library. The staff's script `dc_synth.tcl` drives it. It is the last tab above the code.
@@ -83,9 +100,9 @@ That `macros/array.sv` is a module with ports and nothing inside. So in synthesi
 @score base-p16-t2.0
 **Run 0** (row 0 of the log): the Part 2 design at the handout's 2.0 ns. Its folder is `base-p16-t2.0`, and `results.txt` is the whole result in eight lines: the period, an error flag, the worst slack, the power table's Total row, leakage, and the area.
 
-Work the score by hand:
+Work the score by hand. The cycles are the simulation counts from the "Where do the cycle counts come from?" step above; everything else is in this file:
 
-    cycles  16,440 + 8,248 + 4,152        = 28,840
+    cycles  16,440 + 8,248 + 4,152        = 28,840   (from simulation)
     time    28,840 × 2.0 ns               = 57,680 ns
     power   39.725 + 3.837 mW             = 43.56 mW   (switching + leakage)
     FoM     57,680^2.3 × 182,295 × 43.56 × 10^-15
