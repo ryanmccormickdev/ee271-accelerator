@@ -135,6 +135,19 @@ to right.
 Read address 0 against the matrix: 1, 3, −2, 0 is column 0 of rows 0 to 3. PE 0
 owns lanes 0 and 1. PE 1 owns lanes 2 and 3.
 
+Two things to hold on to about a MEM0 word:
+
+- **A row of the memory holds a column of the matrix.** "Row" means two
+  different things here. One address of MEM0 (one row of the table above) is
+  one *column* of one tile, one element for each lane. The test lays the
+  matrix out this way when it fills MEM0; the chip never rearranges it.
+- **The word's size never changes.** A memory is fixed hardware: MEM0's word
+  is always `PE_COUNT` × 32 bits (64 here, 512 on the real chip). The mode
+  changes how those bits are cut into elements, so it changes how many
+  elements one word holds. Each PE's 32 bits hold 4 elements in INT8, 2 in
+  INT16 and 1 in INT32. With 2 PEs that's 8, 4 or 2 rows per tile; with 16
+  PEs, 64, 32 or 16.
+
 **MEM1 holds the vector.** Its words are always 32 bits, so in INT16 mode one
 word holds two elements. **Here the order is the opposite of MEM0: the first
 element goes in the lowest bits.** The elements are packed by counting up from

@@ -19,8 +19,11 @@ so that you can point at any cycle and say what each box is doing and why.
 
 ## 1. `top.sv` is the block diagram
 
-Open `top.sv` next to lecture 01's drawing of the chip. Lines 3 to 11 are the
-port list: `clk`, `rst_n`, and the 7-bit `instruction_count`. Lines 13 to 57
+Open `top.sv` next to lecture 01's drawing of the chip, repeated here:
+
+![The chip as four boxes; each bus has a slash with its width, and the four one-bit wires have none. instruction_memory outputs inst (63 bits) and inst_valid to the controller, and receives advance_pointer from the controller's inst_exec_begins. The controller outputs pe_inst (9 bits) and pe_inst_valid to the processing elements, and buf_inst (36 bits) and buf_inst_valid to the buffer. The buffer outputs matrix_data (512 bits) to the PEs' matrix_input and vector_data (32 bits) to the PEs' vector_input. The 16 processing elements' vector_output, side by side, returns as the 512-bit output_data into the buffer. Labels: instruction_memory and controller are control, the buffer is memory, the processing elements are datapath.](fig/01/chip.svg)
+
+Lines 3 to 11 are the port list: `clk`, `rst_n`, and the 7-bit `instruction_count`. Lines 13 to 57
 are the drawing, as text:
 
 ```systemverilog
@@ -86,8 +89,8 @@ ten named wires and plugs them into three instances.
 - One line has different names on its two sides:
   `.advance_pointer(inst_exec_begins)`. The instruction memory's port
   `advance_pointer` is connected to the wire `inst_exec_begins`, which the
-  controller drives. That is lecture 01's wire with a different name at each
-  end.
+  controller drives. It is the one wire in the drawing whose two ends have
+  different names.
 
 The staff wrote the first block, down to the instruction memory. Everything
 after `// START IMPLEMENTATION` is yours.
@@ -166,8 +169,8 @@ and PE 0 owns the first lanes.
 The same slice of `output_data` is connected to the PE's `vector_output`. An
 output connected to a slice means that PE drives those 32 wires of the bus,
 and nobody else does. Sixteen PEs each drive their own 32, and together they
-make all 512 bits. That is how lecture 01's "the PEs' outputs, side by side"
-is built.
+make all 512 bits. That is how the drawing's 512-bit `output_data`, the PEs'
+outputs side by side, is built.
 
 > **✏️ Sketch 1 ★ / ✍️ Write 1: the stamp.** Draw three PE boxes (0, 1 and
 > 15) with their slices, and copy the `generate` block beside them. Arrows:
@@ -193,8 +196,18 @@ That is every line of `top.sv`.
 
 ## 4. One instruction, three cycles
 
-Before the full table, follow a single step through the chip: the first MAC
-of tile 0, which is the first of instruction 1's three repetitions.
+Here is the test program again, with the short names this lecture uses:
+
+| short name | the instruction | runs |
+|---|---|---|
+| CLR | `NOP \| CLR INT16 \| 1 0 0` | once: every accumulator = 0 |
+| MAC | `READ INT16 0 0 \| MAC INT16 \| 3 1 1` | three times: columns 0, 1, 2 |
+| OUT | `NOP \| OUT INT16 \| 1 0 0` | once: accumulators to outputs |
+| WRITE | `WRITE 0 \| NOP INT16 \| 1 0 0` | once: outputs to MEM2 address 0 |
+| tile 1's CLR, MAC, OUT, WRITE | the same four, with `READ INT16 3 0` and `WRITE 1` | |
+
+Before the full table, follow a single step through the chip: the MAC
+instruction's 1st time, the first MAC of tile 0.
 
 | cycle | where it is | what happens |
 |---|---|---|
@@ -203,8 +216,9 @@ of tile 0, which is the first of instruction 1's three repetitions.
 | 9 | the accumulators | The accumulator registers show the new sums: 2, 6, −4, 0. |
 
 Three cycles, and two one-cycle delays make them. On the way from the buffer
-to the PEs: the memories (lecture 03's read rule) and `pe_inst` (lecture 02's
-delay register). After the PEs' arithmetic: the accumulators, which are
+to the PEs: the memories (lecture 03's read rule: a memory's word comes out
+one cycle after its address goes in) and `pe_inst` (lecture 02's delay
+register, which copies the PE half one cycle late). After the PEs' arithmetic: the accumulators, which are
 registers. Lecture 06 shows their code; for now take it that an accumulator
 shows a MAC's result one cycle after the MAC.
 
@@ -214,12 +228,12 @@ the second `READ`. Here is tile 0 with one row per step:
 
 | step | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|
-| instruction 0: `NOP \| CLR` | buffer | PEs | result | | | | |
-| instruction 1, 1st time: `READ \| MAC` | | buffer | PEs | result | | | |
-| instruction 1, 2nd time | | | buffer | PEs | result | | |
-| instruction 1, 3rd time | | | | buffer | PEs | result | |
-| instruction 2: `NOP \| OUT` | | | | | buffer | PEs | result |
-| instruction 3: `WRITE \| NOP` | | | | | | buffer | PEs, and MEM2 is written |
+| CLR: `NOP \| CLR` | buffer | PEs | result | | | | |
+| MAC, 1st time: `READ 0 0 \| MAC` | | buffer | PEs | result | | | |
+| MAC, 2nd time: `READ 1 1 \| MAC` | | | buffer | PEs | result | | |
+| MAC, 3rd time: `READ 2 2 \| MAC` | | | | buffer | PEs | result | |
+| OUT: `NOP \| OUT` | | | | | buffer | PEs | result |
+| WRITE: `WRITE 0 \| NOP` | | | | | | buffer | PEs, and MEM2 is written |
 
 Read a column: in cycle 9 the buffer is on the third `READ`, the PEs are on
 the second MAC, and the first MAC's sum has just appeared. Three steps are in
@@ -233,9 +247,10 @@ more work. It is the first cycle in which the register shows the answer.)
 Each step takes more than one cycle to get through, but a new step starts
 every cycle, so the chip still finishes one step per cycle.
 
-Look at the last row too. Instruction 3's `WRITE` is in the buffer in cycle
-11, the same cycle instruction 2's `OUT` is in the PEs. That is the collision
-lecture 03's `wr_pending` solves by writing one cycle later.
+Look at the last row too. WRITE's buffer half is in the buffer in cycle 11,
+the same cycle OUT's PE half is in the PEs. The WRITE wants to store the
+outputs, but OUT is only making them in that cycle. That is the collision
+lecture 03's `wr_pending` register solves: it writes MEM2 one cycle later.
 
 ## 5. The whole run
 
@@ -246,8 +261,8 @@ this cycle".
 | cycle | `buf_inst` | `pe_inst` | `matrix_data` | `vector_data` | accumulators | `output_data` | what just happened |
 |---|---|---|---|---|---|---|---|
 | 0–4 | | | | | 0, 0, 0, 0 | 0, 0, 0, 0 | `rst_n` is 0: every register is held at its reset value |
-| 5 | | | | | 0, 0, 0, 0 | 0, 0, 0, 0 | reset is over; instruction 0 is waiting on `inst` |
-| 6 | NOP | | | | 0, 0, 0, 0 | 0, 0, 0, 0 | the controller has taken instruction 0 |
+| 5 | | | | | 0, 0, 0, 0 | 0, 0, 0, 0 | reset is over; CLR is waiting on `inst` |
+| 6 | NOP | | | | 0, 0, 0, 0 | 0, 0, 0, 0 | the controller has taken CLR |
 | 7 | READ 0, 0 | CLR | | | 0, 0, 0, 0 | 0, 0, 0, 0 | |
 | 8 | READ 1, 1 | MAC | 1, 3, −2, 0 | 2 | 0, 0, 0, 0 | 0, 0, 0, 0 | first MAC is computed |
 | 9 | READ 2, 2 | MAC | 2, 0, 1, −3 | −1 | 2, 6, −4, 0 | 0, 0, 0, 0 | |
@@ -268,24 +283,29 @@ this cycle".
 Things to check for yourself in the table:
 
 - **The `pe_inst` column is the `buf_inst` column one row down**, with the
-  operation each instruction pairs with it. Lecture 02's delay.
+  operation each instruction pairs with it. That is the delay register that
+  copies the PE half one cycle late (lecture 02).
 - **`matrix_data` and `vector_data` appear one row below their `READ`.**
-  Lecture 03's read rule.
-- **The accumulators change one row below each `MAC`.** The three rows 9, 10,
-  11 are the three rows of lecture 00's hand table. One row below a `CLR`
+  That is the read rule (lecture 03): a word comes out one cycle after its
+  address goes in.
+- **The accumulators change one row below each `MAC`.** Rows 9, 10 and 11
+  (2, 6, −4, 0, then 0, 6, −5, 3, then −3, 12, 7, 6) are the sums you worked
+  out by hand in lecture 00. One row below a `CLR`
   they are 0.
 - **`output_data` changes one row below `OUT`**, and that is the row where
   `wr_pending` is 1.
 - **No row is wasted between instructions.** Cycle 13 starts tile 1 directly
-  after cycle 12. That is lecture 04's `inst_exec_begins` being true during
-  the last repetition.
+  after cycle 12. That is `inst_exec_begins` (lecture 04): in the last cycle
+  of each instruction it takes the next one at the same edge.
 
 (`output_data` goes back to zeros in cycle 14, one row below tile 1's `CLR`.
 Lecture 06 shows why.)
 
 > **✏️ Sketch 2 ★: your own table.** Cover the `matrix_data`, `vector_data`
-> and accumulator columns. Using only the first two columns, lecture 00's
-> memories and the "one row below" rules, fill them in for cycles 13 to 18.
+> and accumulator columns. Using only the first two columns, the memories and
+> the "one row below" rules, fill them in for cycles 13 to 18. The memories:
+> MEM0 addresses 3, 4 and 5 hold 2, −1, 0, 0, then 2, 4, 0, 0, then 2, 0, 0, 0;
+> the vector is v[0] = 2, v[1] = −1, v[2] = 3.
 
 ## 6. Counting the cycles
 
@@ -391,8 +411,8 @@ last instruction?", the answer is "one meaningless MAC, then it idles".
    `matrix_data[2047:2016]`. Nothing in `top.sv` is edited: the widths and the
    `for` all follow the macros.
 3. Three: `g_x[0].u_pe`, `g_x[1].u_pe`, `g_x[2].u_pe`.
-4. The buffer is handling instruction 3 (`WRITE 0`). The PEs are handling
-   instruction 2's PE half (`OUT`).
+4. The buffer is handling WRITE (`WRITE 0 | NOP`). The PEs are handling OUT's
+   PE half.
 5. v[1] = −1, in cycle 15 (`pe_inst` is MAC and `vector_data` is −1). The
    result shows in cycle 16: 2, −6, 0, 0.
 6. 10 rows at 4 rows per tile is 3 tiles. 3 × (3 + 3) + 8 = 26.

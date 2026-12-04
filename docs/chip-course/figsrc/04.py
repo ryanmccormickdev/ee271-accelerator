@@ -29,15 +29,15 @@ def op(d, text, at_Y):
     return b
 
 
-# real trace: instruction 1 repeating three times (cycles 6..10 of the example run)
+# real trace: the MAC instruction repeating three times (cycles 6..10 of the example run)
 timing("04", "rep-timing", {"signal": [
     {"name": "cycle", "wave": "=====", "data": ["6", "7", "8", "9", "10"]},
     {"name": "clk", "wave": "p...."},
-    {"name": "cur holds instruction", "wave": "34..5", "data": ["0", "1", "2"]},
+    {"name": "cur holds", "wave": "34..5", "data": ["CLR", "MAC", "OUT"]},
     {"name": "cur.count", "wave": "3456.", "data": ["0", "2", "1", "0"]},
     {"name": "cur.buf_instruction.mema_offset", "wave": "3.456", "data": ["0", "1", "2", "0"]},
     {"name": "cur.buf_instruction.memb_offset", "wave": "3.456", "data": ["0", "1", "2", "0"]},
-]})
+], "config": {"hscale": 1.5}})
 
 # the state diagram
 with fig("04", "state-diagram") as d:
@@ -149,13 +149,13 @@ timing("04", "tile0-timing", {"signal": [
     {"name": "cycle", "wave": "========", "data": ["5", "6", "7", "8", "9", "10", "11", "12"]},
     {"name": "clk", "wave": "p......."},
     {"name": "state", "wave": "34......", "data": ["IDLE", "EXECUTING"]},
-    {"name": "cur holds instruction", "wave": "234..567", "data": ["—", "0", "1", "2", "3", "4"]},
+    {"name": "cur holds", "wave": "234..567", "data": ["—", "CLR", "MAC", "OUT", "WRITE", "tile 1 CLR"]},
     {"name": "cur.count", "wave": "3.4563..", "data": ["0", "2", "1", "0", "0"]},
     {"name": "last_rep", "wave": "010.1..."},
     {"name": "inst_exec_begins", "wave": "1.0.1..."},
     {"name": "program_counter", "wave": "345..678", "data": ["0", "1", "2", "3", "4", "5"]},
-    {"name": "inst shows instruction", "wave": "345..678", "data": ["0", "1", "2", "3", "4", "5"]},
-]})
+    {"name": "inst shows", "wave": "345..678", "data": ["CLR", "MAC", "OUT", "WRITE", "tile 1 CLR", "tile 1 MAC"]},
+], "config": {"hscale": 2}})
 
 # the instruction memory
 with fig("04", "imem") as d:
