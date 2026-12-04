@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><title>design_check · s8_valid-p64-t1.24-l3-bu/reports</title><style>
+:root { --bg:#fdfdfc; --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0; --link:#1a5fb4; --hi:#f3f3ef; --num:#a0a0a5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17181a; --fg:#e6e6e3; --mute:#9a9aa0; --line:#2e3034; --link:#7fb2ff; --hi:#212327; --num:#5d5f64; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+       font:15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+main { padding:16px 24px 48px; }
+a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
+h1 { font-size:20px; margin:8px 0 12px; }
+.crumbs { font-size:14px; color:var(--mute); margin-bottom:4px; }
+.meta { color:var(--mute); font-size:13px; margin:2px 0 12px; }
+.nav { font-size:13px; margin:6px 0 12px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+.nav span { color:var(--mute); }
+ul.ls { list-style:none; padding:0; margin:0; font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+ul.ls li { padding:4px 0; border-bottom:1px solid var(--line); display:flex; gap:16px; }
+ul.ls li .nm { min-width:320px; } ul.ls li .sz { color:var(--mute); }
+pre.src { margin:0; font:12.5px/1.5 ui-monospace, Menlo, monospace; overflow-x:auto;
+          border:1px solid var(--line); border-radius:6px; background:var(--hi); padding:8px 0; counter-reset:ln; }
+pre.src span { display:block; padding-right:12px; }
+pre.src span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:4.5em;
+                       padding-right:1em; text-align:right; color:var(--num); user-select:none; }
+pre.src span:target { background:rgba(255,200,0,.25); }
+</style></head><body><main><div class=crumbs><a href='../../index.html'>caddy-runs</a> / <a href='../index.html'>s8_valid-p64-t1.24-l3-bu</a> / <a href='index.html'>reports</a> / <b>design_check</b></div><h1>design_check</h1><div class=meta>s8_valid-p64-t1.24-l3-bu/reports/design_check · 1.3 KB, 24 lines</div><div class=nav><a href='area_report_hier.html'>← area_report_hier</a> <a href='index.html'>up to folder</a> <a href='design_report.html'>design_report →</a></div><div class=nav>Same file in: <a href='../../pe/s8_valid-l3-t1.2/reports/design_check.html'>← previous run: pe/s8_valid-l3-t1.2</a> <a href='../../pe/s8_valid-l3-t1.21/reports/design_check.html'>next run →: pe/s8_valid-l3-t1.21</a></div><pre class=src><span id=L1> </span><span id=L2>****************************************</span><span id=L3>check_design summary:</span><span id=L4>Version:     S-2021.06-SP5-4</span><span id=L5>Date:        Sun Nov 29 21:44:23 2026</span><span id=L6>****************************************</span><span id=L7> </span><span id=L8>                   Name                                            Total</span><span id=L9>--------------------------------------------------------------------------------</span><span id=L10>Cells                                                               1</span><span id=L11>    Cells do not drive (LINT-1)                                     1</span><span id=L12> </span><span id=L13>Designs                                                             5</span><span id=L14>    Design has no outputs ports (LINT-25)                           1</span><span id=L15>    Black box (LINT-55)                                             4</span><span id=L16>--------------------------------------------------------------------------------</span><span id=L17> </span><span id=L18>Warning: In design &#x27;top&#x27;, cell &#x27;u_buffer/u_output_mem&#x27; does not drive any nets. (LINT-1)</span><span id=L19>Warning: Design &#x27;top&#x27; does not have any output ports. (LINT-25)</span><span id=L20>Information: Design &#x27;array_DW2048_NW65536_AW16&#x27; does not contain any cells or nets. (LINT-55)</span><span id=L21>Information: Design &#x27;array_DW32_NW16384_AW14&#x27; does not contain any cells or nets. (LINT-55)</span><span id=L22>Information: Design &#x27;array_DW2048_NW65536_AW16_INITIALIZE_MEMORY1&#x27; does not contain any cells or nets. (LINT-55)</span><span id=L23>Information: Design &#x27;array_DW63_NW128_AW7&#x27; does not contain any cells or nets. (LINT-55)</span><span id=L24>1</span></pre></main></body></html>
