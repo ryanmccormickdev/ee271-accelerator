@@ -303,6 +303,7 @@
 
 ### How many multiply-accumulates happen per repetition with 16 PEs, in each mode?
 - **Tags:** part1, simd, lanes, performance
-- **Level:** deeper
-- **Answer:** PEs × lanes: 16 × 4 = 64 in INT8, 16 × 2 = 32 in INT16 and 16 × 1 = 16 in INT32, which is also the number of rows per tile. So the INT8 equivalence test has 16 times as many products as the INT32 one (1024² against 256²) but needs only 4 times the repetitions: 16,384 MAC repetitions against 4,096, plus 3 per tile. That's the handout's "smaller bit-widths" trend: narrower numbers buy more operations per cycle on the same wires.
-- **See:** handouts/Project_Part_1.pdf#page=5, docs/oral-prep-src/verify_part1.py
+- **Level:** core
+- **Answer:** One PE does 1 MAC per cycle in INT32, 2 in INT16 and 4 in INT8: the same 32 bits of operand hold 1, 2 or 4 lanes, so INT16 does twice as many MACs as INT32 and INT8 four times as many (the professor's example question, Dec 1 lecture). For the chip it's PEs × lanes: 16 × 4 = 64 in INT8, 16 × 2 = 32 in INT16 and 16 × 1 = 16 in INT32, which is also the number of rows per tile. So the INT8 equivalence test has 16 times as many products as the INT32 one (1024² against 256²) but needs only 4 times the repetitions: 16,384 MAC repetitions against 4,096, plus 3 per tile. That's the handout's "smaller bit-widths" trend: narrower numbers buy more operations per cycle on the same wires.
+- **Our design:** How does your PE get 2 or 4 products out of one cycle? Ours: four multipliers do the work of seven (processing_element.sv:62-101): p0 is 32×32 and serves the one INT32 lane or lane 0, p1 is 16×16 for lane 1 in INT16 and INT8, and p2, p3 are 8×8 for INT8 lanes 2 and 3. The low bits of each product are that lane's product.
+- **See:** handouts/Project_Part_1.pdf#page=5, docs/oral-prep-src/verify_part1.py, part2/optimized_verilog/logical/processing_element.sv:62

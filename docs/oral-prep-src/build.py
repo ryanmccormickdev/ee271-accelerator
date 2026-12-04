@@ -40,7 +40,7 @@ SEE_TOKEN = re.compile(
     r"\[(?P<label>[^\]\n]+)\]\((?P<target>[^)\s]+)\)"
     r"|`(?P<code>[^`\n]+)`"
     r"|(?P<url>https?://[^\s,;<>()]*[^\s,;<>().])"
-    r"|(?P<path>(?:\.\./)?(?:docs|part1|part2|handouts|scripts|playground|verif|runs|\.github)/[^\s,;()<>`'\"]*[^\s,;()<>`'\".:]"
+    r"|(?P<path>(?:\.\./)?(?:docs|part1|part2|handouts|scripts|playground|verif|caddy-runs|runs|\.github)/[^\s,;()<>`'\"]*[^\s,;()<>`'\".:]"
     r"|\b(?:README\.md|Makefile|WORKFLOW\.md)\b)")
 
 

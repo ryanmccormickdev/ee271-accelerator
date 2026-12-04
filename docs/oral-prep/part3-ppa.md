@@ -200,8 +200,8 @@
 - **Tags:** part3, timing, synthesis
 - **Level:** core
 - **Answer:** Startpoint and endpoint are the launching and capturing registers. Each line adds a cell delay (Incr) to the running total (Path), and the total is the data arrival time. Required time is the clock period minus the capture flop's setup time, and slack = required − arrival, negative meaning a violation. The cell names show whose logic dominates: a multiplier or adder instance, a mux chain, or a run of fanout buffers.
-- **Our design:** Read your actual worst path aloud: start, end, the biggest contributors, and the slack.
-- **See:** docs/part3-ppa.html#opt/timing
+- **Our design:** Read your actual worst path aloud: start, end, the biggest contributors, and the slack. Ours: in the final run (1.24 ns, `caddy-runs/final-p16-t1.24/reports/timing_report_maxsm`) it is inside PE 0's multiply. Both ends are registers that retiming placed inside the multiplier's datapath block (`g_pe[0].u_pe/DP_OP_1032_125_9252/clk_r_REG116_S6` to `.../clk_r_REG49_S5`): those are our extra product-register rows (LAT = 3) that DC pulled back into the multiply. In between are about 30 gates, mostly alternating AOI21/OAI21 (a carry chain), ending in a MUX2. Arrival 1.1683 ns; required 1.24 − 0.0416 setup = 1.1984 ns; slack +0.0301 ns, MET. It's a max (setup) path: the report header says `-delay max`.
+- **See:** docs/part3-ppa.html#opt/timing, caddy-runs/final-p16-t1.24/reports/timing_report_maxsm
 
 ### Why can the RND logic limit your clock even though the tests never execute RND?
 - **Tags:** part3, timing, pe

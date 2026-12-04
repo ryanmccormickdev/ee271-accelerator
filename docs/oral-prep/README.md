@@ -1,5 +1,37 @@
 # Oral exam question banks
 
+## The exam (from Ed and the Dec 1 lecture, checked Dec 4 2026)
+
+- **Format:** individual, over Zoom, camera on, at most 15 minutes, Thu Dec 3 or Fri Dec 4, in the slot you booked
+  from the staff email (Ed #319, #378). CAs give most of them.
+- **Three questions, 10 points each:** 10 = correct or satisfactory; 7.5 = not satisfactory but you walk through
+  your thinking; 5 = wrong with a brief explanation; 2.5 = wrong with no elaboration; 0 = you don't show up. Your
+  score out of 30 is given at the end. Staff say they will be "as lenient as we can" (#319, #385).
+- **Talk out loud.** Elaborated answers get full credit; examiners ask follow-ups when a question is unclear, so
+  "I can't answer" is never a zero (Dec 1 lecture). "My partner did that part" is not accepted (#319).
+- **What you may look at:** only your project files: reports, source code and log files. No handwritten or typed
+  notes, and nothing else unless the examiner asks for it (#389). So this page is for practice before, not
+  during. Have open and ready to screen-share: `part2/optimized_verilog/logical/top.sv`, `buffer.sv`,
+  `processing_element.sv`, `controller.sv`, and `caddy-runs/final-p16-t1.24/reports/` (`timing_report_maxsm`,
+  `area_report_hier`, `power_report`).
+- **Scope:** Parts 1 to 3, mostly Part 3 with some Part 2 (#343, lecture). No Part 4 and no HLS (#384:
+  "since it is an optional part"). Lecture concepts only "whatever were useful in the project", so nothing on
+  fabrication (#385).
+- **Example questions the staff named** (#319 and the Dec 1 lecture), and the bank entry that covers each:
+
+  | Staff example | Bank question |
+  |---|---|
+  | Point to the memory, datapath and control in your design (the module instantiations) | general: "What are the three parts of any accelerator…" |
+  | What do MEM0, MEM1, MEM2 and the PEs do? | part1: "What exactly is in one MEM0 entry?", "What does READ do…" |
+  | What dataflow does the accelerator implement? (output stationary) | general: "What is the dataflow of this machine…" |
+  | How many MACs per cycle in INT8 / INT16 / INT32? (2× and 4× INT32) | part1: "How many multiply-accumulates happen per repetition…" |
+  | Show me the critical path in your design; what is its slack? | part3-ppa: "Walk me through your critical path…" |
+  | Max (setup) vs min (hold) timing | synthesis: "What is the difference between a setup (max) and a hold (min) check…" |
+
+- **The recap slides** (`DFT and Recap.pdf`, pages 38-39, Canvas file 18046340) list the quarter's question
+  topics. The ones that touch the project: setup and hold (and how to fix a violation), dynamic power and what it
+  depends on, SRAM, the roofline, how to optimize an AI accelerator, and memory / datapath / control (page 40).
+
 One Markdown file per topic. `docs/oral-prep-src/build.py` turns every `*.md` file in this folder (except
 this README and files whose names start with `_`) into the practice page `docs/oral-prep.html`: Drill,
 Mock exam, Browse and How to practise.

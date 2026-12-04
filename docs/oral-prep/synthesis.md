@@ -51,6 +51,13 @@
 - **Our design:** What is your worst slack at 2.0 ns, and between which startpoint and endpoint?
 - **See:** docs/synthesis.html#reports
 
+### What is the difference between a setup (max) and a hold (min) check, and how would you fix a violation of each?
+- **Tags:** part2, timing, sta
+- **Level:** core
+- **Answer:** Setup asks whether the slowest path settles before the next clock edge: arrival must be at most one period minus the capturing flop's setup time, so it depends on the clock period. DC calls it the max-delay check (`report_timing -delay_type max`, the default). Hold asks whether the fastest path changes the capturing flop's input too soon after the same edge: the earliest arrival (clock-to-Q plus the shortest logic) must exceed the hold time. That check doesn't depend on the period, and DC calls it the min-delay check. Fix setup by doing less per cycle: a slower clock, pipelining or retiming, shallower logic, or bigger or faster cells. Fix hold by adding delay (buffers) on the short path; slowing the clock does nothing for hold. With the ideal clock in synthesis (zero skew), clock-to-Q alone usually covers hold, so hold problems really show up after the clock tree is built. The worst setup path is the critical path, the one with the most negative or smallest slack (the professor's description, Dec 1 lecture).
+- **Our design:** Which check do your reports show? Ours: only setup. Every timing report in `caddy-runs/final-p16-t1.24/reports/` says `-delay max`, and our script never runs a min report. Clock-to-Q of the launching DFFS_X1 on our worst path is 0.0856 ns on its own.
+- **See:** caddy-runs/final-p16-t1.24/reports/timing_report_maxsm, docs/synthesis.html#rp-timing
+
 ### Your slack is +0.35 ns at 2.0 ns. Can you claim 1.65 ns in your Part 3 FoM?
 - **Tags:** part3, timing, fom
 - **Level:** deeper
