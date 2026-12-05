@@ -26,35 +26,30 @@
 <h2>1. ProcessingElement unit test passing</h2>
 <figure>
   <img src="part4-screenshots/pe-unit-test.png" alt="ProcessingElement unit test output ending in TESTBENCH PASS" style="max-height: 3.2in">
-  <figcaption>All five instruction streams pass; the run ends with TESTBENCH PASS.</figcaption>
 </figure>
 
 <h2>2. MainBuffer unit test passing</h2>
 <figure>
   <img src="part4-screenshots/mainbuffer-unit-test.png" alt="MainBuffer unit test output ending in TESTBENCH PASS" style="max-height: 3.5in">
-  <figcaption>The NOP, READ and WRITE tests pass; the run ends with TESTBENCH PASS.</figcaption>
 </figure>
 
 <h2 class="page">3. Accelerator test passing (SystemC simulation)</h2>
 <figure>
   <img src="part4-screenshots/accelerator-test.png" alt="Accelerator SystemC test output ending in TESTBENCH PASS">
-  <figcaption>The INT32, INT16 and INT8 tests and the three numeric final-memory cases pass; the run ends with TESTBENCH PASS.</figcaption>
 </figure>
 
 <h2 class="page">4. RTL simulation passing after <code>make vcs</code></h2>
 <figure>
   <img src="part4-screenshots/rtl-sim-vcs-2.png" alt="The make vcs command starting Catapult" style="max-height: 2.6in">
-  <figcaption>The command, run in <code>part4/hls/Accelerator</code>.</figcaption>
 </figure>
 <figure>
   <img src="part4-screenshots/rtl-sim-vcs.png" alt="VCS simulation of the generated RTL ending in TESTBENCH PASS" style="max-height: 5.6in">
-  <figcaption>The same testbench on the generated RTL in VCS: all tests pass, TESTBENCH PASS, then the VCS simulation report.</figcaption>
 </figure>
 
 <h2 class="page">5. RTL simulation waveform</h2>
 <figure>
   <img src="part4-screenshots/waveform.png" alt="Verdi waveform of the valid/ready signals between the accelerator, MainBuffer and ProcessingElement 0" style="max-height: 3.9in">
-  <figcaption>Verdi, signals from <code>signal.rc</code>. Top group: the instruction, vector, matrix and output channels of ProcessingElement 0. Bottom group: the MainBuffer instruction channel and its data channels. A transfer happens in a cycle where a channel's <code>val</code> and <code>rdy</code> are both high. Near 1,790,000 ps the output channel carries 0x12c (300), the expected INT32 result.</figcaption>
+  <figcaption>Verdi, signals from <code>signal.rc</code>. Top group: the instruction, vector, matrix and output channels of ProcessingElement 0. Bottom group: the MainBuffer instruction channel and its data channels. Transfer happen in a cycle where the channel's <code>val</code> and <code>rdy</code> are high. Near 1,790,000 ps the output channel carries 0x12c (300), the expected result.</figcaption>
 </figure>
 
 <h2>6. Designing in SystemC versus Verilog</h2>
