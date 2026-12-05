@@ -1,0 +1,167 @@
+% One small diagram per design. Shaded = new in that design, gray = not relevant to the change.
+% Each is a command so the report body stays readable: \figDzero ... \figDseven, \figFinalPE.
+
+% ---- Design 0: the Part 2 PE ---------------------------------------------------------------
+\newcommand{\figDzeroPE}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-1.5}{1.75}
+  \mem \mul{B}
+  \node[note, anchor=north] at (6.0,-0.45) {7 multipliers\\(4, 2, 1 for INT8, 16, 32)};
+  \tail{B}{B}{B}
+  \draw[->] (mem) -- node[note, above, pos=0.62] {operands} (mul);
+  \draw[->] (mul) -- (add);
+  \draw[<->, thin] (1.65,1.1) -- node[note, above] {memory, multiply and add: all in one clock cycle} (11.05,1.1);
+\end{tikzpicture}}
+
+% ---- Design 1: the output memory is kept ------------------------------------------------------
+\newcommand{\figDone}{%
+\begin{tikzpicture}[rpt]
+  \node[B, minimum width=2.0cm, minimum height=1.0cm] (pe) at (1.0,0) {16 PEs};
+  \draw[densely dashed, rounded corners=2pt] (3.3,-2.2) rectangle (8.7,0.95);
+  \node[N, minimum width=2.9cm, minimum height=1.1cm] (om) at (6.9,0) {output memory\\[-1pt]{\footnotesize (an empty box)}};
+  \draw[->] (pe) -- node[note, above, pos=0.42] {results} (om);
+  \ff{N}{wr}{4.2,-1.45}{}
+  \draw[->] (wr.east) -- (6.9,-1.45) -- (om.south);
+  \node[note, anchor=west] at (4.6,-1.15) {write address};
+  \node[note, anchor=west, align=left] at (9.0,-0.6)
+    {Nothing reads the memory, so the\\tool deleted everything in the dashed\\box. Kept with \texttt{set\_dont\_touch}.};
+\end{tikzpicture}}
+
+% ---- Design 2: registers around the multiplier ------------------------------------------------
+\newcommand{\figDtwo}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-1.5}{1.9}
+  \mem \mul{B}
+  \ff{N}{opq}{4.5,0}{operands}
+  \ff{N}{pq}{7.4,0}{product}
+  \tail{B}{B}{G}
+  \draw[->] (mem) -- (opq);
+  \draw[->] (opq) -- (mul);
+  \draw[->] (mul) -- (pq);
+  \draw[->] (pq) -- (add);
+  \foreach \a/\b/\t in {1.65/4.5/read, 4.5/7.4/multiply, 7.4/11.3/add}
+    \draw[<->, thin] (\a+0.04,1.25) -- node[note, above] {\t} (\b-0.04,1.25);
+\end{tikzpicture}}
+
+% ---- Design 3: shared arithmetic ----------------------------------------------------------------
+\newcommand{\figDthree}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-2.0}{1.2}
+  \mem \mul{N}
+  \node[note, anchor=north] at (6.0,-0.45) {4 multipliers\\(was 7)};
+  \ff{B}{opq}{4.5,0}{}
+  \ff{B}{pq}{7.4,0}{}
+  \tail{N}{B}{G}
+  \node[note, anchor=north] at (9.7,-1.0) {1 adder, 1 rounder\\(was 7 of each)};
+  \draw[->] (mem) -- (opq);
+  \draw[->] (opq) -- (mul);
+  \draw[->] (mul) -- (pq);
+  \draw[->] (pq) -- (add);
+\end{tikzpicture}}
+
+% ---- Design 4: decode inside the PE, a second product row -----------------------------------------
+\newcommand{\figDfour}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-1.6}{3.3}
+  \mem \ctl \mul{B}
+  \ff{B}{opq}{4.5,0}{}
+  \ff{B}{pq}{7.4,0}{}
+  \ff{N}{pqq}{8.15,0}{}
+  \tail{B}{B}{G}
+  \flags{N}
+  \node[note, anchor=south west] at (2.35,2.5) {instruction};
+  \node[note, anchor=west, align=left] at (4.85,2.95) {decoded flags, registered inside the PE};
+  \node[note, anchor=north] at (7.0,-0.62) {retiming moves this row\\into the multiplier};
+  \draw[->] (mem) -- (opq);
+  \draw[->] (opq) -- (mul);
+  \draw[->] (mul) -- (pq);
+  \draw[->] (pq) -- (pqq);
+  \draw[->] (pqq) -- (add);
+\end{tikzpicture}}
+
+% ---- Design 5: bottom-up synthesis ---------------------------------------------------------------
+\newcommand{\figDfive}{%
+\begin{tikzpicture}[rpt]
+  \node[font=\small\bfseries] at (1.6,2.95) {Stage 1: one PE, alone};
+  \node[N, minimum width=2.4cm, minimum height=1.4cm] (one) at (1.6,1.15) {one PE};
+  \node[note] at (1.6,0.1) {clock target $-$ 0.03 ns};
+  \draw[->, heavy] (2.95,1.15) -- node[note, above] {freeze} node[note, below] {\texttt{set\_dont\_touch}} (5.6,1.15);
+  \node[font=\small\bfseries] at (9.55,2.95) {Stage 2: the rest, around 16 copies};
+  \draw[outline] (5.8,-0.5) rectangle (13.3,2.5);
+  \node[anchor=south west, font=\small\bfseries] at (5.85,-0.48) {top};
+  \node[B, minimum width=1.9cm, minimum height=0.8cm] at (6.95,1.75) {controller};
+  \node[B, minimum width=1.9cm, minimum height=0.8cm] at (6.95,0.65) {buffer};
+  \foreach \c in {0,...,7} \foreach \r in {0,1}
+    \draw[N] (8.35+0.6*\c,0.95+0.6*\r) rectangle +(0.5,0.5);
+  \node[note, anchor=north] at (10.7,0.75) {16 identical, frozen PEs};
+\end{tikzpicture}}
+
+% ---- Design 6: operand isolation -------------------------------------------------------------------
+\newcommand{\figDsix}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-1.6}{3.3}
+  \mem \ctl \mul{B}
+  \ff{B}{opq}{4.5,0}{}
+  \ff{B}{pq}{7.4,0}{}
+  \ff{B}{pqq}{8.15,0}{}
+  \tail{B}{B}{G}
+  \flags{G}
+  \isolate{N}{N}{MAC or\\PASS?}
+  \draw[->] (ctl.east |- 0,2.5) -- (3.6,2.5);
+  \node[note, anchor=south west] at (2.35,2.5) {instruction};
+  \draw[->] (mem) -- (iso-l);
+  \draw[->] (iso-r) -- (opq);
+  \draw[->] (opq) -- (mul);
+  \draw[->] (mul) -- (pq);
+  \draw[->] (pq) -- (pqq);
+  \draw[->] (pqq) -- (add);
+\end{tikzpicture}}
+
+% ---- Design 7: the valid bit ----------------------------------------------------------------------
+\newcommand{\figDseven}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-1.6}{3.3}
+  \mem \ctl \mul{B}
+  \ff{B}{opq}{4.5,0}{}
+  \ff{B}{pq}{7.4,0}{}
+  \ff{B}{pqq}{8.15,0}{}
+  \tail{B}{B}{G}
+  \flags{G}
+  \isolate{B}{N}{valid and\\MAC/PASS?}
+  \draw[->] (ctl.east |- 0,2.5) -- (3.6,2.5);
+  \node[note, anchor=south west] at (2.35,2.5) {instruction};
+  \draw[->, heavy] (ctl.east |- 0,2.0) -- (3.0,2.0) -- (3.0,1.65);
+  \node[note, anchor=south west, font=\footnotesize\bfseries, inner sep=1.5pt] at (2.35,2.0) {valid};
+  \draw[->] (mem) -- (iso-l);
+  \draw[->] (iso-r) -- (opq);
+  \draw[->] (opq) -- (mul);
+  \draw[->] (mul) -- (pq);
+  \draw[->] (pq) -- (pqq);
+  \draw[->] (pqq) -- (add);
+\end{tikzpicture}}
+
+% ---- The final PE, with everything that is new since Design 0 shaded ----------------------------------
+\newcommand{\figFinalPE}{%
+\begin{tikzpicture}[rpt]
+  \peoutline{-2.0}{3.3}
+  \mem \ctl \mul{N}
+  \node[note, anchor=north] at (6.0,-0.45) {4 shared\\multipliers};
+  \ff{N}{opq}{4.5,0}{}
+  \ff{N}{pq}{7.4,0}{}
+  \ff{N}{pqq}{8.15,0}{}
+  \tail{N}{B}{B}
+  \node[note, anchor=north] at (9.7,-1.0) {1 shared adder\\and rounder};
+  \flags{N}
+  \isolate{N}{N}{valid and\\MAC/PASS?}
+  \draw[->] (ctl.east |- 0,2.5) -- (3.6,2.5);
+  \node[note, anchor=south west] at (2.35,2.5) {instruction};
+  \draw[->, heavy] (ctl.east |- 0,2.0) -- (3.0,2.0) -- (3.0,1.65);
+  \node[note, anchor=south west, font=\footnotesize\bfseries, inner sep=1.5pt] at (2.35,2.0) {valid};
+  \node[note, anchor=west, align=left] at (4.85,2.95) {decoded flags};
+  \draw[->] (mem) -- (iso-l);
+  \draw[->] (iso-r) -- (opq);
+  \draw[->] (opq) -- (mul);
+  \draw[->] (mul) -- (pq);
+  \draw[->] (pq) -- (pqq);
+  \draw[->] (pqq) -- (add);
+\end{tikzpicture}}

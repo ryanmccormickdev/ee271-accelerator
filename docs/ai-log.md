@@ -155,3 +155,15 @@ Template:
   INT8 16,440 / INT16 8,248 / INT32 4,152 cycles, all PASS) and all 9 `make eq-stress` runs pass. Yosys elaborates
   the whole chip in the staff synthesis file order; the only latch is in the staff's `vector_decoder`. Design
   Compiler on caddy: run by Ryan for the submission.
+
+## 2026-12-04 (9 PM): Ryan, Claude Code (Claude Fable 5.2): Claude redrafted the Part 3 report in LaTeX
+- Why: a TA said the report should show a single FoM for everything we tried, how the FoM evolved, and a short
+  description of each optimization. Ryan asked for one entry per design ("Design N: FoM = ...; in this report we
+  noticed ...; so we figured ..."), a small block diagram under each, and the look of his CS144 checkpoint 7 writeup.
+- Got: `final-sprint/2-part3-report/part3-report.tex` (text, summary table, appendix of every run, AI reflection
+  draft), the TikZ diagrams in `fig/parts.tex` and `fig/designs.tex`, and screenshots of the learning pages in
+  `fig/ai/`. `build.sh p3` now runs latexmk. The earlier Markdown draft is in `old-markdown-draft/`.
+- Not done by AI: the final wording. Ryan edits the text before submitting.
+- How it was checked: numbers copied from `docs/experiments.md` and the run data behind the p3 explainer, with the
+  report lines it quotes spot-checked in `caddy-runs/` (final power_report_hier, power_nets, the two retiming
+  estimates, the clock_network rows). Every page of the PDF was rendered and looked at.

@@ -1,0 +1,100 @@
+% Shared styles and parts for the report's block diagrams (TikZ).
+% Same look as the arty-net diagrams: white blocks, thick outlines, a light gray module outline.
+%   B = a block that was already there      N = new in this design (shaded)
+%   G = not relevant to this change (grayed out)
+% Every PE diagram uses the same x positions, so a block stays in the same place from one
+% design to the next:
+%   memories 0.85 | PE edge 2.3 | AND 3.3 | operand FF 4.5 | multiply 6.0 | product FFs 7.4, 8.15
+%   add/round 9.7 | acc 11.3 | clamp 12.65 | out 13.9 | PE edge 14.55
+\tikzset{
+  rpt/.style={x=1cm, y=1cm, >={Latex[length=1.8mm]}, font=\small},
+  B/.style={draw, thick, fill=white, align=center},
+  N/.style={draw, thick, fill=black!16, align=center},
+  G/.style={draw=black!30, text=black!35, fill=white, align=center},
+  LB/.style={}, LN/.style={}, LG/.style={black!30},
+  note/.style={font=\footnotesize, align=center, inner sep=2pt},
+  outline/.style={draw, thick, rounded corners=2pt, fill=black!3},
+  op/.style={circle, inner sep=0pt, minimum size=0.78cm},
+  heavy/.style={line width=1.3pt},
+}
+
+% \ff{B|N|G}{name}{x,y}{label}: a flip-flop (a box with a clock notch), label above.
+\newcommand{\ff}[4]{%
+  \node[#1, minimum width=0.5cm, minimum height=1.0cm, inner sep=0pt] (#2) at (#3) {};
+  \draw[thick, L#1] ($(#2.south)+(-0.13,0)$) -- ($(#2.south)+(0,0.18)$) -- ($(#2.south)+(0.13,0)$);
+  \node[note, L#1, anchor=south, inner sep=1.5pt] at (#2.north) {#4};}
+
+% \andg{B|N}{name}{x}{y}: an AND gate pointing right. Pins: name-l (left), name-t (top), name-r (right).
+\newcommand{\andg}[4]{%
+  \draw[#1] (#3-0.32,#4-0.32) -- (#3-0.32,#4+0.32) -- (#3,#4+0.32)
+     arc[start angle=90, end angle=-90, radius=0.32] -- cycle;
+  \node[font=\tiny] at (#3-0.03,#4) {AND};
+  \coordinate (#2-l) at (#3-0.32,#4); \coordinate (#2-r) at (#3+0.32,#4); \coordinate (#2-t) at (#3-0.1,#4+0.32);}
+
+% \peoutline{y bottom}{y top}: the PE's outline. Draw it first.
+\newcommand{\peoutline}[2]{%
+  \draw[outline] (2.3,#1) rectangle (14.55,#2);
+  \node[anchor=south west, font=\small\bfseries] at (2.35,#1) {one PE};}
+
+% \mem: the memories, left of the PE.   \ctl: the controller, above them.
+\newcommand{\mem}{\node[B, minimum width=1.6cm, minimum height=1.2cm] (mem) at (0.85,0) {memories};}
+\newcommand{\ctl}{\node[B, minimum width=1.6cm, minimum height=1.0cm] (ctl) at (0.85,2.3) {controller};}
+
+% \mul{B|N|G}: the multipliers.
+\newcommand{\mul}[1]{\node[#1, op] (mul) at (6.0,0) {$\times$};}
+
+% \tail{add}{acc}{out}: add/round, the accumulator with its feedback, then clamp and out. One style each.
+\newcommand{\tail}[3]{%
+  \node[#1, minimum width=1.5cm, minimum height=1.0cm] (add) at (9.7,0) {add or\\round};
+  \ff{#2}{acc}{11.3,0}{acc}
+  \node[#3, minimum width=1.1cm, minimum height=0.8cm] (clamp) at (12.65,0) {clamp};
+  \ff{#3}{out}{13.9,0}{out}
+  \draw[->, L#2] (add) -- (acc);
+  \draw[->, L#3] (acc) -- (clamp);
+  \draw[->, L#3] (clamp) -- (out);
+  \draw[->, L#3] (out.east) -- (15.2,0);
+  \fill[L#2] (11.8,0) circle (1.4pt);
+  \draw[->, L#2] (11.8,0) -- (11.8,-0.95) -- (9.7,-0.95) -- (add.south);}
+
+% \flags{B|N|G}: the PE's own registered copy of the decoded instruction, feeding the multiply and the add.
+\newcommand{\flags}[1]{%
+  \ff{#1}{flg}{4.5,2.5}{}
+  \draw[->, L#1] (ctl.east |- 0,2.5) -- (flg.west);
+  \draw[->, L#1] (flg.east) -- (9.7,2.5) -- (add.north);
+  \fill[L#1] (6.0,2.5) circle (1.4pt);
+  \draw[->, L#1] (6.0,2.5) -- (mul.north);}
+
+% \isolate{AND style}{condition style}{condition text}: the isolation AND and the block that drives it.
+\newcommand{\isolate}[3]{%
+  \andg{#1}{iso}{3.3}{0}
+  \node[#2, font=\scriptsize, minimum width=1.5cm, minimum height=0.7cm, inner sep=1pt] (cond) at (3.3,1.3) {#3};
+  \draw[->] (3.2,0.95) -- (iso-t);
+  \fill (3.6,2.5) circle (1.4pt);
+  \draw[->] (3.6,2.5) -- (3.6,1.65);
+  \node[note, anchor=north] at (3.3,-0.38) {else zeros};}
+
+% \systemfig{extra drawing}: the whole chip. The extra drawing goes on top.
+\newcommand{\systemfig}[2][B]{%
+\begin{tikzpicture}[rpt]
+  \draw[outline] (0,-0.1) rectangle (15.2,5.5);
+  \node[anchor=south west, font=\small\bfseries] at (0.05,-0.08) {top};
+  \node[B, minimum width=2.6cm, minimum height=1.2cm] (im) at (1.8,4.4) {instruction\\memory};
+  \node[B, minimum width=2.6cm, minimum height=1.4cm] (ctl) at (1.8,2.1) {controller};
+  \draw[->] (im) -- node[note, right] {instruction} (ctl);
+  % the buffer and its three memories
+  \draw[B] (5.2,0.95) rectangle (9.0,5.25);
+  \node[font=\small\bfseries] at (7.1,4.93) {buffer};
+  \node[B, minimum width=3.0cm, minimum height=0.8cm] (mm) at (7.1,4.1) {matrix memory};
+  \node[B, minimum width=3.0cm, minimum height=0.8cm] (vm) at (7.1,3.0) {vector memory};
+  \node[B, minimum width=3.0cm, minimum height=0.8cm] (om) at (7.1,1.6) {output memory};
+  \draw[->] (3.1,2.3) -- node[note, above] {addresses} (5.2,2.3);
+  % the PEs
+  \draw[#1] (12.24,1.74) rectangle (14.74,4.64);
+  \draw[#1] (12.12,1.62) rectangle (14.62,4.52);
+  \node[#1, minimum width=2.5cm, minimum height=2.9cm] (pe) at (13.25,2.95) {16 PEs};
+  \draw[->] (mm.east) -- node[note, above, pos=0.57] {matrix word} (12.0,4.1);
+  \draw[->] (vm.east) -- node[note, above, pos=0.57] {vector element} (12.0,3.0);
+  \draw[->] (12.0,1.8) -- node[note, above, pos=0.43] {results} (om.east |- 0,1.8);
+  \draw[->] (1.8,1.4) -- (1.8,0.6) -- node[note, below, pos=0.45] {PE instruction (the same to all 16)} (13.0,0.6) -- (13.0,1.5);
+  #2
+\end{tikzpicture}}

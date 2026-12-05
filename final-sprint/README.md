@@ -8,7 +8,7 @@ Rebuild after editing: `./build.sh` (everything), `./build.sh p3`, `./build.sh p
 | Gradescope slot | File to upload | Status |
 |---|---|---|
 | Part 3 code | `1-part3-code/assignment3.zip` | **done**, checked against the 40.2 run |
-| Part 3 report | `2-part3-report/part3-report.pdf` (built from `part3-report.md`) | draft, needs your rewrite |
+| Part 3 report | `2-part3-report/part3-report.pdf` (built from `part3-report.tex`, LaTeX) | new draft (Dec 4, 9 PM): one entry per design with its FoM and a diagram; edit the text, then `./build.sh p3` |
 | Part 4 code | `3-part4-code/ee271_fall2025_assignment4.zip` | **done**, the staff `make submission` output |
 | Part 4 report | `4-part4-report/part4-writeup.pdf` (built from `part4-writeup.html`) | complete; fix 2 sentences + partner |
 
@@ -16,7 +16,7 @@ Rebuild after editing: `./build.sh` (everything), `./build.sh p3`, `./build.sh p
 
 ## Task list
 
-1. **Safety net (10 min):** in `part3-report.md` replace `PARTNER NAME`, then run `./build.sh` and upload all four
+1. **Safety net (10 min):** check the names in `part3-report.tex` (Luis is on it now), then run `./build.sh` and upload all four
    files now. Add your partner as a group member on **each** of the four submissions. If Gradescope asks you to
    assign PDF pages to questions, do it.
 2. **Part 4 write-up (15 min):** open `4-part4-report/part4-writeup.html` in an editor and look for the `TODO`
@@ -88,9 +88,7 @@ Where the numbers come from: `docs/experiments.md` (every run, rows 0 to 28), `c
 (the submitted run), `caddy-runs/summary.txt` (one line per run). The explainers: `docs/site/p3-explainer/index.html`
 and chip-course lecture 08 (`docs/chip-course/08-making-it-better.md`).
 
-**Writing in Markdown:** headings `##`, tables `| a | b |`, images `![caption](img/file.png)`, a page break
-`<div style="break-before: page"></div>`. `<!-- comments -->` don't appear in the PDF. Prefer Google Docs or Word?
-Write there and export a PDF; nothing requires this pipeline.
+**Editing the LaTeX:** the text is in `2-part3-report/part3-report.tex`; each design is a `\design{n}{name}`, a `\fom{...}` line, paragraphs, and a `\fig{...}`. The diagrams are in `fig/designs.tex` (one command per design) on top of `fig/parts.tex`. `./build.sh p3` rebuilds; errors are in `2-part3-report/build/part3-report.log`. The earlier Markdown draft is in `old-markdown-draft/`.
 
 ---
 
@@ -181,7 +179,7 @@ final-sprint/
 ├── build.sh                  rebuilds the PDFs and the Part 3 zip
 ├── ai-reflection-notes.md    facts for the AI reflection: who wrote what, every tool we built, what went wrong
 ├── 1-part3-code/             assignment3.zip + ee271_part3/ (its unzipped contents; edit there, then ./build.sh zip)
-├── 2-part3-report/           part3-report.md (edit) → .pdf;  style.html (print styles);  img/
+├── 2-part3-report/           part3-report.tex (edit) → .pdf;  fig/ (diagrams: parts.tex, designs.tex; ai/ screenshots);  img/;  old-markdown-draft/
 ├── 3-part4-code/             ee271_fall2025_assignment4.zip
 └── 4-part4-report/           part4-writeup.html (edit) → .pdf;  part4-screenshots/
 ```

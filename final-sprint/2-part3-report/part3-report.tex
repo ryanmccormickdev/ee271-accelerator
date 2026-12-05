@@ -1,0 +1,491 @@
+% EE271 Project Part 3 report. Same template as the CS144 checkpoint 7 writeup (12-point
+% Computer Modern, 1-inch margins, ruled running header, sections numbered from 0).
+% Build: ../build.sh p3      (or: latexmk -pdf part3-report.tex)
+% Diagrams: fig/parts.tex (shared styles) and fig/designs.tex (one per design).
+% Numbers: docs/experiments.md and caddy-runs/<tag>/ (the run tags are in the appendix).
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1in,headheight=15pt,headsep=22pt]{geometry}
+\usepackage{microtype}
+\DisableLigatures[<,>]{encoding = T1, family = tt*}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+
+% ---- page ------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{EE271: Introduction to VLSI Systems}
+\rhead{Fall 2026}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6\baselineskip}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000 \widowpenalty=10000
+\setlist{topsep=0pt,partopsep=0pt,itemsep=3pt,parsep=3pt}
+\titlespacing*{\section}{0pt}{7.75pt}{2.6pt}
+\setcounter{section}{-1}
+
+% ---- type -------------------------------------------------------------------------
+% Code in running text; underscores and brackets print as typed.
+\ExplSyntaxOn
+\NewDocumentCommand{\codetext}{m}
+  {
+    \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+    \tl_replace_all:Nnn \l_tmpa_tl { ' } { \textquotesingle }
+    \tl_use:N \l_tmpa_tl
+  }
+\ExplSyntaxOff
+\newcommand{\code}[1]{\texttt{\codetext{#1}}}
+\newcommand{\um}{\,$\mu$m$^2$}
+\newcommand{\x}{$\times$}
+
+% ---- the pieces of a design's entry -------------------------------------------------
+% \design{number}{name}: the heading.   \nextdesign: the rule between two designs.
+% keep: a paragraph and the diagram under it, which never split across pages.
+\newenvironment{keep}
+  {\par\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{0.6\baselineskip}}
+  {\end{minipage}\par}
+\newcommand{\design}[2]{{\large\bfseries Design #1: #2}\par\nobreak}
+\newcommand{\nextdesign}{\par\Needspace*{8\baselineskip}\vspace{1pt}\noindent\rule{\linewidth}{0.4pt}\par\nobreak\vspace{1pt}}
+% \fom{T8 + T16 + T32 in ns}{area}{power}{result}: the figure of merit, written out.
+\newcommand{\fom}[4]{\vspace{1pt}\noindent\hfil$\text{FoM} \;=\; (#1\ \text{ns})^{2.3} \times #2\ \mu\text{m}^2 \times #3\ \text{mW} \times 10^{-15} \;=\; #4$\par\nobreak\vspace{1pt}}
+% \fig{diagram}: a diagram, centered, where it is written (no floats).
+\newcommand{\fig}[1]{\par\nobreak\vspace{5pt}\noindent\hfil#1\par\vspace{3pt}}
+% \bar{FoM}: a bar for the summary table, 820 = 3.2 cm.  \barx: a run that failed timing.
+\newcommand{\fombar}[1]{\tikz[baseline=-0.6ex]\fill[black!65] (0,-0.1) rectangle (#1*0.0039,0.1);}
+\newcommand{\fombarx}[1]{\tikz[baseline=-0.6ex]\draw[black!65, densely dashed] (0,-0.1) rectangle (#1*0.0039,0.1);}
+
+\input{fig/parts.tex}
+\input{fig/designs.tex}
+
+\begin{document}
+
+{\centering\large\bfseries\rule{0pt}{15pt}Project Part 3 Report: optimizing the SIMD accelerator\par}
+\vspace{3.6pt}
+
+\textbf{Names:} Ryan McCormick (ryanmdev), Luis Oyoson
+
+% =====================================================================================
+\section{Summary}
+
+\textbf{Final FoM: 40.2}, with 16 PEs at a 1.24 ns clock, timing met. The Part 2 design we
+started from scores 708, so the final design is 94\% better.
+
+The figure of merit is
+$\text{FoM} = (T_{\text{int8}} + T_{\text{int16}} + T_{\text{int32}})^{2.3} \times \text{Area} \times \text{Power} \times 10^{-15}$,
+and lower is better. $T$ is a test's cycle count (from the three equivalence tests) times the
+clock period in ns. Area is ``Total cell area'' in \um{}. Power is switching plus leakage power
+in mW, without internal power (Ed \#351). A design only has a FoM if its worst slack is not
+negative at that period.
+
+We tried eight designs in a row. Each one came out of something we saw in the synthesis reports
+of the one before it. Section 1 goes through them one at a time.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}clrrrrl@{}}
+\toprule
+ & What changed & Clock & Area & Power & FoM & \\
+ & & (ns) & (\textmu m$^2$) & (mW) & & \\
+\midrule
+0 & The Part 2 design                     & 2.0  & 182,295 & 43.56 & 708  & \fombar{708} \\
+1 & Shorter clock                         & 1.5  & 187,730 & 59.82 & 517  & \fombar{517} \\
+2 & Registers around the multiplier       & 1.5  & 235,404 & 75.67 & fails (820) & \fombarx{820} \\
+3 & One rounder, four multipliers         & 2.2  & 194,162 & 32.90 & 710  & \fombar{710} \\
+4 & Decode inside the PE, 3 stages        & 1.0  & 170,009 & 63.53 & fails (196) & \fombarx{196} \\
+5 & Bottom-up synthesis                   & 1.3  & 194,797 & 49.01 & 316  & \fombar{316} \\
+6 & Operand isolation                     & 1.25 & 201,131 & 27.66 & 168  & \fombar{168} \\
+7 & Valid bit in the isolation (final)    & 1.24 & 201,734 & 6.71  & \textbf{40.2} & \fombar{40.2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+``Fails'' means the design missed timing at that clock, so it has no FoM. The number in
+brackets is what the formula would give, and the dashed bar shows it. Every other run we made
+(other clock periods, 64 PEs, experiments we dropped) is in Section 2 and in the appendix.
+
+% =====================================================================================
+\section{The designs, one at a time}
+
+In the diagrams, a \textbf{shaded} block is new in that design, and a \textcolor{black!45}{gray}
+one is there but has nothing to do with the change. A small box with a notch is a row of
+flip-flops. The RTL of every design is in the code zip under \code{part2/p3_steps/}, and the
+folder name is given with each design.
+
+\begin{keep}
+\design{0}{the Part 2 design}
+\fom{32{,}880 + 16{,}496 + 8{,}304}{182{,}295}{43.56}{\mathbf{708}}
+This is what we submitted for Part 2 (\code{s1_base}), synthesized with the staff script at the
+handout's 2.0 ns clock. The controller steps through the program and sends every PE the same
+instruction. Each cycle the buffer reads one matrix word and one vector element, and each of
+the 16 PEs multiplies its slice of the matrix word by the vector element and adds the product
+into its accumulator.
+
+\fig{\systemfig{}}
+\end{keep}
+
+\begin{keep}
+Inside a PE, the operands go straight from the memories through a multiplier and an adder into
+\code{acc}, with no flip-flop on the way. The PE builds seven multipliers, one set for each
+mode, and only one mode runs at a time.
+
+\fig{\figDzeroPE}
+\end{keep}
+
+\nextdesign
+\design{1}{a shorter clock}
+\fom{24{,}660 + 12{,}372 + 6{,}228}{187{,}730}{59.82}{\mathbf{517}}
+In Design 0's \code{timing_report_maxsm} we noticed the worst slack was $+$0.0001 ns. That
+isn't the design's limit: once a path fits, the tool stops making it faster. Time is the only
+term in the FoM with an exponent, so we figured the same RTL at a shorter clock would score
+lower. It met timing at 1.5 ns and failed at 1.0 ns by 0.36 ns.
+
+In the 1.5 ns run's \code{compile.log} we also noticed that the register
+\code{u_buffer/wr_addr_reg} ``will be removed''. The output memory is an empty box in synthesis and
+nothing reads it, so the tool was deleting it and the registers that feed it. We kept it with
+one \code{set_dont_touch} line in the script (the staff's suggestion, Ed \#297).
+
+\begin{keep}
+\textbf{Result: 708 $\to$ 517, 27\% better.} The time term alone is $(1.5/2.0)^{2.3} = 0.52$,
+but power rose 37\% because everything switches more often, and area rose 3\%. Keeping the
+output memory cost 1\% (511 $\to$ 517).
+
+\fig{\figDone}
+\end{keep}
+
+\nextdesign
+\design{2}{registers around the multiplier}
+\fom{24{,}663 + 12{,}375 + 6{,}231}{235{,}404}{75.67}{(820),\ \text{fails timing}}
+In Design 1's \code{timing_report_maxsm} we noticed that the worst path had one full adder and
+a carry chain in it, and started at a flip-flop inside a PE. That is not the path we knew was
+the longest (memory, 32\x32 multiplier, adder, \code{acc}). \code{compile.log} said why:
+\code{Cell 'u_buffer/u_vector_mem' has no timing information}. A path that starts at an empty
+box has no start time, so the multiplier was never timed. \code{power_report} showed the same
+thing from another side: 44.3 of the 55.8 mW of switching power was filed under
+\code{clock_network}. So we figured that a row of flip-flops on each side of the multiplier
+(\code{s2_pipeline}) would make the tool time it. This one was not meant to lower the FoM. It
+was meant to make the FoM honest.
+
+\begin{keep}
+\textbf{Result: no valid FoM.} At the same 1.5 ns the design now fails by 0.17 ns, and it is
+25\% bigger and uses 26\% more power, because the tool is now working to make a multiplier
+fast. \code{clock_network} power fell from 101.2 to 0.1 mW. The two extra stages cost 2 cycles
+per test (28,840 $\to$ 28,846 in total).
+
+\fig{\figDtwo}
+\end{keep}
+
+\nextdesign
+\design{3}{one rounder, four multipliers}
+\fom{36{,}172 + 18{,}150 + 9{,}139}{194{,}162}{32.90}{\mathbf{710}}
+Design 2's \code{results.txt} showed where the cost was: area and power had both grown by a
+quarter, and it is the PE's arithmetic that grew. A PE had seven multipliers, seven adders and
+seven rounders, and in any one mode most of them compute results that are thrown away. So we
+figured sharing them would cut area and power (\code{s3_rnd}, \code{s4_mult}). A big multiplier
+can do a small multiplication if the operands are sign-extended, so four multipliers (32\x32,
+16\x16 and two 8\x8) serve all three modes. One adder with a carry break between its 16-bit
+segments serves every lane width, and one rounder replaces seven.
+
+\begin{keep}
+\textbf{Result: 517 $\to$ 710, 37\% worse.} Against Design 2 at the same 1.5 ns, area fell 27\%
+and power 43\% (the rounder alone gave 2\%). It still failed timing there. The clock where this
+design does meet timing is 2.2 ns, and $(2.2/1.5)^{2.3} = 2.4$ outweighs the power saving. 710
+is what the design costs once its multiplier is really timed. (This run used the script from
+Design 5.)
+
+\fig{\figDthree}
+\end{keep}
+
+\nextdesign
+\design{4}{decode inside the PE, and a third stage}
+\fom{16{,}442 + 8{,}250 + 4{,}154}{170{,}009}{63.53}{(196),\ \text{fails timing}}
+In Design 3's \code{timing_report_maxsm} we noticed that the worst path started at a flip-flop
+with no \code{g_pe[...]} in its name, so outside the PEs. It crossed into a PE through a port
+(\code{vector_input[20]} in the 1.5 ns run, \code{mul_inst[opcode][0]} in the 0.8 ns run) and
+then went through a whole multiplier: at 1.5 ns, a half adder and seven full adders in a row.
+So we figured the PE's edge was the
+problem (\code{s5_local}). Each PE now keeps its own registered, decoded copy of what the
+arithmetic needs from the instruction, so every long path starts inside the PE. We also added a
+second row of product registers for the tool's retiming to move into the middle of the
+multiplier. The cycle count did not change.
+
+\begin{keep}
+\textbf{Result: no valid FoM.} The path across the edge was gone, but with the staff's flat
+script the chip only reached about 1.62 ns (it missed a 1.0 ns target by 0.66 ns). The worst
+path still had seven full adders in it, so the spare registers had not ended up inside the
+multiplier.
+
+\fig{\figDfour}
+\end{keep}
+
+\nextdesign
+\design{5}{bottom-up synthesis}
+\fom{21{,}374.6 + 10{,}725.0 + 5{,}400.2}{194{,}797}{49.01}{\mathbf{316}}
+In Design 4's \code{compile.log} we noticed the retiming step's own estimate for the flat chip:
+\code{Lower bound estimate = 2.14}. We synthesized one PE by itself under the same rules, and
+there the log said 1.39. The PE alone reached about 1.15 ns, and its worst path started at a
+retimed flip-flop inside a multiplier (\code{mult_x_7/clk_r_REG391_S2}). So we figured the tool
+does a better job on one PE than on sixteen copies at once, and made that the flow, with no
+change to the RTL:
+\begin{itemize}
+\item \textbf{Stage 1} synthesizes one PE alone, with the staff's constraints applied to the
+      PE's ports (same wire-load model, same 3/4-period input delay), at a clock 0.03 ns
+      shorter than the target.
+\item \textbf{Stage 2} freezes that PE with \code{set_dont_touch}, synthesizes the controller
+      and buffer around 16 copies of it, and runs the staff's report commands on the whole of
+      \code{top}. Every number we report is from those whole-chip reports.
+\end{itemize}
+
+Bottom-up synthesis is allowed (Ed \#393). The library, wire-load model, operating conditions
+and I/O constraints are the staff's, unchanged.
+
+\begin{keep}
+\textbf{Result: 710 $\to$ 316, 55\% better.} The period fell from 2.2 to 1.3 ns, and
+$(1.3/2.2)^{2.3} = 0.30$. Power rose from 32.90 to 49.01 mW at the faster clock. This is the
+first design that beats Design 1 with a multiplier that is really timed.
+
+\fig{\figDfive}
+\end{keep}
+
+\nextdesign
+\design{6}{operand isolation}
+\fom{20{,}552.5 + 10{,}312.5 + 5{,}192.5}{201{,}131}{27.66}{\mathbf{168}}
+In the \code{power_report} of Design 5's PE we noticed that 3.93 of its 4.48 mW of switching
+power was on combinational nets, which in a PE are mostly the multipliers. A multiplier has no
+clock. It switches whenever its inputs change, and the memories put some word on the PE's
+inputs every cycle, wanted or not. So we figured that holding the operands still would cut
+switching power (\code{s6_isolate}): the operand registers load zeros unless the instruction is
+a MAC or a PASS, the only two that use a product. That is 64 AND gates and a little decode in
+each PE.
+
+\textbf{Result: 316 $\to$ 168, 47\% better.} Power fell from 49.01 to 27.66 mW and area rose
+3\%. One PE's switching power, measured alone at 1.2 ns, went from 3.64 to 0.245 mW.
+
+\begin{keep}
+\textbf{Why it is this large:} the power report has no activity data (it warns
+\code{unannotated primary inputs}), so the tool assumes every input bit is random. Under that
+assumption about 1 instruction in 64 is a MAC or a PASS, and the multipliers look idle. In the
+real tests nearly every cycle is a MAC, so the saving on a real program would be small. The FoM
+is defined by this report, so we use it, and we say so here.
+
+\fig{\figDsix}
+\end{keep}
+
+\nextdesign
+\design{7}{the valid bit (final)}
+\fom{20{,}388.1 + 10{,}230.0 + 5{,}151.0}{201{,}734}{6.71}{\mathbf{40.2}}
+In Design 6's \code{power_report_hier} we noticed that each PE in the chip used 1.44 mW of
+switching power, six times the 0.245 mW of the same frozen PE measured alone. The only thing
+that differs is what the PE is fed. A controller that is in reset, or has nothing loaded, sends
+the PEs all zeros, and all zeros is the encoding of a MAC. For power the tool toggles
+\code{rst_n} at random like any other input, so the PEs spent much of the time multiplying for
+a controller that was doing nothing. So we figured the isolation should also ask whether the
+instruction is real (\code{s8_valid}). The controller already had a valid bit. We sent it to
+the PEs as one new wire, \code{opd_valid}, and added it to the AND.
+
+\begin{keep}
+\textbf{Result: 168 $\to$ 40.2, 76\% better.} A PE's switching power in the chip fell from
+1.44 to 0.13 mW, and the chip's from 23.43 to 2.41 mW. Leakage (4.30 mW) is now two thirds of
+the counted power. The caveat of Design 6 applies here too: the saving comes from how the
+report models the inputs.
+
+\fig{\figDseven}
+\end{keep}
+
+\nextdesign
+\begin{keep}
+{\large\bfseries The final design}\par\nobreak
+
+Design 7 is what we submitted, in \code{part2/optimized_verilog/}. Everything shaded below is
+new since Design 0. One MAC now takes four cycles from the memory read to \code{acc}, which
+costs 2 cycles per test in total.
+
+\fig{\figFinalPE}
+\end{keep}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Clock & Cycles, INT8 / 16 / 32 & Area & Switching + leakage & Slack & FoM \\
+\midrule
+1.24 ns & 16,442 / 8,250 / 4,154 & 201,734\um & 2.41 + 4.30 = 6.71 mW & $+$0.0301 ns & \textbf{40.2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To reproduce it:
+
+{\centering\code{cd part2/optimized_verilog/synth && make synthesize CLK_PERIOD=1.24}\par}
+
+\begin{keep}
+The number we report is a fresh run of exactly that command. An earlier run of the same files,
+inside a tool session shared with other jobs, gave 37.5. Design Compiler did not build the same
+netlist twice, so we report the one the submitted files reproduce. The three official
+equivalence tests pass in VCS on this design:
+
+\begin{center}\includegraphics[width=0.98\linewidth]{img/part3-vcs-eq.png}\end{center}
+\end{keep}
+
+% =====================================================================================
+\section{Runs off the main path, and what we would try next}
+
+These runs did not lead to the final design. Their numbers are in the appendix.
+
+\begin{itemize}
+\item \textbf{64 PEs.} Design 7 with 64 PEs scores \textbf{27.0} at 1.24 ns. The tests take a
+      quarter of the cycles, and area (798,373\um, under the 1,000,000 limit) and power are
+      each about four times larger. Design 6 with 64 PEs scores 112. We did not submit it: it
+      was only run in a shared session, and the staff's default setup builds 16 PEs.
+\item \textbf{Automatic clock gating} (\code{compile_ultra -gate_clock}) on Design 7: FoM 65 at
+      1.26 ns. Counted switching power went up, from 1.98 to 6.87 mW. We did not find out why.
+\item \textbf{Isolating the accumulator} from the rounder and the clamp as well
+      (\code{s7_isoacc}, one PE alone): switching power fell from 0.245 to 0.172 mW, but timing
+      failed by 0.31 ns where it had been met. A little power for a lot of clock period is a
+      bad trade when time has the exponent.
+\item \textbf{A 4-stage pipeline} (one PE alone): the PE still stopped near 1.15 ns, the same as
+      with 3 stages, and it costs one more cycle per test.
+\item \textbf{Other clock targets for Design 7.} 1.26 ns missed timing by 0.018 ns although
+      1.24 ns met it, and 1.25 ns with a wider guard band scored 44.7. The result moves with the
+      target in ways we could not predict, so every period has to be run.
+\end{itemize}
+
+\textbf{What we would try next.} First, 64 PEs as a standalone run, which should land near 27.
+Second, the clock: every PE we synthesized alone stopped between 1.15 and 1.2 ns whatever its
+pipeline depth, which points at the PE's input paths (the staff's input delay takes 3/4 of the
+period, and the instruction decode sits before the first register). Registering the
+instruction at the PE's edge might allow a shorter clock for one more cycle per test. Third,
+leakage is now two thirds of the counted power and only depends on how many cells there are, so
+what is left to gain in power is a smaller PE.
+
+% =====================================================================================
+\newpage
+\section{Reflection on our use of AI tools}
+
+We used Claude Code (Anthropic's coding agent, with the Claude Opus 5.5 and Claude Fable 5.2
+models) through the whole project, and it did more with each part.
+
+\textbf{Who wrote what.} In Part 1 we wrote the Python model ourselves, and the AI built the
+test shortcuts and the first explainer pages. In Part 2 the plan was for it to tutor while we
+wrote the RTL. With the deadline a day away, it wrote all four RTL files instead. In Part 3 it
+proposed and wrote every design in this report, the bottom-up script and the scripts that wait
+for a license, and it read the reports. Ryan ran every synthesis and VCS job on caddy by hand
+and chose what to keep. \textbf{This report was also drafted by Claude} (the text, the table and
+the diagrams) from our experiment log and the synthesis reports. We checked its numbers against
+the reports and edited the text.
+
+\textbf{How we learned a design we did not type.} We had the AI build teaching material about
+our own chip and then studied it: explainers for each part, a nine-lecture course on the
+submitted RTL, a step-by-step walk from 708 to 40.2 with the reports beside the code, and
+mock oral exams. One small picture of each is below.
+
+\begin{center}
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\setlength{\tabcolsep}{2pt}
+\scriptsize
+\newcommand{\shot}[1]{\fbox{\includegraphics[width=0.155\linewidth]{fig/ai/#1.png}}}
+\begin{tabular}{@{}cccccc@{}}
+\shot{walkthrough} & \shot{tutorial} & \shot{part2-rtl} & \shot{part2-sittings} & \shot{synthesis} & \shot{part3-ppa} \\
+Part 1 walkthrough & Part 1 tutorial & Python to RTL & Part 2 sittings & Synthesis explainer & FoM explainer \\[5pt]
+\shot{chip-course} & \shot{chip-explorer} & \shot{matrix-to-memory} & \shot{p3-explainer} & \shot{runs-browser} & \shot{oral-prep} \\
+Chip course & Gate-level explorer & Matrix to memory & 708 to 40.2 & Runs browser & Oral practice \\
+\end{tabular}
+\end{center}
+
+\textbf{What worked.} Testing before spending licenses: every design passed a local flow
+(unit tests against the staff's Python model, the official tests, stress tests in two
+simulators) before it went to caddy. Reading reports for causes: the three findings that
+mattered (the multiplier was never timed, the flat compile held the PE back, a controller in
+reset looks like a stream of MACs) each came from a line in a report.
+
+\textbf{What did not work.} Its predictions were often wrong. It predicted the chip's power
+after isolation from one PE and was off by six times, it predicted the final run would repeat
+37.5 and got 40.2, and it never found out why clock gating made the counted power worse.
+Mistakes in running things cost hours: five runs came back with area 0 because no license was
+free, one ``final'' run synthesized old files, and an attempt by the AI to open its own
+connection to the cluster killed a running synthesis. And the plan to learn by writing the RTL
+ourselves did not survive the Part 2 deadline. We understand the design from studying it
+afterwards, which is not the same as having written it. Next time we would write the first
+RTL ourselves and have the AI review it, start synthesis a week earlier, and treat every AI
+prediction as a guess to measure.
+
+% =====================================================================================
+\newpage
+\appendix
+\section*{Appendix: every synthesis run}
+
+Whole-chip runs, 16 PEs unless noted. ``Log'' is the row in \code{docs/experiments.md} in the
+code zip, which also has the date and notes for each run. A run with negative slack has no
+FoM, and the number in brackets is only what the formula gives. Not listed: one discarded run
+that synthesized stale files (log row 25).
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rclrrrrl@{}}
+\toprule
+Log & Design & Run & Clock & Area & Power & Slack & FoM \\
+ & & & (ns) & (\textmu m$^2$) & (mW) & (ns) & \\
+\midrule
+0  & 0 & Part 2 RTL, staff script                     & 2.0  & 182,295 & 43.56  & $+$0.0001 & 708 \\
+1  & 0 & same RTL                                      & 1.5  & 187,533 & 59.25  & $+$0.0001 & 511 \\
+2  & 0 & same RTL                                      & 1.0  & 182,733 & 105.90 & $-$0.3604 & fails (351) \\
+3  & 1 & output memory kept                            & 1.5  & 187,730 & 59.82  & 0.0000    & 517 \\
+4  & 2 & registers around the multiplier              & 1.5  & 235,404 & 75.67  & $-$0.1732 & fails (820) \\
+5  & 3 & + one shared rounder                         & 1.5  & 230,509 & 74.19  & $-$0.0640 & fails (788) \\
+6  & 3 & + four shared multipliers                    & 1.5  & 170,989 & 43.35  & $-$0.2373 & fails (341) \\
+7  & 3 & same                                          & 1.0  & 182,140 & 63.39  & $-$0.5418 & fails (209) \\
+8  & 3 & same                                          & 0.8  & 168,093 & 81.82  & $-$1.0623 & fails (149) \\
+24 & 3 & same, bottom-up script                        & 2.2  & 194,162 & 32.90  & $+$0.0125 & 710 \\
+9  & 4 & decode inside the PE, 3 stages, flat script  & 1.0  & 170,009 & 63.53  & $-$0.6590 & fails (196) \\
+22 & 5 & same RTL, bottom-up script                    & 1.3  & 194,797 & 49.01  & $+$0.0045 & 316 \\
+12 & 6 & operand isolation                             & 1.25 & 201,131 & 27.66  & $+$0.0112 & 168 \\
+13 & 6 & same, 64 PEs                                  & 1.25 & 800,030 & 111.58 & $+$0.0112 & 112 \\
+19 & 7 & valid bit, shared session                     & 1.24 & 200,595 & 6.29   & $+$0.0099 & 37.5 \\
+21 & 7 & same, 64 PEs, shared session                  & 1.24 & 798,373 & 27.36  & $+$0.0099 & 27.0 \\
+23 & 7 & + automatic clock gating                      & 1.26 & 191,726 & 10.97  & $+$0.0075 & 65 \\
+26 & 7 & standalone                                    & 1.26 & 195,016 & 6.20   & $-$0.0183 & fails (37.3) \\
+\textbf{27} & \textbf{7} & \textbf{standalone (submitted)} & \textbf{1.24} & \textbf{201,734} & \textbf{6.71} & $\mathbf{+0.0301}$ & \textbf{40.2} \\
+28 & 7 & standalone, guard band 0.04 ns               & 1.25 & 201,736 & 7.33   & $+$0.0066 & 44.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+One PE synthesized by itself (stage 1 of the bottom-up flow, used for quick experiments). These
+have no FoM. Power is switching + leakage for one PE.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+PE & Clock (ns) & Area (\textmu m$^2$) & Power (mW) & Slack (ns) \\
+\midrule
+Design 4/5 PE                              & 0.8  & 12,914 & 5.585 + 0.275 & $-$0.3224 \\
+Design 4/5 PE                              & 1.0  & 12,690 & 4.483 + 0.272 & $-$0.1474 \\
+Design 4/5 PE                              & 1.2  & 12,222 & 3.641 + 0.260 & $-$0.0523 \\
+Design 6 PE (operand isolation)            & 1.2  & 12,629 & 0.245 + 0.269 & $+$0.0002 \\
+Design 6 PE, 2 stages                      & 1.6  & 11,678 & 0.207 + 0.241 & $-$0.0297 \\
+Design 6 PE, 4 stages                      & 1.0  & 12,749 & 0.292 + 0.274 & $-$0.1836 \\
+Design 6 PE, 4 stages                      & 0.9  & 12,751 & 0.273 + 0.281 & $-$0.2549 \\
+Design 6 PE + automatic clock gating       & 1.2  & 11,848 & 0.240 + 0.257 & $-$0.0246 \\
+Design 6 PE + accumulator isolation        & 1.2  & 11,077 & 0.172 + 0.246 & $-$0.3061 \\
+Design 7 PE (valid bit)                    & 1.2  & 12,737 & 0.206 + 0.272 & $+$0.0002 \\
+Design 7 PE (valid bit)                    & 1.21 & 12,904 & 0.194 + 0.276 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

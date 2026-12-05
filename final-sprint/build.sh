@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild the submission files from the editable sources in this folder.
 #   ./build.sh          both PDFs and the Part 3 zip
-#   ./build.sh p3       Part 3 report PDF only (2-part3-report/part3-report.pdf)
+#   ./build.sh p3       Part 3 report PDF only (2-part3-report/part3-report.pdf, from part3-report.tex)
 #   ./build.sh p4       Part 4 write-up PDF only (4-part4-report/part4-writeup.pdf)
 #   ./build.sh zip      Part 3 code zip only (1-part3-code/assignment3.zip, from 1-part3-code/ee271_part3/)
 set -e
@@ -17,8 +17,11 @@ pdf() {  # pdf <html file> <pdf file>
 
 if [ "$what" = all ] || [ "$what" = p3 ]; then
   cd "$HERE/2-part3-report"
-  pandoc part3-report.md -f gfm -t html5 -s -H style.html --metadata pagetitle="EE271 Part 3 report" -o part3-report.html
-  pdf "$PWD/part3-report.html" "$PWD/part3-report.pdf"
+  # LaTeX: part3-report.tex + fig/parts.tex + fig/designs.tex. Intermediate files go to build/.
+  latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build part3-report.tex >/dev/null 2>&1 \
+    || { echo "LaTeX failed: see 2-part3-report/build/part3-report.log (search for lines starting with !)"; exit 1; }
+  cp build/part3-report.pdf part3-report.pdf
+  echo "wrote $PWD/part3-report.pdf ($(grep -o '([0-9]* pages' build/part3-report.log | tr -d '(' | tail -1))"
 fi
 
 if [ "$what" = all ] || [ "$what" = p4 ]; then
